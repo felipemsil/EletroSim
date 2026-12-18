@@ -3,6 +3,9 @@ name: Testar atualização
 on:
   push:
     branches: [corrigir-atualizacao]
+    paths: ["installer/**", ".github/workflows/testar-atualizacao.yml"]
+  pull_request:
+    paths: ["installer/**"]
   workflow_dispatch:
 jobs:
   windows:
@@ -29,8 +32,8 @@ jobs:
           $d = "$env:RUNNER_TEMP\upd"; $dir = "$env:LOCALAPPDATA\Programs\EletroSim"
           $ok = $true
           function Cenario($nome, $setup, $sobra, $fechaEm) {
-            "=== ${nome} - ${sobra} ==="
-            Get-Process EletroSim -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1
+            Write-Host "=== ${nome} - ${sobra} ==="
+            Get-Process EletroSim -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1 | Out-Null
             Remove-Item "$dir\EletroSim.exe.old*" -ErrorAction SilentlyContinue
             Copy-Item "$env:WINDIR\System32\PING.EXE" "$dir\EletroSim.exe" -Force
             if ($sobra -eq "com .old antigo") { Copy-Item "$env:WINDIR\System32\PING.EXE" "$dir\EletroSim.exe.old" -Force }
@@ -43,8 +46,8 @@ jobs:
             $inst.WaitForExit(90000) | Out-Null
             $size = (Get-Item "$dir\EletroSim.exe").Length
             $trocou = $size -gt 1000000
-            "instalador: código $($inst.ExitCode) em $([int]((Get-Date)-$t0).TotalSeconds) s; EletroSim.exe trocado: $trocou"
-            Get-ChildItem $dir -Filter "EletroSim.exe*" | Format-Table Name, Length
+            Write-Host "instalador: código $($inst.ExitCode) em $([int]((Get-Date)-$t0).TotalSeconds) s; EletroSim.exe trocado: $trocou"
+            Get-ChildItem $dir -Filter "EletroSim.exe*" | Format-Table Name, Length | Out-Host
             return $trocou
           }
           $a = Cenario "antigo" "antigo.exe" "sem .old" 1
