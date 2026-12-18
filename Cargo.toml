@@ -1,6 +1,6 @@
 [package]
 name = "eletrosim"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 description = "EletroSim: simulador de circuitos eletrônicos com captura de esquemático"
 license = "MIT"
