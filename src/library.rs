@@ -24,7 +24,7 @@ use std::path::{Path, PathBuf};
 include!(concat!(env!("OUT_DIR"), "/biblioteca.rs"));
 
 pub const GRID: i32 = 10;
-pub const LITERAL_KEYS: [&str; 2] = ["type", "core"];
+pub const LITERAL_KEYS: [&str; 3] = ["type", "core", "func"];
 pub const SHAPE_KINDS: [&str; 7] = ["line", "polyline", "rect", "circle", "arc", "polygon", "text"];
 pub const DISPLAY_KINDS: [&str; 8] = ["value", "glow", "scope", "probe", "motor", "mcu_status", "terminal", "lcd"];
 pub const INTERACTIVE_KINDS: [&str; 3] = ["toggle", "momentary", "adjust"];
@@ -409,6 +409,11 @@ pub fn validate_definition(d: &ComponentDef) -> Vec<String> {
                 .map(|a| a.iter().map(value_text).collect())
                 .unwrap_or_default();
             match need {
+                None if kind == "LOGIC" => {
+                    if nodes.len() < 2 {
+                        errs.push(format!("elemento {ename}: LOGIC precisa de entradas e saídas"));
+                    }
+                }
                 None => {
                     let core = e.get("params").and_then(|p| p.get("core")).map(value_text).unwrap_or_default().to_lowercase();
                     if !CORES.contains(&core.as_str()) {

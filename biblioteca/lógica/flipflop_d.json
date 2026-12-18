@@ -1,0 +1,145 @@
+{
+  "id": "flipflop_d",
+  "name": "Flip-flop D",
+  "category": "Lógica",
+  "prefix": "U",
+  "description": "Copia D para Q na subida do clock (borda de subida). Q̅ é o inverso de Q.",
+  "keywords": [
+    "flip-flop",
+    "flipflop",
+    "ff",
+    "d",
+    "registrador",
+    "lógica",
+    "digital"
+  ],
+  "parameters": [
+    {
+      "name": "VDD",
+      "label": "Tensão lógica (alto)",
+      "default": "5",
+      "unit": "V",
+      "description": "Nível alto das saídas; as entradas mudam em VDD/2 com histerese"
+    }
+  ],
+  "pins": [
+    {
+      "name": "D",
+      "x": -50,
+      "y": -10
+    },
+    {
+      "name": "CLK",
+      "x": -50,
+      "y": 10
+    },
+    {
+      "name": "Q",
+      "x": 50,
+      "y": -10
+    },
+    {
+      "name": "QN",
+      "x": 50,
+      "y": 10
+    }
+  ],
+  "symbol": [
+    {
+      "rect": [
+        -30,
+        -30,
+        60,
+        60
+      ]
+    },
+    {
+      "line": [
+        -50,
+        -10,
+        -30,
+        -10
+      ]
+    },
+    {
+      "text": "D",
+      "x": -26,
+      "y": -10,
+      "size": 8,
+      "align": "left"
+    },
+    {
+      "line": [
+        -50,
+        10,
+        -30,
+        10
+      ]
+    },
+    {
+      "polyline": [
+        [
+          -30,
+          5
+        ],
+        [
+          -23,
+          10
+        ],
+        [
+          -30,
+          15
+        ]
+      ]
+    },
+    {
+      "line": [
+        30,
+        -10,
+        50,
+        -10
+      ]
+    },
+    {
+      "text": "Q",
+      "x": 26,
+      "y": -10,
+      "size": 8,
+      "align": "right"
+    },
+    {
+      "line": [
+        30,
+        10,
+        50,
+        10
+      ]
+    },
+    {
+      "text": "Q̅",
+      "x": 26,
+      "y": 10,
+      "size": 8,
+      "align": "right"
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "LOGIC",
+        "name": "F",
+        "nodes": [
+          "D",
+          "CLK",
+          "Q",
+          "QN"
+        ],
+        "params": {
+          "func": "dff",
+          "VDD": "{VDD}"
+        }
+      }
+    ]
+  },
+  "tests": []
+}

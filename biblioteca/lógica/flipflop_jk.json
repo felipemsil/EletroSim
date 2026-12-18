@@ -1,0 +1,165 @@
+{
+  "id": "flipflop_jk",
+  "name": "Flip-flop JK",
+  "category": "Lógica",
+  "prefix": "U",
+  "description": "Na subida do clock: J=K=0 mantém, J=1 liga, K=1 desliga, J=K=1 inverte Q.",
+  "keywords": [
+    "flip-flop",
+    "flipflop",
+    "ff",
+    "jk",
+    "lógica",
+    "digital"
+  ],
+  "parameters": [
+    {
+      "name": "VDD",
+      "label": "Tensão lógica (alto)",
+      "default": "5",
+      "unit": "V",
+      "description": "Nível alto das saídas; as entradas mudam em VDD/2 com histerese"
+    }
+  ],
+  "pins": [
+    {
+      "name": "J",
+      "x": -50,
+      "y": -20
+    },
+    {
+      "name": "CLK",
+      "x": -50,
+      "y": 0
+    },
+    {
+      "name": "K",
+      "x": -50,
+      "y": 20
+    },
+    {
+      "name": "Q",
+      "x": 50,
+      "y": -10
+    },
+    {
+      "name": "QN",
+      "x": 50,
+      "y": 10
+    }
+  ],
+  "symbol": [
+    {
+      "rect": [
+        -30,
+        -30,
+        60,
+        60
+      ]
+    },
+    {
+      "line": [
+        -50,
+        -20,
+        -30,
+        -20
+      ]
+    },
+    {
+      "text": "J",
+      "x": -26,
+      "y": -20,
+      "size": 8,
+      "align": "left"
+    },
+    {
+      "line": [
+        -50,
+        0,
+        -30,
+        0
+      ]
+    },
+    {
+      "polyline": [
+        [
+          -30,
+          -5
+        ],
+        [
+          -23,
+          0
+        ],
+        [
+          -30,
+          5
+        ]
+      ]
+    },
+    {
+      "line": [
+        -50,
+        20,
+        -30,
+        20
+      ]
+    },
+    {
+      "text": "K",
+      "x": -26,
+      "y": 20,
+      "size": 8,
+      "align": "left"
+    },
+    {
+      "line": [
+        30,
+        -10,
+        50,
+        -10
+      ]
+    },
+    {
+      "text": "Q",
+      "x": 26,
+      "y": -10,
+      "size": 8,
+      "align": "right"
+    },
+    {
+      "line": [
+        30,
+        10,
+        50,
+        10
+      ]
+    },
+    {
+      "text": "Q̅",
+      "x": 26,
+      "y": 10,
+      "size": 8,
+      "align": "right"
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "LOGIC",
+        "name": "F",
+        "nodes": [
+          "J",
+          "CLK",
+          "K",
+          "Q",
+          "QN"
+        ],
+        "params": {
+          "func": "jkff",
+          "VDD": "{VDD}"
+        }
+      }
+    ]
+  },
+  "tests": []
+}

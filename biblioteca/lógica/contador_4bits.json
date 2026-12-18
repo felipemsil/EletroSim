@@ -1,0 +1,187 @@
+{
+  "id": "contador_4bits",
+  "name": "Contador binário de 4 bits",
+  "category": "Lógica",
+  "prefix": "U",
+  "description": "Conta de 0 a 15 na subida do clock e volta a 0. RST = 1 zera. Q0 é o bit menos significativo.",
+  "keywords": [
+    "contador",
+    "counter",
+    "binário",
+    "4 bits",
+    "divisor",
+    "lógica",
+    "digital"
+  ],
+  "parameters": [
+    {
+      "name": "VDD",
+      "label": "Tensão lógica (alto)",
+      "default": "5",
+      "unit": "V",
+      "description": "Nível alto das saídas; as entradas mudam em VDD/2 com histerese"
+    }
+  ],
+  "pins": [
+    {
+      "name": "CLK",
+      "x": -50,
+      "y": -10
+    },
+    {
+      "name": "RST",
+      "x": -50,
+      "y": 10
+    },
+    {
+      "name": "Q0",
+      "x": 50,
+      "y": -30
+    },
+    {
+      "name": "Q1",
+      "x": 50,
+      "y": -10
+    },
+    {
+      "name": "Q2",
+      "x": 50,
+      "y": 10
+    },
+    {
+      "name": "Q3",
+      "x": 50,
+      "y": 30
+    }
+  ],
+  "symbol": [
+    {
+      "rect": [
+        -30,
+        -40,
+        60,
+        80
+      ]
+    },
+    {
+      "line": [
+        -50,
+        -10,
+        -30,
+        -10
+      ]
+    },
+    {
+      "polyline": [
+        [
+          -30,
+          -15
+        ],
+        [
+          -23,
+          -10
+        ],
+        [
+          -30,
+          -5
+        ]
+      ]
+    },
+    {
+      "line": [
+        -50,
+        10,
+        -30,
+        10
+      ]
+    },
+    {
+      "text": "RST",
+      "x": -26,
+      "y": 10,
+      "size": 8,
+      "align": "left"
+    },
+    {
+      "line": [
+        30,
+        -30,
+        50,
+        -30
+      ]
+    },
+    {
+      "text": "Q0",
+      "x": 26,
+      "y": -30,
+      "size": 8,
+      "align": "right"
+    },
+    {
+      "line": [
+        30,
+        -10,
+        50,
+        -10
+      ]
+    },
+    {
+      "text": "Q1",
+      "x": 26,
+      "y": -10,
+      "size": 8,
+      "align": "right"
+    },
+    {
+      "line": [
+        30,
+        10,
+        50,
+        10
+      ]
+    },
+    {
+      "text": "Q2",
+      "x": 26,
+      "y": 10,
+      "size": 8,
+      "align": "right"
+    },
+    {
+      "line": [
+        30,
+        30,
+        50,
+        30
+      ]
+    },
+    {
+      "text": "Q3",
+      "x": 26,
+      "y": 30,
+      "size": 8,
+      "align": "right"
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "LOGIC",
+        "name": "F",
+        "nodes": [
+          "CLK",
+          "RST",
+          "Q0",
+          "Q1",
+          "Q2",
+          "Q3"
+        ],
+        "params": {
+          "func": "counter4",
+          "VDD": "{VDD}"
+        }
+      }
+    ]
+  },
+  "tests": []
+}

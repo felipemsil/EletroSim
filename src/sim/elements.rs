@@ -961,6 +961,7 @@ pub fn element_types() -> &'static [(&'static str, Option<usize>, &'static str)]
         ("Q", Some(3), "BJT. nós [C,B,E]. params: type (npn|pnp), IS, BF, BR, NF, NR, VAF"),
         ("M", Some(3), "MOSFET nível 1. nós [D,G,S]. params: type (nmos|pmos), VTO, KP, LAMBDA"),
         ("LCD", Some(13), "Controlador de LCD alfanumérico HD44780 (só entradas). nós [VSS,VDD,RS,RW,E,D0..D7]. params: cols, rows"),
+        ("LOGIC", None, "Porta lógica ou flip-flop. nós: entradas e depois saídas. params: func (and|or|nand|nor|xor|xnor|not|buf|dff|jkff|tff|srlatch|counter4), VDD, ROUT"),
         ("MCU", None, "Microcontrolador emulado. nós: pinos de I/O na ordem do núcleo. params: core, firmware (.hex/.c), fosc, VDD"),
     ]
 }

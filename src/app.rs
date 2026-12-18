@@ -162,6 +162,8 @@ pub struct App {
     cursor: Point,
     recents: Vec<PathBuf>,
     recent_filter: String,
+    /// miniaturas da galeria: arquivo → (data de modificação, esquema lido)
+    thumbs: HashMap<PathBuf, (Option<std::time::SystemTime>, Option<Schematic>)>,
     examples: Vec<PathBuf>,
     log_open: bool,
     log_level: log::Level,
@@ -186,7 +188,18 @@ pub struct App {
     erc_win: Option<Vec<Issue>>,
     bom_win: Option<Vec<(String, String, Vec<String>)>>,
     settings_open: bool,
+    examples_open: bool,
+    import_win: Option<ImportWin>,
     small_logo: egui::TextureHandle,
+}
+
+/// Peça escolhida em "Importar componente…": definição lida, erros e resultado das bancadas.
+struct ImportWin {
+    path: PathBuf,
+    def: Option<ComponentDef>,
+    errors: Vec<String>,
+    tests: Vec<crate::testbench::TestOutcome>,
+    replaces: Option<String>,
 }
 
 struct SplashState {
@@ -367,6 +380,7 @@ impl App {
             cursor: (0, 0),
             recents,
             recent_filter: String::new(),
+            thumbs: HashMap::new(),
             examples: list_examples(),
             log_open: false,
             log_level: log::Level::Info,
@@ -391,6 +405,8 @@ impl App {
             erc_win: None,
             bom_win: None,
             settings_open: false,
+            examples_open: false,
+            import_win: None,
             small_logo,
         }
     }
@@ -970,14 +986,10 @@ impl App {
                     self.request(&ctx, Pending::Open);
                     ui.close();
                 }
-                ui.menu_button("Exemplos", |ui| {
-                    for p in self.examples.clone() {
-                        if ui.button(example_title(&p)).clicked() {
-                            self.request(&ctx, Pending::OpenPath(p));
-                            ui.close();
-                        }
-                    }
-                });
+                if ui.button("Ver exemplos…").clicked() {
+                    self.examples_open = true;
+                    ui.close();
+                }
                 ui.separator();
                 let has = self.doc.is_some();
                 if ui.add_enabled(has, egui::Button::new("Salvar").shortcut_text("Ctrl+S")).clicked() {
@@ -993,6 +1005,10 @@ impl App {
                     ui.close();
                 }
                 ui.separator();
+                if ui.button("Importar componente…").on_hover_text("Peça em JSON (feita à mão ou por um agente de IA a partir do datasheet)").clicked() {
+                    self.pick_import();
+                    ui.close();
+                }
                 if ui.button("Recarregar biblioteca").on_hover_text("Lê de novo as peças da pasta de componentes do usuário").clicked() {
                     self.lib.reload();
                     self.message = format!("Biblioteca recarregada: {} componentes.", self.lib.parts.len());
@@ -1171,6 +1187,133 @@ impl App {
                 p.text(rect.right_center() - vec2(8.0, 0.0), egui::Align2::RIGHT_CENTER, "parado", font, theme::DISABLED);
                 resp.on_hover_text("Tempo simulado (aparece ao simular, F5)");
             }
+        }
+    }
+
+    fn examples_window(&mut self, ctx: &egui::Context) {
+        if !self.examples_open {
+            return;
+        }
+        let mut open = true;
+        let mut pick = None;
+        egui::Window::new("Exemplos").open(&mut open).collapsible(false).default_size([460.0, 420.0]).anchor(Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
+            if self.examples.is_empty() {
+                ui.label(RichText::new("A pasta de exemplos não foi encontrada.").color(theme::TEXT_MUTED));
+            }
+            egui::ScrollArea::vertical().auto_shrink([false, true]).show(ui, |ui| {
+                for p in &self.examples {
+                    if file_row(ui, &example_title(p), &example_subtitle(p)).clicked() {
+                        pick = Some(p.clone());
+                    }
+                }
+            });
+        });
+        if let Some(p) = pick {
+            self.examples_open = false;
+            self.request(ctx, Pending::OpenPath(p));
+        } else {
+            self.examples_open = open;
+        }
+    }
+
+    /// Escolhe um .json de peça, lê, valida e roda as bancadas antes de oferecer a importação.
+    fn pick_import(&mut self) {
+        let Some(path) = rfd::FileDialog::new().set_title("Importar componente").add_filter("Componente EletroSim", &["json"]).pick_file() else {
+            return;
+        };
+        let mut win = ImportWin { path: path.clone(), def: None, errors: Vec::new(), tests: Vec::new(), replaces: None };
+        match crate::library::load_definition(&path) {
+            Ok(d) => {
+                win.tests = crate::testbench::run_tests(&d);
+                if let Ok(old) = self.lib.get(&d.id) {
+                    win.replaces = Some(old.name.clone());
+                }
+                win.def = Some(d);
+            }
+            Err(e) => win.errors = e.lines().map(|l| l.trim_start_matches(['-', ' ']).to_string()).filter(|l| !l.is_empty()).collect(),
+        }
+        self.import_win = Some(win);
+    }
+
+    fn import_window(&mut self, ctx: &egui::Context) {
+        let Some(win) = self.import_win.as_ref() else { return };
+        let mut open = true;
+        let mut accept = false;
+        let file = win.path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+        egui::Window::new("Importar componente").open(&mut open).collapsible(false).resizable(true).default_width(520.0).anchor(Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
+            ui.label(RichText::new(&file).monospace().color(theme::TEXT_MUTED));
+            ui.add_space(4.0);
+            match &win.def {
+                None => {
+                    ui.label(RichText::new("O arquivo não é uma peça válida:").color(theme::ERROR).strong());
+                    for e in &win.errors {
+                        ui.label(RichText::new(format!("• {e}")).size(12.5));
+                    }
+                    ui.add_space(4.0);
+                    ui.label(RichText::new("O formato está em docs/FORMATO_COMPONENTE.md, no repositório do EletroSim.").size(12.0).color(theme::TEXT_MUTED));
+                }
+                Some(d) => {
+                    ui.label(RichText::new(format!("{}  ({})", d.name, d.id)).size(16.0).strong());
+                    ui.label(RichText::new(format!("{} · {} pinos · {} parâmetros", d.category, d.pins.len(), d.parameters.len())).color(theme::TEXT_MUTED));
+                    if !d.description.is_empty() {
+                        ui.label(RichText::new(&d.description).size(12.5));
+                    }
+                    ui.add_space(6.0);
+                    let failed = win.tests.iter().filter(|t| !t.ok).count();
+                    if win.tests.is_empty() {
+                        ui.label(RichText::new("Sem bancadas de teste: o modelo não foi conferido com o datasheet.").color(theme::WARNING));
+                    } else if failed == 0 {
+                        ui.label(RichText::new(format!("As {} bancadas de teste passaram.", win.tests.len())).color(theme::OK).strong());
+                    } else {
+                        ui.label(RichText::new(format!("{failed} de {} bancadas falharam.", win.tests.len())).color(theme::ERROR).strong());
+                    }
+                    egui::ScrollArea::vertical().max_height(220.0).show(ui, |ui| {
+                        for t in &win.tests {
+                            ui.horizontal_wrapped(|ui| {
+                                ui.label(RichText::new(if t.ok { "✔" } else { "✘" }).color(if t.ok { theme::OK } else { theme::ERROR }));
+                                ui.label(RichText::new(&t.name).size(12.5));
+                            });
+                            for det in &t.details {
+                                ui.label(RichText::new(format!("    {det}")).monospace().size(11.0).color(theme::TEXT_MUTED));
+                            }
+                        }
+                    });
+                    if let Some(old) = &win.replaces {
+                        ui.add_space(4.0);
+                        ui.label(RichText::new(format!("Já existe uma peça com o id \"{}\" ({old}); a importada passa a valer no lugar dela.", d.id)).color(theme::WARNING).size(12.5));
+                    }
+                    ui.add_space(8.0);
+                    ui.horizontal(|ui| {
+                        let label = if failed > 0 { "Importar mesmo assim" } else { "Adicionar à biblioteca" };
+                        if ui.add(egui::Button::new(RichText::new(label).color(theme::ACCENT_INK)).fill(theme::ACCENT)).clicked() {
+                            accept = true;
+                        }
+                        ui.label(RichText::new("Copia para a pasta de componentes do usuário.").size(11.5).color(theme::TEXT_MUTED));
+                    });
+                }
+            }
+        });
+        if accept {
+            let win = self.import_win.take().unwrap();
+            let d = win.def.unwrap();
+            match crate::library::user_dir() {
+                Some(dir) => {
+                    let dest = dir.join("importados").join(format!("{}.json", sanitize_name(&d.id)));
+                    let res = std::fs::create_dir_all(dest.parent().unwrap()).and_then(|_| std::fs::copy(&win.path, &dest));
+                    match res {
+                        Ok(_) => {
+                            self.lib.reload();
+                            self.palette_filter = d.id.clone();
+                            self.message = format!("{} adicionado à biblioteca ({}).", d.name, dest.display());
+                            log::info!(target: "eletrosim::biblioteca", "componente importado: {} -> {}", d.id, dest.display());
+                        }
+                        Err(e) => log::error!(target: "eletrosim::biblioteca", "não foi possível copiar {}: {e}", win.path.display()),
+                    }
+                }
+                None => log::error!(target: "eletrosim::biblioteca", "pasta de componentes do usuário não encontrada"),
+            }
+        } else if !open {
+            self.import_win = None;
         }
     }
 
@@ -1952,85 +2095,95 @@ impl App {
 
     // ------------------------------------------------------------------ página inicial
 
+    /// Tela de início em galeria: "Novo esquema" e um card com miniatura para cada esquema recente.
     fn start_page(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
-        let width = ui.available_width().min(1000.0);
-        ui.vertical_centered(|ui| {
-            ui.add_space((ui.available_height() * 0.06).min(60.0));
-            ui.set_max_width(width);
-            ui.add(egui::Image::new(&self.small_logo).fit_to_exact_size(vec2(64.0, 64.0)));
-            ui.label(RichText::new("EletroSim").size(34.0).strong().color(theme::TEXT));
-            ui.label(RichText::new("Simulação de circuitos eletrônicos").size(15.0).color(theme::ACCENT));
-            ui.add_space(24.0);
-            ui.horizontal(|ui| {
-                ui.add_space(((ui.available_width() - 3.0 * 220.0 - 24.0) / 2.0).max(0.0));
-                if card(ui, Icon::New, "Novo esquema", "Folha em branco").clicked() {
-                    self.request(&ctx, Pending::New);
+        let full = ui.available_rect_before_wrap();
+        let margin = (full.width() * 0.05).clamp(20.0, 64.0);
+        let inner = full.shrink2(vec2(margin, 0.0));
+        let mut ui = ui.new_child(egui::UiBuilder::new().max_rect(inner).layout(Layout::top_down(Align::Min)));
+        let ui = &mut ui;
+        ui.add_space(28.0);
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 10.0;
+            ui.add(egui::Image::new(&self.small_logo).fit_to_exact_size(vec2(40.0, 40.0)));
+            ui.vertical(|ui| {
+                ui.spacing_mut().item_spacing.y = 0.0;
+                ui.label(RichText::new("Seus esquemas").size(22.0).strong().color(theme::TEXT));
+                ui.label(RichText::new("EletroSim · simulação de circuitos").size(12.0).color(theme::TEXT_MUTED));
+            });
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                if ui.add(egui::Button::new(RichText::new("Importar componente…").size(13.0)).fill(theme::CARD).stroke(Stroke::new(1.0, theme::EDGE)).corner_radius(8.0).min_size(vec2(0.0, 34.0))).on_hover_text("Peça em JSON, feita à mão ou por um agente de IA").clicked() {
+                    self.pick_import();
                 }
-                if card(ui, Icon::Open, "Abrir…", "Esquemas .esim").clicked() {
+                if ui.add(egui::Button::new(RichText::new("Abrir arquivo…").size(13.0)).fill(theme::CARD).stroke(Stroke::new(1.0, theme::EDGE)).corner_radius(8.0).min_size(vec2(0.0, 34.0))).on_hover_text("Ctrl+O").clicked() {
                     self.request(&ctx, Pending::Open);
                 }
-                if card(ui, Icon::Example, "Exemplo", "Pisca-LED com PIC18F4550").clicked() {
-                    if let Some(p) = self.examples.iter().find(|p| p.to_string_lossy().contains("pisca")).or(self.examples.first()).cloned() {
-                        self.request(&ctx, Pending::OpenPath(p));
-                    }
-                }
+                ui.add(TextEdit::singleline(&mut self.recent_filter).hint_text("Procurar esquema…").desired_width(240.0).margin(vec2(10.0, 8.0)).background_color(theme::DRAWER));
             });
-            ui.add_space(24.0);
         });
-        ui.horizontal_top(|ui| {
-            let side = ((ui.available_width() - width) / 2.0).max(0.0);
-            ui.add_space(side);
-            ui.vertical(|ui| {
-                ui.set_width(width * 0.55);
+        ui.add_space(22.0);
+        let filter = self.recent_filter.trim().to_lowercase();
+        let items: Vec<PathBuf> = self.recents.iter().filter(|p| filter.is_empty() || p.to_string_lossy().to_lowercase().contains(&filter)).cloned().collect();
+        let gap = 18.0;
+        let w = ui.available_width();
+        let cols = (((w + gap) / (250.0 + gap)).floor() as usize).clamp(2, 6);
+        let cw = (w - gap * (cols as f32 - 1.0)) / cols as f32;
+        let ch = 200.0;
+        let mut open: Option<PathBuf> = None;
+        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
+            let total = items.len() + 1;
+            let mut k = 0;
+            while k < total {
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new("Recentes").size(15.0).strong());
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        ui.add(TextEdit::singleline(&mut self.recent_filter).hint_text("Procurar…").desired_width(180.0));
-                    });
+                    ui.spacing_mut().item_spacing.x = gap;
+                    for _ in 0..cols {
+                        if k >= total {
+                            break;
+                        }
+                        if k == 0 {
+                            if new_card(ui, vec2(cw, ch)).clicked() {
+                                self.request(&ctx, Pending::New);
+                            }
+                        } else {
+                            let p = items[k - 1].clone();
+                            self.load_thumb(&p);
+                            let (mtime, sch) = self.thumbs.get(&p).cloned().unwrap_or((None, None));
+                            if schematic_card(ui, vec2(cw, ch), &p, mtime, sch.as_ref(), &self.lib).clicked() && p.exists() {
+                                open = Some(p);
+                            }
+                        }
+                        k += 1;
+                    }
                 });
-                ui.add_space(4.0);
-                let filter = self.recent_filter.to_lowercase();
-                let items: Vec<PathBuf> = self.recents.iter().filter(|p| filter.is_empty() || p.to_string_lossy().to_lowercase().contains(&filter)).cloned().collect();
-                if items.is_empty() {
-                    ui.label(RichText::new("Nenhum esquema recente. Os arquivos que você abrir ou salvar aparecem aqui.").color(theme::TEXT_MUTED));
+                ui.add_space(gap);
+            }
+            if items.is_empty() {
+                let msg = if filter.is_empty() { "Os esquemas que você abrir ou salvar aparecem aqui, com uma miniatura." } else { "Nenhum esquema recente com esse nome." };
+                ui.label(RichText::new(msg).color(theme::TEXT_MUTED));
+            }
+            ui.add_space(6.0);
+            ui.horizontal(|ui| {
+                ui.label(RichText::new("Circuitos prontos para estudar:").size(12.5).color(theme::TEXT_MUTED));
+                if ui.add(egui::Button::new(RichText::new("Ver exemplos").size(12.5).color(theme::ACCENT)).frame(false)).clicked() {
+                    self.examples_open = true;
                 }
-                for p in items {
-                    let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-                    let folder = p.parent().map(|f| f.to_string_lossy().to_string()).unwrap_or_default();
-                    if file_row(ui, &name, &if p.exists() { folder } else { format!("{folder} (não encontrado)") }).clicked() && p.exists() {
-                        self.request(&ctx, Pending::OpenPath(p.clone()));
-                    }
-                }
-            });
-            ui.add_space(24.0);
-            ui.vertical(|ui| {
-                ui.label(RichText::new("Exemplos").size(15.0).strong());
-                ui.add_space(4.0);
-                if self.examples.is_empty() {
-                    ui.label(RichText::new("A pasta de exemplos não foi encontrada.").color(theme::TEXT_MUTED));
-                }
-                for p in self.examples.clone() {
-                    let sub = example_subtitle(&p);
-                    if file_row(ui, &example_title(&p), &sub).clicked() {
-                        self.request(&ctx, Pending::OpenPath(p.clone()));
-                    }
-                }
-                ui.add_space(10.0);
-                for (title, text) in [
-                    ("Montar", "Escolha a peça na biblioteca e clique para colocar (R gira). Clique num pino e vá clicando para levar o fio."),
-                    ("Simular", "F5 liga o circuito: clique nas chaves, botões e potenciômetros. Os fios mostram a tensão em cores."),
-                    ("Analisar", "F8 ponto de operação, F9 formas de onda no tempo, F7 verificação elétrica."),
-                ] {
-                    egui::Frame::new().fill(theme::CARD).corner_radius(6.0).inner_margin(Margin::same(10)).show(ui, |ui| {
-                        ui.set_width(ui.available_width());
-                        ui.label(RichText::new(title).strong());
-                        ui.label(RichText::new(text).color(theme::TEXT_MUTED).size(12.0));
-                    });
-                    ui.add_space(6.0);
-                }
+                ui.label(RichText::new("· também no menu principal").size(12.5).color(theme::TEXT_MUTED));
             });
         });
+        if let Some(p) = open {
+            self.request(&ctx, Pending::OpenPath(p));
+        }
+    }
+
+    /// Lê o esquema para a miniatura (de novo só se o arquivo mudou).
+    fn load_thumb(&mut self, p: &Path) {
+        let mtime = std::fs::metadata(p).and_then(|m| m.modified()).ok();
+        if self.thumbs.get(p).is_some_and(|(t, _)| *t == mtime) {
+            return;
+        }
+        let sch = if mtime.is_some() { Schematic::load(p).ok() } else { None };
+        self.thumbs.insert(p.to_path_buf(), (mtime, sch));
     }
 
     // ------------------------------------------------------------------ janelas de análise
@@ -2682,6 +2835,8 @@ impl eframe::App for App {
         self.settle_edits(&ctx);
         self.context_menu(&ctx);
         self.settings_window(&ctx);
+        self.examples_window(&ctx);
+        self.import_window(&ctx);
         self.analysis_windows(&ctx);
         self.live_windows(&ctx);
         self.log_window(&ctx);
@@ -2881,18 +3036,6 @@ fn tab(ui: &mut egui::Ui, title: &str, active: bool) -> egui::Response {
     resp
 }
 
-fn card(ui: &mut egui::Ui, icon: Icon, title: &str, sub: &str) -> egui::Response {
-    let (rect, resp) = ui.allocate_exact_size(vec2(220.0, 96.0), Sense::click());
-    let p = ui.painter();
-    p.rect_filled(rect, 8.0, if resp.hovered() { theme::CARD_HOVER } else { theme::CARD });
-    p.rect_stroke(rect, 8.0, Stroke::new(1.0, if resp.hovered() { theme::ACCENT } else { theme::RIBBON_LINE }), egui::StrokeKind::Inside);
-    p.circle_filled(rect.min + vec2(32.0, 30.0), 17.0, theme::ACCENT.gamma_multiply(0.16));
-    paint_icon(p, rect.min + vec2(32.0, 30.0), icon, theme::ACCENT);
-    p.text(rect.min + vec2(16.0, 62.0), Align2::LEFT_CENTER, title, FontId::proportional(15.0), theme::TEXT);
-    p.text(rect.min + vec2(16.0, 81.0), Align2::LEFT_CENTER, sub, FontId::proportional(11.5), theme::TEXT_MUTED);
-    resp.on_hover_cursor(egui::CursorIcon::PointingHand)
-}
-
 fn file_row(ui: &mut egui::Ui, name: &str, sub: &str) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 42.0), Sense::click());
     if resp.hovered() {
@@ -2932,9 +3075,6 @@ enum Icon {
     Menu,
     Undo,
     Redo,
-    New,
-    Open,
-    Example,
 }
 
 struct IconButton(Icon, bool);
@@ -2994,23 +3134,6 @@ fn paint_icon(p: &egui::Painter, c: Pos2, icon: Icon, color: Color32) {
             poly(&pts, false);
             line(head, head + vec2(0.5 * flip, -5.0));
             line(head, head + vec2(5.0 * flip, 0.5));
-        }
-        Icon::New => {
-            line(vec2(-8.0, 0.0), vec2(8.0, 0.0));
-            line(vec2(0.0, -8.0), vec2(0.0, 8.0));
-        }
-        Icon::Open => {
-            poly(&[vec2(-9.0, 7.0), vec2(-9.0, -6.0), vec2(-3.0, -6.0), vec2(-1.0, -4.0), vec2(8.0, -4.0), vec2(8.0, 7.0)], true);
-            line(vec2(-9.0, -1.0), vec2(8.0, -1.0));
-        }
-        Icon::Example => {
-            // LED: triângulo, barra e duas setas de luz
-            poly(&[vec2(-6.0, -6.0), vec2(-6.0, 6.0), vec2(3.0, 0.0)], true);
-            line(vec2(3.0, -6.0), vec2(3.0, 6.0));
-            line(vec2(-10.0, 0.0), vec2(-6.0, 0.0));
-            line(vec2(3.0, 0.0), vec2(8.0, 0.0));
-            line(vec2(1.0, -8.0), vec2(5.0, -12.0));
-            line(vec2(5.0, -6.0), vec2(9.0, -10.0));
         }
     }
 }
@@ -3159,5 +3282,121 @@ fn clock_text(t: f64) -> String {
         format!("{:7.3} ms", t * 1e3)
     } else {
         format!("{:7.3} s ", t)
+    }
+}
+
+fn new_card(ui: &mut egui::Ui, size: Vec2) -> egui::Response {
+    let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
+    let p = ui.painter();
+    let hover = resp.hovered();
+    if hover {
+        p.rect_filled(rect, 12.0, theme::ACCENT.gamma_multiply(0.08));
+    }
+    // borda tracejada
+    let r = rect.shrink(1.0);
+    let corners = [r.left_top(), r.right_top(), r.right_bottom(), r.left_bottom(), r.left_top()];
+    for w in corners.windows(2) {
+        let shapes = Shape::dashed_line(&[w[0], w[1]], Stroke::new(1.6, theme::ACCENT.gamma_multiply(if hover { 1.0 } else { 0.75 })), 7.0, 5.0);
+        p.extend(shapes);
+    }
+    let c = rect.center();
+    p.line_segment([c + vec2(-12.0, -14.0), c + vec2(12.0, -14.0)], Stroke::new(2.4, theme::ACCENT));
+    p.line_segment([c + vec2(0.0, -26.0), c + vec2(0.0, -2.0)], Stroke::new(2.4, theme::ACCENT));
+    p.text(c + vec2(0.0, 20.0), Align2::CENTER_CENTER, "Novo esquema", FontId::proportional(15.0), theme::ACCENT);
+    p.text(c + vec2(0.0, 40.0), Align2::CENTER_CENTER, "Ctrl+N", FontId::proportional(11.5), theme::TEXT_MUTED);
+    resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+}
+
+/// Card da galeria: miniatura do circuito em cima, nome e data embaixo.
+fn schematic_card(ui: &mut egui::Ui, size: Vec2, path: &Path, mtime: Option<std::time::SystemTime>, sch: Option<&Schematic>, lib: &Library) -> egui::Response {
+    let exists = mtime.is_some();
+    let (rect, resp) = ui.allocate_exact_size(size, if exists { Sense::click() } else { Sense::hover() });
+    let hover = resp.hovered() && exists;
+    let p = ui.painter();
+    p.rect_filled(rect, 12.0, theme::DRAWER);
+    let thumb = Rect::from_min_max(rect.min, pos2(rect.max.x, rect.min.y + size.y - 58.0));
+    p.rect_filled(thumb, CornerRadius { nw: 12, ne: 12, sw: 0, se: 0 }, theme::CANVAS);
+    // pontos da grade
+    let step = 12.0;
+    let mut y = thumb.min.y + step;
+    while y < thumb.max.y {
+        let mut x = thumb.min.x + step;
+        while x < thumb.max.x {
+            p.circle_filled(pos2(x, y), 0.8, theme::GRID_MAJOR);
+            x += step;
+        }
+        y += step;
+    }
+    match sch {
+        Some(s) if !s.instances.is_empty() || !s.wires.is_empty() => draw_thumbnail(&p.with_clip_rect(thumb.shrink(4.0)), thumb.shrink(14.0), s, lib),
+        _ => {
+            let msg = if exists { "esquema vazio" } else { "arquivo não encontrado" };
+            p.text(thumb.center(), Align2::CENTER_CENTER, msg, FontId::proportional(11.5), theme::TEXT_MUTED);
+        }
+    }
+    p.line_segment([pos2(rect.min.x, thumb.max.y), pos2(rect.max.x, thumb.max.y)], Stroke::new(1.0, theme::RIBBON_LINE));
+    let name = path.file_stem().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    let title = sch.and_then(|s| s.settings.get("title")).and_then(Value::as_str).map(str::to_string).unwrap_or(name);
+    let title = splash::elide(p, &title, size.x - 28.0, 14.0);
+    p.text(pos2(rect.min.x + 14.0, thumb.max.y + 19.0), Align2::LEFT_CENTER, title, FontId::proportional(14.0), if exists { theme::TEXT } else { theme::DISABLED });
+    let folder = path.parent().and_then(|f| f.file_name()).map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    let sub = format!("{} · {folder}", mtime.map(when_text).unwrap_or_else(|| "sumiu".into()));
+    let sub = splash::elide(p, &sub, size.x - 28.0, 11.5);
+    p.text(pos2(rect.min.x + 14.0, thumb.max.y + 39.0), Align2::LEFT_CENTER, sub, FontId::proportional(11.5), theme::TEXT_MUTED);
+    p.rect_stroke(rect, 12.0, Stroke::new(if hover { 1.5 } else { 1.0 }, if hover { theme::ACCENT } else { theme::RIBBON_LINE }), egui::StrokeKind::Inside);
+    resp.on_hover_text(path.display().to_string()).on_hover_cursor(egui::CursorIcon::PointingHand)
+}
+
+/// Desenha o esquema inteiro enquadrado em `rect` (fios e símbolos, sem textos).
+fn draw_thumbnail(p: &egui::Painter, rect: Rect, sch: &Schematic, lib: &Library) {
+    let mut b: Option<(f32, f32, f32, f32)> = None;
+    let mut grow = |x0: f32, y0: f32, x1: f32, y1: f32| {
+        b = Some(match b {
+            None => (x0, y0, x1, y1),
+            Some((a, c, e, f)) => (a.min(x0), c.min(y0), e.max(x1), f.max(y1)),
+        });
+    };
+    for inst in &sch.instances {
+        if let Ok(cd) = lib.get(&inst.part) {
+            let (x0, y0, x1, y1) = world_box(cd, inst);
+            grow(x0, y0, x1, y1);
+        }
+    }
+    for w in &sch.wires {
+        for q in &w.points {
+            grow(q.0 as f32, q.1 as f32, q.0 as f32, q.1 as f32);
+        }
+    }
+    let Some((x0, y0, x1, y1)) = b else { return };
+    let (w, h) = ((x1 - x0).max(40.0), (y1 - y0).max(40.0));
+    let zoom = (rect.width() / w).min(rect.height() / h).min(1.2);
+    let c = vec2((x0 + x1) / 2.0, (y0 + y1) / 2.0);
+    let view = View { origin: rect.center() - c * zoom, zoom };
+    let wire = Stroke::new((1.6 * zoom).clamp(0.8, 1.6), theme::WIRE.gamma_multiply(0.85));
+    for wr in &sch.wires {
+        let pts: Vec<Pos2> = wr.points.iter().map(|q| view.to_screen(q.0 as f32, q.1 as f32)).collect();
+        p.add(Shape::line(pts, wire));
+    }
+    for inst in &sch.instances {
+        if let Ok(cd) = lib.get(&inst.part) {
+            let params = cd.text_params(&inst.params);
+            symbol::draw_symbol(p, &view, cd, &params, &placement(inst), Some(theme::STROKE), None, None, 1.0);
+        }
+    }
+}
+
+/// "hoje, 14:20", "ontem", "12 dez".
+fn when_text(t: std::time::SystemTime) -> String {
+    let dt: chrono::DateTime<chrono::Local> = t.into();
+    let today = chrono::Local::now().date_naive();
+    let d = dt.date_naive();
+    if d == today {
+        format!("hoje, {}", dt.format("%H:%M"))
+    } else if Some(d) == today.pred_opt() {
+        "ontem".into()
+    } else {
+        const M: [&str; 12] = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+        use chrono::Datelike;
+        format!("{} {}{}", d.day(), M[d.month0() as usize], if d.year() != today.year() { format!(" {}", d.year()) } else { String::new() })
     }
 }

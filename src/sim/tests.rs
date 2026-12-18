@@ -166,3 +166,49 @@ fn estado_passa_entre_reconstrucoes() {
     a.step(1e-5, Method::Trap).unwrap();
     assert!(close(b.voltage("out").unwrap(), a.voltage("out").unwrap(), 1e-9));
 }
+
+fn clock(period: f64) -> serde_json::Value {
+    json!({"wave": {"type": "pulse", "v1": 0.0, "v2": 5.0, "delay": period / 2.0, "rise": 1e-8, "fall": 1e-8, "width": period / 2.0, "period": period}})
+}
+fn logic(name: &str, func: &str, nodes: &[&str]) -> Prim {
+    prim("LOGIC", name, nodes, json!({"func": func, "VDD": 5.0}))
+}
+
+#[test]
+fn portas_em_cadeia_no_ponto_de_operacao() {
+    // NOT -> NOT -> NAND(a, b) com a = 1: precisa repetir até as saídas pararem
+    let mut s = Simulator::new(vec![
+        prim("V", "Va", &["a", "0"], dc(5.0)),
+        logic("U1", "not", &["a", "n1"]),
+        logic("U2", "not", &["n1", "n2"]),
+        logic("U3", "nand", &["a", "n2", "y"]),
+        prim("R", "RL", &["y", "0"], json!({"R": 10e3})),
+    ])
+    .unwrap();
+    let op = s.operating_point(0.0).unwrap();
+    assert!(op.v("n2") > 4.9);
+    assert!(op.v("y") < 0.1, "{}", op.v("y"));
+}
+
+#[test]
+fn contador_e_flip_flop_t_dividem_o_clock() {
+    let per = 1e-3;
+    let mut s = Simulator::new(vec![
+        prim("V", "Vclk", &["clk", "0"], clock(per)),
+        prim("V", "Vt", &["t", "0"], dc(5.0)),
+        prim("V", "Vr", &["rst", "0"], dc(0.0)),
+        logic("U1", "counter4", &["clk", "rst", "q0", "q1", "q2", "q3"]),
+        logic("U2", "tff", &["t", "clk", "tq", "tqn"]),
+        logic("U3", "dff", &["tqn", "clk", "dq", "dqn"]),
+        logic("U4", "jkff", &["t", "t", "clk", "jq", "jqn"]),
+    ])
+    .unwrap();
+    s.start_transient(true).unwrap();
+    // 5 subidas do clock (em 0.5, 1.5, 2.5, 3.5, 4.5 ms)
+    s.advance_to(5.2e-3, 2e-5, Method::Trap).unwrap();
+    let bits: Vec<bool> = ["q0", "q1", "q2", "q3"].iter().map(|n| s.voltage(n).unwrap() > 2.5).collect();
+    assert_eq!(bits, vec![true, false, true, false], "contagem 5");
+    assert!(s.voltage("tq").unwrap() > 2.5, "T: 5 inversões");
+    assert!(s.voltage("jq").unwrap() > 2.5, "JK com J=K=1 inverte");
+    assert!(s.voltage("tqn").unwrap() < 2.5);
+}

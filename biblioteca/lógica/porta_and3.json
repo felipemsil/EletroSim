@@ -1,0 +1,181 @@
+{
+  "id": "porta_and3",
+  "name": "Porta AND de 3 entradas",
+  "category": "Lógica",
+  "prefix": "U",
+  "description": "AND com três entradas.",
+  "keywords": [
+    "and",
+    "porta",
+    "lógica",
+    "digital",
+    "gate"
+  ],
+  "parameters": [
+    {
+      "name": "VDD",
+      "label": "Tensão lógica (alto)",
+      "default": "5",
+      "unit": "V",
+      "description": "Nível alto das saídas; as entradas mudam em VDD/2 com histerese"
+    }
+  ],
+  "pins": [
+    {
+      "name": "E1",
+      "x": -40,
+      "y": -20
+    },
+    {
+      "name": "E2",
+      "x": -40,
+      "y": 0
+    },
+    {
+      "name": "E3",
+      "x": -40,
+      "y": 20
+    },
+    {
+      "name": "S",
+      "x": 40,
+      "y": 0
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        -20,
+        -20,
+        -20,
+        20
+      ]
+    },
+    {
+      "polyline": [
+        [
+          0,
+          -20
+        ],
+        [
+          -20,
+          -20
+        ],
+        [
+          -20,
+          20
+        ],
+        [
+          0,
+          20
+        ]
+      ]
+    },
+    {
+      "arc": [
+        0,
+        0,
+        20,
+        -90,
+        180
+      ]
+    },
+    {
+      "line": [
+        20,
+        0,
+        40,
+        0
+      ]
+    },
+    {
+      "line": [
+        -40,
+        -20,
+        -20,
+        -20
+      ]
+    },
+    {
+      "line": [
+        -40,
+        0,
+        -20,
+        0
+      ]
+    },
+    {
+      "line": [
+        -40,
+        20,
+        -20,
+        20
+      ]
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "LOGIC",
+        "name": "G",
+        "nodes": [
+          "E1",
+          "E2",
+          "E3",
+          "S"
+        ],
+        "params": {
+          "func": "and",
+          "VDD": "{VDD}"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "Entradas 0 0 0 → S = 0",
+      "pins": {
+        "E1": 0,
+        "E2": 0,
+        "E3": 0,
+        "S": "open"
+      },
+      "expect": {
+        "V(S)": [
+          "-0.1",
+          "0.1"
+        ]
+      }
+    },
+    {
+      "name": "Entradas 1 1 1 → S = 1",
+      "pins": {
+        "E1": 5,
+        "E2": 5,
+        "E3": 5,
+        "S": "open"
+      },
+      "expect": {
+        "V(S)": [
+          "4.9",
+          "5.1"
+        ]
+      }
+    },
+    {
+      "name": "Entradas 1 0 1 → S = 0",
+      "pins": {
+        "E1": 5,
+        "E2": 0,
+        "E3": 5,
+        "S": "open"
+      },
+      "expect": {
+        "V(S)": [
+          "-0.1",
+          "0.1"
+        ]
+      }
+    }
+  ]
+}

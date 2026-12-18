@@ -1,4 +1,4 @@
-//! Bancadas de teste de todas as peças e os 10 exemplos (conectividade, ERC, simulação, firmware).
+//! Bancadas de teste de todas as peças e os 11 exemplos (conectividade, ERC, simulação, firmware).
 use eletrosim::analysis::{run_op, run_transient};
 use eletrosim::erc::{self, is_mcu, Level};
 use eletrosim::export::{prim_to_spice, to_spice};
@@ -31,7 +31,7 @@ fn todos_exemplos() -> Vec<PathBuf> {
         .filter(|p| p.extension().is_some_and(|e| e == "esim"))
         .collect();
     v.sort();
-    assert_eq!(v.len(), 10);
+    assert_eq!(v.len(), 11);
     v
 }
 
@@ -256,4 +256,20 @@ fn exemplo_display_7_segmentos() {
         sim.step(1e-3, Method::Trap).unwrap();
     }
     assert_eq!(lit(&sim), "abdeg");
+}
+
+#[test]
+fn exemplo_contador_binario_conta_nos_leds() {
+    let mut sim = sim_exemplo("11_contador_binario.esim", &[]);
+    let value = |sim: &Simulator| (0..4).filter(|n| sim.current(&format!("LED{}.D", n + 1)).unwrap() > 3e-3).map(|n| 1 << n).sum::<u32>();
+    let mut seen = Vec::new();
+    for ms in 1..=3000 {
+        sim.step(1e-3, Method::Trap).unwrap();
+        if ms % 500 == 250 {
+            seen.push(value(&sim));
+        }
+    }
+    for w in seen.windows(2) {
+        assert_eq!(w[1], (w[0] + 1) % 16, "{seen:?}");
+    }
 }

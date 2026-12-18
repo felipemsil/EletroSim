@@ -1,0 +1,120 @@
+{
+  "id": "porta_not",
+  "name": "Porta NOT (inversor)",
+  "category": "Lógica",
+  "prefix": "U",
+  "description": "Inverte a entrada: 0 vira 1 e 1 vira 0.",
+  "keywords": [
+    "not",
+    "inversor",
+    "porta",
+    "lógica",
+    "digital"
+  ],
+  "parameters": [
+    {
+      "name": "VDD",
+      "label": "Tensão lógica (alto)",
+      "default": "5",
+      "unit": "V",
+      "description": "Nível alto das saídas; as entradas mudam em VDD/2 com histerese"
+    }
+  ],
+  "pins": [
+    {
+      "name": "E",
+      "x": -40,
+      "y": 0
+    },
+    {
+      "name": "S",
+      "x": 40,
+      "y": 0
+    }
+  ],
+  "symbol": [
+    {
+      "polygon": [
+        [
+          -20,
+          -16
+        ],
+        [
+          -20,
+          16
+        ],
+        [
+          14,
+          0
+        ]
+      ]
+    },
+    {
+      "circle": [
+        18,
+        0,
+        4
+      ]
+    },
+    {
+      "line": [
+        -40,
+        0,
+        -20,
+        0
+      ]
+    },
+    {
+      "line": [
+        22,
+        0,
+        40,
+        0
+      ]
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "LOGIC",
+        "name": "G",
+        "nodes": [
+          "E",
+          "S"
+        ],
+        "params": {
+          "func": "not",
+          "VDD": "{VDD}"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "E = 0 → S = 1",
+      "pins": {
+        "E": 0,
+        "S": "open"
+      },
+      "expect": {
+        "V(S)": [
+          "4.9",
+          "5.1"
+        ]
+      }
+    },
+    {
+      "name": "E = 1 → S = 0",
+      "pins": {
+        "E": 5,
+        "S": "open"
+      },
+      "expect": {
+        "V(S)": [
+          "-0.1",
+          "0.1"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,405 @@
+{
+  "format": "eletrosim",
+  "version": 1,
+  "settings": {
+    "title": "Contador binário com LEDs",
+    "description": "Um clock de 2 Hz conta de 0 a 15 nos LEDs (categoria Lógica)"
+  },
+  "instances": [
+    {
+      "ref": "V1",
+      "part": "gerador_pulsos",
+      "x": 0,
+      "y": 0,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "Vlow": "0",
+        "Vhigh": "5",
+        "f": "2",
+        "duty": "0.5",
+        "tr": "1u",
+        "atraso": "0"
+      }
+    },
+    {
+      "ref": "GND1",
+      "part": "terra",
+      "x": 0,
+      "y": 60,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    },
+    {
+      "ref": "U1",
+      "part": "contador_4bits",
+      "x": 150,
+      "y": 0,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "VDD": "5"
+      }
+    },
+    {
+      "ref": "GND2",
+      "part": "terra",
+      "x": 80,
+      "y": 60,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    },
+    {
+      "ref": "R1",
+      "part": "resistor",
+      "x": 440,
+      "y": 90,
+      "rotation": 90,
+      "mirror": false,
+      "params": {
+        "R": "330"
+      }
+    },
+    {
+      "ref": "LED1",
+      "part": "led",
+      "x": 440,
+      "y": 160,
+      "rotation": 90,
+      "mirror": false,
+      "params": {
+        "cor": "vermelho",
+        "Vf": "2.0",
+        "Inom": "20m",
+        "N": "2"
+      }
+    },
+    {
+      "ref": "GND3",
+      "part": "terra",
+      "x": 440,
+      "y": 220,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    },
+    {
+      "ref": "R2",
+      "part": "resistor",
+      "x": 380,
+      "y": 90,
+      "rotation": 90,
+      "mirror": false,
+      "params": {
+        "R": "330"
+      }
+    },
+    {
+      "ref": "LED2",
+      "part": "led",
+      "x": 380,
+      "y": 160,
+      "rotation": 90,
+      "mirror": false,
+      "params": {
+        "cor": "amarelo",
+        "Vf": "2.0",
+        "Inom": "20m",
+        "N": "2"
+      }
+    },
+    {
+      "ref": "GND4",
+      "part": "terra",
+      "x": 380,
+      "y": 220,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    },
+    {
+      "ref": "R3",
+      "part": "resistor",
+      "x": 320,
+      "y": 90,
+      "rotation": 90,
+      "mirror": false,
+      "params": {
+        "R": "330"
+      }
+    },
+    {
+      "ref": "LED3",
+      "part": "led",
+      "x": 320,
+      "y": 160,
+      "rotation": 90,
+      "mirror": false,
+      "params": {
+        "cor": "verde",
+        "Vf": "2.0",
+        "Inom": "20m",
+        "N": "2"
+      }
+    },
+    {
+      "ref": "GND5",
+      "part": "terra",
+      "x": 320,
+      "y": 220,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    },
+    {
+      "ref": "R4",
+      "part": "resistor",
+      "x": 260,
+      "y": 90,
+      "rotation": 90,
+      "mirror": false,
+      "params": {
+        "R": "330"
+      }
+    },
+    {
+      "ref": "LED4",
+      "part": "led",
+      "x": 260,
+      "y": 160,
+      "rotation": 90,
+      "mirror": false,
+      "params": {
+        "cor": "azul",
+        "Vf": "2.0",
+        "Inom": "20m",
+        "N": "2"
+      }
+    },
+    {
+      "ref": "GND6",
+      "part": "terra",
+      "x": 260,
+      "y": 220,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    }
+  ],
+  "wires": [
+    {
+      "points": [
+        [
+          0,
+          30
+        ],
+        [
+          0,
+          60
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          0,
+          -30
+        ],
+        [
+          0,
+          -50
+        ],
+        [
+          70,
+          -50
+        ],
+        [
+          70,
+          -10
+        ],
+        [
+          100,
+          -10
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          100,
+          10
+        ],
+        [
+          80,
+          10
+        ],
+        [
+          80,
+          60
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          200,
+          -30
+        ],
+        [
+          440,
+          -30
+        ],
+        [
+          440,
+          60
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          440,
+          120
+        ],
+        [
+          440,
+          130
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          440,
+          190
+        ],
+        [
+          440,
+          220
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          200,
+          -10
+        ],
+        [
+          380,
+          -10
+        ],
+        [
+          380,
+          60
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          380,
+          120
+        ],
+        [
+          380,
+          130
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          380,
+          190
+        ],
+        [
+          380,
+          220
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          200,
+          10
+        ],
+        [
+          320,
+          10
+        ],
+        [
+          320,
+          60
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          320,
+          120
+        ],
+        [
+          320,
+          130
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          320,
+          190
+        ],
+        [
+          320,
+          220
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          200,
+          30
+        ],
+        [
+          260,
+          30
+        ],
+        [
+          260,
+          60
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          260,
+          120
+        ],
+        [
+          260,
+          130
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          260,
+          190
+        ],
+        [
+          260,
+          220
+        ]
+      ]
+    }
+  ]
+}

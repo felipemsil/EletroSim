@@ -12,12 +12,13 @@ Simulador de circuitos eletrônicos para Windows, de código aberto, escrito em 
 
 - **Simulação interativa em tempo real (F5):** clique nas chaves, segure os botões, gire os potenciômetros (botão direito diminui). Os fios ficam vermelhos com tensão positiva e azuis com negativa.
 - **Microcontrolador PIC18F4550** emulado instrução por instrução, com GPIO, Timer0 a Timer3, ADC de 10 bits, PWM (CCP1/CCP2), EUSART, EEPROM e interrupções. Carrega o `.hex` (Intel HEX) do seu compilador, ou um `.c`, que ele compila sozinho com o MPLAB XC8 se estiver instalado.
+- **Lógica digital:** portas AND, OR, NAND, NOR, XOR, XNOR, NOT e buffer, latch SR, flip-flops D, JK e T, e contador binário de 4 bits, misturáveis com o resto do circuito.
 - **Displays:** LCD 16×2 (HD44780), display de 7 segmentos, LEDs, lâmpada e motor DC.
 - **Instrumentos:** voltímetro, amperímetro, ponta de prova, osciloscópio de dois canais e terminal serial.
 - **Análises:** ponto de operação (F8), transiente com gráfico e exportação CSV (F9), verificação elétrica (F7) e lista de materiais.
 - **Motor de simulação** próprio (análise nodal modificada com Newton-Raphson, integração trapezoidal e estratégias de convergência) para resistores, capacitores, indutores, fontes, diodos, LEDs, transistores BJT e MOSFET, amplificador operacional, relés e chaves.
 - **Exportar netlist SPICE** (`.cir`) para conferir em outro simulador.
-- **10 exemplos** prontos, do divisor de tensão ao PIC com LCD.
+- **11 exemplos** prontos, do divisor de tensão ao PIC com LCD e ao contador binário, no menu ☰ › Ver exemplos.
 
 ## Atalhos principais
 
@@ -38,6 +39,12 @@ Valores aceitam prefixos de engenharia: `4k7`, `10u`, `2.2n`, `1M` (mega), `1m` 
 Cada peça é um arquivo `.json` com pinos, símbolo, parâmetros e o modelo elétrico (ver as peças em [`biblioteca/`](biblioteca)). Para criar as suas, coloque os arquivos em `%USERPROFILE%\.eletrosim\components` (menu **☰ › Abrir pasta de componentes**) e use **☰ › Recarregar biblioteca**. Pastas extras podem entrar pela variável `ELETROSIM_LIBRARY_PATH`.
 
 `eletrosim lib validar arquivo.json` confere uma peça nova antes de usar.
+
+**Peças feitas por um agente de IA:** mande o datasheet ao seu agente junto com [`docs/FORMATO_COMPONENTE.md`](docs/FORMATO_COMPONENTE.md) e importe o `.json` que ele devolver em **☰ › Importar componente…**. O EletroSim roda as bancadas de teste da peça e mostra o resultado antes de adicioná-la. Exemplo pronto: [`docs/exemplos/ua741.json`](docs/exemplos/ua741.json), o amplificador operacional UA741.
+
+## Arquivo de esquema `.esim`
+
+É um JSON legível: `settings` (título, descrição, passo), `instances` (cada peça com referência, id da biblioteca, posição, rotação e parâmetros) e `wires` (os pontos de cada fio). As peças entram pelo id da biblioteca, por isso uma peça nova ou importada não muda o formato.
 
 ## Linha de comando
 

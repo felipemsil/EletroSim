@@ -2,6 +2,7 @@
 pub mod elements;
 pub mod lcd;
 pub mod linalg;
+pub mod logic;
 pub mod mcu;
 pub mod wave;
 
@@ -50,6 +51,7 @@ fn make(kind: &str, name: String, idx: Vec<i32>, params: Params) -> Result<Box<d
         "M" => Box::new(Mosfet::new(name, idx, params)?),
         "LCD" => Box::new(lcd::Lcd::new(name, idx, params)?),
         "MCU" => Box::new(mcu::Mcu::new(name, idx, params)?),
+        "LOGIC" => Box::new(logic::Logic::new(name, idx, params)?),
         other => return Err(format!("tipo de elemento desconhecido: {other}")),
     })
 }
@@ -291,6 +293,21 @@ impl Simulator {
             Err(_) => self.gmin_stepping(t)?,
         };
         self.accept(x.clone(), Mode::Dc, t, 0.0);
+        // portas lógicas: repete até as saídas pararem de mudar (cadeias de portas, latches)
+        let mut x = x;
+        for _ in 0..64 {
+            let mut changed = false;
+            for el in self.elements.iter_mut() {
+                if let Some(l) = el.as_any_mut().downcast_mut::<logic::Logic>() {
+                    changed |= l.take_changed();
+                }
+            }
+            if !changed {
+                break;
+            }
+            x = self.newton(Mode::Dc, t, 0.0, Method::Euler, &x, 150, self.gmin, 1.0)?;
+            self.accept(x.clone(), Mode::Dc, t, 0.0);
+        }
         Ok(OperatingPoint::new(self, &x))
     }
 

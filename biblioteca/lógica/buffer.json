@@ -1,0 +1,100 @@
+{
+  "id": "buffer",
+  "name": "Buffer",
+  "category": "Lógica",
+  "prefix": "U",
+  "description": "Repete a entrada com saída forte (25 Ω).",
+  "keywords": [
+    "buffer",
+    "buf",
+    "porta",
+    "lógica",
+    "digital"
+  ],
+  "parameters": [
+    {
+      "name": "VDD",
+      "label": "Tensão lógica (alto)",
+      "default": "5",
+      "unit": "V",
+      "description": "Nível alto das saídas; as entradas mudam em VDD/2 com histerese"
+    }
+  ],
+  "pins": [
+    {
+      "name": "E",
+      "x": -40,
+      "y": 0
+    },
+    {
+      "name": "S",
+      "x": 40,
+      "y": 0
+    }
+  ],
+  "symbol": [
+    {
+      "polygon": [
+        [
+          -20,
+          -16
+        ],
+        [
+          -20,
+          16
+        ],
+        [
+          16,
+          0
+        ]
+      ]
+    },
+    {
+      "line": [
+        -40,
+        0,
+        -20,
+        0
+      ]
+    },
+    {
+      "line": [
+        16,
+        0,
+        40,
+        0
+      ]
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "LOGIC",
+        "name": "G",
+        "nodes": [
+          "E",
+          "S"
+        ],
+        "params": {
+          "func": "buf",
+          "VDD": "{VDD}"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "E = 1 → S = 1",
+      "pins": {
+        "E": 5,
+        "S": "open"
+      },
+      "expect": {
+        "V(S)": [
+          "4.9",
+          "5.1"
+        ]
+      }
+    }
+  ]
+}
