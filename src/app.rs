@@ -2037,16 +2037,6 @@ impl App {
         if let Some(c) = cursor_icon {
             ctx.set_cursor_icon(c);
         }
-        // dica no canto quando o esquema está vazio
-        if d.sch.instances.is_empty() && d.sch.wires.is_empty() {
-            painter.text(
-                rect.center(),
-                Align2::CENTER_CENTER,
-                "Escolha uma peça na biblioteca à esquerda e clique aqui para colocar.\nClique num pino para puxar um fio. F5 simula.",
-                FontId::proportional(14.0),
-                theme::TEXT_MUTED,
-            );
-        }
         if let Some(m) = action_msg {
             self.message = m;
         }
