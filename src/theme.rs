@@ -1,4 +1,4 @@
-//! Cores do EletroSim: a mesma moldura escura do PneumaCAD, com o laranja do logo como destaque,
+//! Cores do EletroSim: moldura em grafite azulado, igual à tela de início do PneumaCAD, com o laranja do logo como destaque,
 //! e as cores do esquemático escuro da versão em Python.
 use eframe::egui;
 use egui::Color32;
@@ -8,26 +8,26 @@ pub const fn hex(v: u32) -> Color32 {
 }
 
 // Moldura
-pub const CHROME: Color32 = hex(0x0b0f13);
-pub const RIBBON: Color32 = hex(0x121920);
-pub const RIBBON_LINE: Color32 = hex(0x2a3540);
-pub const HOVER: Color32 = hex(0x26323e);
-pub const PRESSED: Color32 = hex(0x31404e);
-pub const TEXT: Color32 = hex(0xe8ecef);
-pub const TEXT_MUTED: Color32 = hex(0x9aa7b3);
-pub const DISABLED: Color32 = hex(0x66717d);
-pub const FIELD: Color32 = hex(0x0f1419);
-pub const BUTTON: Color32 = hex(0x26323e);
+pub const CHROME: Color32 = hex(0x222933);
+pub const RIBBON: Color32 = hex(0x262d38);
+pub const RIBBON_LINE: Color32 = hex(0x3a4350);
+pub const HOVER: Color32 = hex(0x323a47);
+pub const PRESSED: Color32 = hex(0x3a4350);
+pub const TEXT: Color32 = hex(0xe6e8eb);
+pub const TEXT_MUTED: Color32 = hex(0x9ca4af);
+pub const DISABLED: Color32 = hex(0x666e79);
+pub const FIELD: Color32 = hex(0x1c222b);
+pub const BUTTON: Color32 = hex(0x373f4e);
 pub const SELECTED_ROW: Color32 = hex(0x6b4d1f);
-pub const EDGE: Color32 = hex(0x31404e);
+pub const EDGE: Color32 = hex(0x3a4350);
 /// Laranja do "E" do logo.
 pub const ACCENT: Color32 = hex(0xf7a111);
 pub const ACCENT_INK: Color32 = hex(0x241500);
-pub const DRAWER: Color32 = hex(0x161d25);
-pub const STATUS_BAR: Color32 = hex(0x0b0f13);
-pub const START_CENTER: Color32 = hex(0x0f1419);
-pub const CARD: Color32 = hex(0x1c2530);
-pub const CARD_HOVER: Color32 = hex(0x24303d);
+pub const DRAWER: Color32 = hex(0x2a313b);
+pub const STATUS_BAR: Color32 = hex(0x1c222b);
+pub const START_CENTER: Color32 = hex(0x222933);
+pub const CARD: Color32 = hex(0x2a313b);
+pub const CARD_HOVER: Color32 = hex(0x313945);
 pub const ERROR: Color32 = hex(0xff6b6b);
 pub const WARNING: Color32 = hex(0xf2c14e);
 pub const OK: Color32 = hex(0x5fd38d);
@@ -35,9 +35,12 @@ pub const PLAY: Color32 = hex(0x22c55e);
 pub const STOP: Color32 = hex(0xef4444);
 
 // Esquemático
-pub const CANVAS: Color32 = hex(0x11171d);
-pub const GRID_MINOR: Color32 = hex(0x1a222a);
-pub const GRID_MAJOR: Color32 = hex(0x26303a);
+/// Fundo e pontos da miniatura na tela de início.
+pub const THUMB: Color32 = hex(0x212830);
+pub const THUMB_DOT: Color32 = hex(0x3a4451);
+pub const CANVAS: Color32 = hex(0x1b2129);
+pub const GRID_MINOR: Color32 = hex(0x232a33);
+pub const GRID_MAJOR: Color32 = hex(0x2e3641);
 pub const STROKE: Color32 = hex(0xe0866f);
 pub const BODY: Color32 = hex(0x2a2f36);
 pub const WIRE: Color32 = hex(0x58c470);

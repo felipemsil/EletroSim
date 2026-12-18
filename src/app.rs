@@ -2095,41 +2095,38 @@ impl App {
 
     // ------------------------------------------------------------------ página inicial
 
-    /// Tela de início em galeria: "Novo esquema" e um card com miniatura para cada esquema recente.
+    /// Tela de início em galeria (igual à do PneumaCAD): "Novo esquema" e um card com
+    /// miniatura para cada esquema recente.
     fn start_page(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
         let full = ui.available_rect_before_wrap();
-        let margin = (full.width() * 0.05).clamp(20.0, 64.0);
+        let margin = (full.width() * 0.036).clamp(20.0, 70.0);
         let inner = full.shrink2(vec2(margin, 0.0));
         let mut ui = ui.new_child(egui::UiBuilder::new().max_rect(inner).layout(Layout::top_down(Align::Min)));
         let ui = &mut ui;
-        ui.add_space(28.0);
+        ui.add_space(40.0);
         ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 10.0;
-            ui.add(egui::Image::new(&self.small_logo).fit_to_exact_size(vec2(40.0, 40.0)));
-            ui.vertical(|ui| {
-                ui.spacing_mut().item_spacing.y = 0.0;
-                ui.label(RichText::new("Seus esquemas").size(22.0).strong().color(theme::TEXT));
-                ui.label(RichText::new("EletroSim · simulação de circuitos").size(12.0).color(theme::TEXT_MUTED));
-            });
+            ui.spacing_mut().item_spacing.x = 18.0;
+            ui.add(egui::Image::new(&self.small_logo).fit_to_exact_size(vec2(50.0, 50.0)));
+            ui.label(RichText::new("Seus esquemas").size(28.0).color(theme::TEXT));
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if ui.add(egui::Button::new(RichText::new("Importar componente…").size(13.0)).fill(theme::CARD).stroke(Stroke::new(1.0, theme::EDGE)).corner_radius(8.0).min_size(vec2(0.0, 34.0))).on_hover_text("Peça em JSON, feita à mão ou por um agente de IA").clicked() {
-                    self.pick_import();
-                }
-                if ui.add(egui::Button::new(RichText::new("Abrir arquivo…").size(13.0)).fill(theme::CARD).stroke(Stroke::new(1.0, theme::EDGE)).corner_radius(8.0).min_size(vec2(0.0, 34.0))).on_hover_text("Ctrl+O").clicked() {
+                ui.spacing_mut().item_spacing.x = 18.0;
+                let open = egui::Button::new(RichText::new("Abrir arquivo…").size(15.0)).fill(theme::BUTTON).stroke(Stroke::NONE).corner_radius(6.0).min_size(vec2(132.0, 46.0));
+                if ui.add(open).on_hover_text("Ctrl+O").clicked() {
                     self.request(&ctx, Pending::Open);
                 }
-                ui.add(TextEdit::singleline(&mut self.recent_filter).hint_text("Procurar esquema…").desired_width(240.0).margin(vec2(10.0, 8.0)).background_color(theme::DRAWER));
+                search_box(ui, &mut self.recent_filter, vec2(375.0, 50.0));
             });
         });
-        ui.add_space(22.0);
+        ui.add_space(32.0);
         let filter = self.recent_filter.trim().to_lowercase();
         let items: Vec<PathBuf> = self.recents.iter().filter(|p| filter.is_empty() || p.to_string_lossy().to_lowercase().contains(&filter)).cloned().collect();
-        let gap = 18.0;
-        let w = ui.available_width();
-        let cols = (((w + gap) / (250.0 + gap)).floor() as usize).clamp(2, 6);
+        let gap = 24.0;
+        // espaço para a barra de rolagem não cobrir a última coluna
+        let w = ui.available_width() - 12.0;
+        let cols = (((w + gap) / (300.0 + gap)).floor() as usize).clamp(2, 6);
         let cw = (w - gap * (cols as f32 - 1.0)) / cols as f32;
-        let ch = 200.0;
+        let ch = 245.0;
         let mut open: Option<PathBuf> = None;
         egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
             let total = items.len() + 1;
@@ -2142,7 +2139,7 @@ impl App {
                             break;
                         }
                         if k == 0 {
-                            if new_card(ui, vec2(cw, ch)).clicked() {
+                            if new_card(ui, vec2(cw, ch)).on_hover_text("Ctrl+N").clicked() {
                                 self.request(&ctx, Pending::New);
                             }
                         } else {
@@ -2158,18 +2155,9 @@ impl App {
                 });
                 ui.add_space(gap);
             }
-            if items.is_empty() {
-                let msg = if filter.is_empty() { "Os esquemas que você abrir ou salvar aparecem aqui, com uma miniatura." } else { "Nenhum esquema recente com esse nome." };
-                ui.label(RichText::new(msg).color(theme::TEXT_MUTED));
+            if items.is_empty() && !filter.is_empty() {
+                ui.label(RichText::new("Nenhum esquema recente com esse nome.").size(14.0).color(theme::TEXT_MUTED));
             }
-            ui.add_space(6.0);
-            ui.horizontal(|ui| {
-                ui.label(RichText::new("Circuitos prontos para estudar:").size(12.5).color(theme::TEXT_MUTED));
-                if ui.add(egui::Button::new(RichText::new("Ver exemplos").size(12.5).color(theme::ACCENT)).frame(false)).clicked() {
-                    self.examples_open = true;
-                }
-                ui.label(RichText::new("· também no menu principal").size(12.5).color(theme::TEXT_MUTED));
-            });
         });
         if let Some(p) = open {
             self.request(&ctx, Pending::OpenPath(p));
@@ -3285,66 +3273,96 @@ fn clock_text(t: f64) -> String {
     }
 }
 
+/// Campo de busca com lupa, como o do PneumaCAD.
+fn search_box(ui: &mut egui::Ui, text: &mut String, size: Vec2) {
+    let (rect, _) = ui.allocate_exact_size(size, Sense::hover());
+    let p = ui.painter();
+    p.rect_filled(rect, 8.0, theme::FIELD);
+    p.rect_stroke(rect, 8.0, Stroke::new(1.0, theme::EDGE), egui::StrokeKind::Inside);
+    let c = pos2(rect.min.x + 22.0, rect.center().y - 1.0);
+    p.circle_stroke(c, 6.5, Stroke::new(1.6, theme::TEXT));
+    p.line_segment([c + vec2(4.8, 4.8), c + vec2(9.5, 9.5)], Stroke::new(1.6, theme::TEXT));
+    let field = Rect::from_min_max(pos2(rect.min.x + 44.0, rect.min.y + 4.0), pos2(rect.max.x - 10.0, rect.max.y - 4.0));
+    ui.put(field, TextEdit::singleline(text).hint_text(RichText::new("Procurar esquema").size(15.0)).font(FontId::proportional(15.0)).frame(egui::Frame::NONE).align(Align2::LEFT_CENTER));
+}
+
+/// Contorno de retângulo arredondado como lista de pontos (para a borda tracejada).
+fn rounded_outline(r: Rect, rad: f32) -> Vec<Pos2> {
+    let mut pts = Vec::new();
+    let corners = [(r.right_top() + vec2(-rad, rad), -90.0f32), (r.right_bottom() + vec2(-rad, -rad), 0.0), (r.left_bottom() + vec2(rad, -rad), 90.0), (r.left_top() + vec2(rad, rad), 180.0)];
+    for (c, a0) in corners {
+        for i in 0..=6 {
+            let a = (a0 + 15.0 * i as f32).to_radians();
+            pts.push(c + vec2(a.cos(), a.sin()) * rad);
+        }
+    }
+    pts.push(pts[0]);
+    pts
+}
+
 fn new_card(ui: &mut egui::Ui, size: Vec2) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
     let p = ui.painter();
     let hover = resp.hovered();
     if hover {
-        p.rect_filled(rect, 12.0, theme::ACCENT.gamma_multiply(0.08));
+        p.rect_filled(rect, 10.0, theme::ACCENT.gamma_multiply(0.07));
     }
-    // borda tracejada
-    let r = rect.shrink(1.0);
-    let corners = [r.left_top(), r.right_top(), r.right_bottom(), r.left_bottom(), r.left_top()];
-    for w in corners.windows(2) {
-        let shapes = Shape::dashed_line(&[w[0], w[1]], Stroke::new(1.6, theme::ACCENT.gamma_multiply(if hover { 1.0 } else { 0.75 })), 7.0, 5.0);
-        p.extend(shapes);
-    }
+    let dash = Stroke::new(2.0, theme::ACCENT.gamma_multiply(if hover { 1.0 } else { 0.8 }));
+    p.extend(Shape::dashed_line(&rounded_outline(rect.shrink(1.0), 10.0), dash, 8.0, 5.0));
     let c = rect.center();
-    p.line_segment([c + vec2(-12.0, -14.0), c + vec2(12.0, -14.0)], Stroke::new(2.4, theme::ACCENT));
-    p.line_segment([c + vec2(0.0, -26.0), c + vec2(0.0, -2.0)], Stroke::new(2.4, theme::ACCENT));
-    p.text(c + vec2(0.0, 20.0), Align2::CENTER_CENTER, "Novo esquema", FontId::proportional(15.0), theme::ACCENT);
-    p.text(c + vec2(0.0, 40.0), Align2::CENTER_CENTER, "Ctrl+N", FontId::proportional(11.5), theme::TEXT_MUTED);
+    p.line_segment([c + vec2(-17.0, -12.0), c + vec2(17.0, -12.0)], Stroke::new(2.0, theme::ACCENT));
+    p.line_segment([c + vec2(0.0, -29.0), c + vec2(0.0, 5.0)], Stroke::new(2.0, theme::ACCENT));
+    p.text(c + vec2(0.0, 33.0), Align2::CENTER_CENTER, "Novo esquema", FontId::proportional(17.0), theme::ACCENT);
     resp.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
-/// Card da galeria: miniatura do circuito em cima, nome e data embaixo.
+/// Card da galeria: miniatura do circuito em cima, nome e "quando · pasta" embaixo.
 fn schematic_card(ui: &mut egui::Ui, size: Vec2, path: &Path, mtime: Option<std::time::SystemTime>, sch: Option<&Schematic>, lib: &Library) -> egui::Response {
     let exists = mtime.is_some();
     let (rect, resp) = ui.allocate_exact_size(size, if exists { Sense::click() } else { Sense::hover() });
     let hover = resp.hovered() && exists;
     let p = ui.painter();
-    p.rect_filled(rect, 12.0, theme::DRAWER);
-    let thumb = Rect::from_min_max(rect.min, pos2(rect.max.x, rect.min.y + size.y - 58.0));
-    p.rect_filled(thumb, CornerRadius { nw: 12, ne: 12, sw: 0, se: 0 }, theme::CANVAS);
-    // pontos da grade
-    let step = 12.0;
+    let info_h = 80.0;
+    p.rect_filled(rect, 10.0, if hover { theme::CARD_HOVER } else { theme::CARD });
+    let thumb = Rect::from_min_max(rect.min, pos2(rect.max.x, rect.max.y - info_h));
+    p.rect_filled(thumb, CornerRadius { nw: 10, ne: 10, sw: 0, se: 0 }, theme::THUMB);
+    let step = 16.0;
     let mut y = thumb.min.y + step;
-    while y < thumb.max.y {
+    while y < thumb.max.y - 4.0 {
         let mut x = thumb.min.x + step;
-        while x < thumb.max.x {
-            p.circle_filled(pos2(x, y), 0.8, theme::GRID_MAJOR);
+        while x < thumb.max.x - 4.0 {
+            p.circle_filled(pos2(x, y), 0.9, theme::THUMB_DOT);
             x += step;
         }
         y += step;
     }
     match sch {
-        Some(s) if !s.instances.is_empty() || !s.wires.is_empty() => draw_thumbnail(&p.with_clip_rect(thumb.shrink(4.0)), thumb.shrink(14.0), s, lib),
+        Some(s) if !s.instances.is_empty() || !s.wires.is_empty() => draw_thumbnail(&p.with_clip_rect(thumb.shrink(4.0)), thumb.shrink(18.0), s, lib),
         _ => {
             let msg = if exists { "esquema vazio" } else { "arquivo não encontrado" };
-            p.text(thumb.center(), Align2::CENTER_CENTER, msg, FontId::proportional(11.5), theme::TEXT_MUTED);
+            p.text(thumb.center(), Align2::CENTER_CENTER, msg, FontId::proportional(13.0), theme::TEXT_MUTED);
         }
     }
-    p.line_segment([pos2(rect.min.x, thumb.max.y), pos2(rect.max.x, thumb.max.y)], Stroke::new(1.0, theme::RIBBON_LINE));
+    p.line_segment([pos2(rect.min.x, thumb.max.y), pos2(rect.max.x, thumb.max.y)], Stroke::new(1.0, theme::EDGE));
     let name = path.file_stem().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
     let title = sch.and_then(|s| s.settings.get("title")).and_then(Value::as_str).map(str::to_string).unwrap_or(name);
-    let title = splash::elide(p, &title, size.x - 28.0, 14.0);
-    p.text(pos2(rect.min.x + 14.0, thumb.max.y + 19.0), Align2::LEFT_CENTER, title, FontId::proportional(14.0), if exists { theme::TEXT } else { theme::DISABLED });
-    let folder = path.parent().and_then(|f| f.file_name()).map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-    let sub = format!("{} · {folder}", mtime.map(when_text).unwrap_or_else(|| "sumiu".into()));
-    let sub = splash::elide(p, &sub, size.x - 28.0, 11.5);
-    p.text(pos2(rect.min.x + 14.0, thumb.max.y + 39.0), Align2::LEFT_CENTER, sub, FontId::proportional(11.5), theme::TEXT_MUTED);
-    p.rect_stroke(rect, 12.0, Stroke::new(if hover { 1.5 } else { 1.0 }, if hover { theme::ACCENT } else { theme::RIBBON_LINE }), egui::StrokeKind::Inside);
+    let title = splash::elide(p, &title, size.x - 34.0, 16.0);
+    p.text(pos2(rect.min.x + 17.0, thumb.max.y + 27.0), Align2::LEFT_CENTER, title, FontId::proportional(16.0), if exists { theme::TEXT } else { theme::DISABLED });
+    let sub = format!("{} · {}", mtime.map(when_text).unwrap_or_else(|| "sumiu".into()), short_folder(path));
+    let sub = splash::elide(p, &sub, size.x - 34.0, 13.5);
+    p.text(pos2(rect.min.x + 17.0, thumb.max.y + 53.0), Align2::LEFT_CENTER, sub, FontId::proportional(13.5), theme::TEXT_MUTED);
+    p.rect_stroke(rect, 10.0, Stroke::new(1.0, if hover { theme::ACCENT } else { theme::EDGE }), egui::StrokeKind::Inside);
     resp.on_hover_text(path.display().to_string()).on_hover_cursor(egui::CursorIcon::PointingHand)
+}
+
+/// As duas últimas pastas do caminho, como "Felipe\Desktop".
+fn short_folder(path: &Path) -> String {
+    let parts: Vec<String> = path.parent().into_iter().flat_map(|d| d.components()).filter_map(|c| match c {
+        std::path::Component::Normal(s) => Some(s.to_string_lossy().to_string()),
+        _ => None,
+    }).collect();
+    let sep = if cfg!(windows) { "\\" } else { "/" };
+    parts[parts.len().saturating_sub(2)..].join(sep)
 }
 
 /// Desenha o esquema inteiro enquadrado em `rect` (fios e símbolos, sem textos).
