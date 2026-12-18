@@ -46,3 +46,26 @@ jobs:
           Get-ChildItem $dir | Format-Table Name, Length, LastWriteTime
           "--- log do app ---"
           Get-Content "$env:LOCALAPPDATA\EletroSim\logs\eletrosim.log" -ErrorAction SilentlyContinue | Select-Object -Last 40
+      - name: Instalador com o EletroSim.exe ainda em uso
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+          $d = "$env:RUNNER_TEMP\upd"; $dir = "$env:LOCALAPPDATA\Programs\EletroSim"
+          Get-Process EletroSim -ErrorAction SilentlyContinue | Stop-Process -Force
+          foreach ($case in "fica-aberto", "fecha-em-3s") {
+            "=== caso $case ==="
+            # Um programa qualquer no lugar do EletroSim.exe, rodando (trava o arquivo como o app de verdade).
+            Copy-Item "$env:WINDIR\System32\PING.EXE" "$dir\EletroSim.exe" -Force
+            Remove-Item "$dir\EletroSim.exe.old" -ErrorAction SilentlyContinue
+            $app = Start-Process "$dir\EletroSim.exe" -ArgumentList "-n","40","127.0.0.1" -PassThru -WindowStyle Hidden
+            Start-Sleep 1
+            $t0 = Get-Date
+            $inst = Start-Process "$d\setup-0.2.1.exe" -ArgumentList "/S","/RELAUNCH" -PassThru
+            if ($case -eq "fecha-em-3s") { Start-Sleep 3; Stop-Process -Id $app.Id -Force; "app fechado" }
+            $inst.WaitForExit(90000) | Out-Null
+            "instalador terminou em $([int]((Get-Date)-$t0).TotalSeconds) s, código $($inst.ExitCode)"
+            Get-ChildItem $dir | Format-Table Name, Length, LastWriteTime
+            Get-Process EletroSim -ErrorAction SilentlyContinue | Format-Table Id, Path, StartTime
+            Get-Process EletroSim -ErrorAction SilentlyContinue | Stop-Process -Force
+            Start-Sleep 1
+          }
