@@ -130,6 +130,13 @@ impl Updater {
         });
     }
 
+    /// Mostra um aviso de falha na faixa de atualização (sem consultar a rede).
+    pub fn notify_failure(&mut self, msg: String) {
+        self.manual = true;
+        self.dismissed = false;
+        self.set(State::Failed(msg));
+    }
+
     pub fn reset(&mut self) {
         self.set(State::Idle);
         self.manual = false;
@@ -139,6 +146,33 @@ impl Updater {
 /// Esta cópia foi instalada pelo instalador (há o desinstalador ao lado)?
 pub fn is_installed() -> bool {
     std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.join(UNINSTALLER).is_file())).unwrap_or(false)
+}
+
+/// Página da versão mais nova, para baixar o instalador à mão.
+pub fn latest_page() -> String {
+    format!("https://github.com/{REPO}/releases/latest")
+}
+
+/// Versão do instalador baixado, pelo nome do arquivo ("EletroSim-setup-0.2.1.exe" → "0.2.1").
+pub fn installer_version(path: &Path) -> Option<String> {
+    let stem = path.file_stem()?.to_str()?;
+    let v = stem.strip_prefix("EletroSim-setup-")?;
+    parse_version(v).map(|_| v.to_string())
+}
+
+/// Apaga os "EletroSim.exe.old*" que o instalador deixa quando troca o programa ainda aberto.
+pub fn remove_leftovers() {
+    let Some(dir) = std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf)) else { return };
+    let Ok(entries) = std::fs::read_dir(&dir) else { return };
+    for e in entries.flatten() {
+        let name = e.file_name().to_string_lossy().to_ascii_lowercase();
+        if name.starts_with("eletrosim.exe.old") {
+            match std::fs::remove_file(e.path()) {
+                Ok(()) => log::info!(target: "eletrosim::atualizacao", "Apagado o resto da atualização anterior: {name}"),
+                Err(err) => log::debug!(target: "eletrosim::atualizacao", "Não deu para apagar {name}: {err}"),
+            }
+        }
+    }
 }
 
 /// Executa o instalador em modo silencioso; ele espera o app fechar e o reabre no fim.
@@ -289,6 +323,8 @@ mod tests {
         assert_eq!(parse_version("v2.0.0-beta"), Some((2, 0, 0)));
         assert_eq!(parse_version("abc"), None);
         assert_eq!(parse_version("1.2.3.4"), None);
+        assert_eq!(installer_version(Path::new("/tmp/x/EletroSim-setup-0.2.1.exe")).as_deref(), Some("0.2.1"));
+        assert_eq!(installer_version(Path::new("/tmp/x/outro.exe")), None);
     }
 
     #[test]

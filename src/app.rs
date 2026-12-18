@@ -23,6 +23,8 @@ const RECENTS_KEY: &str = "eletrosim_recentes";
 const LAST_EXIT_KEY: &str = "eletrosim_ultima_saida";
 const AUTO_UPDATE_KEY: &str = "eletrosim_atualizar_ao_abrir";
 const LAST_CHECK_KEY: &str = "eletrosim_ultima_busca_de_versao";
+/// Versão que a atualização estava instalando quando o app fechou (confere na próxima abertura).
+const PENDING_UPDATE_KEY: &str = "eletrosim_atualizacao_pendente";
 const MAX_RECENTS: usize = 12;
 const GRID: i32 = GRID_DEFAULT;
 const PIN_PX: f32 = 6.0;
@@ -175,6 +177,7 @@ pub struct App {
     allow_close: bool,
     help_open: bool,
     crash_notice: Option<PathBuf>,
+    pending_update: Option<String>,
     updater: update::Updater,
     auto_update: bool,
     last_update_check: i64,
@@ -343,6 +346,19 @@ impl App {
         let auto_update = cc.storage.and_then(|s| s.get_string(AUTO_UPDATE_KEY)).is_none_or(|t| t != "0");
         let mut last_update_check: i64 = cc.storage.and_then(|s| s.get_string(LAST_CHECK_KEY)).and_then(|t| t.parse().ok()).unwrap_or(0);
         let mut updater = update::Updater::default();
+        if cfg!(windows) && update::is_installed() {
+            update::remove_leftovers();
+        }
+        // A última atualização entrou? Se o app abriu ainda na versão antiga, avisa.
+        if let Some(v) = cc.storage.and_then(|s| s.get_string(PENDING_UPDATE_KEY)).filter(|v| !v.is_empty()) {
+            let now_v = update::parse_version(env!("CARGO_PKG_VERSION"));
+            if update::parse_version(&v) > now_v {
+                log::error!(target: "eletrosim::atualizacao", "A atualização para a {v} não foi instalada; ainda na {}", env!("CARGO_PKG_VERSION"));
+                updater.notify_failure(format!("a versão {v} não foi instalada. Baixe o instalador e rode à mão."));
+            } else {
+                log::info!(target: "eletrosim::atualizacao", "Atualização para a {v} instalada");
+            }
+        }
         let now = chrono::Local::now().timestamp();
         // Só a cópia instalada no Windows procura sozinha (a portátil fica como está).
         if cfg!(windows) && auto_update && update::is_installed() && now - last_update_check > update::CHECK_INTERVAL_S {
@@ -392,6 +408,7 @@ impl App {
             allow_close: false,
             help_open: false,
             crash_notice,
+            pending_update: None,
             updater,
             auto_update,
             last_update_check,
@@ -495,6 +512,7 @@ impl App {
             Pending::OpenPath(p) => self.open_path(&p),
             Pending::Update(path) => match update::run_installer(&path) {
                 Ok(()) => {
+                    self.pending_update = update::installer_version(&path);
                     log::info!(target: "eletrosim::atualizacao", "Instalador iniciado; fechando para atualizar");
                     self.allow_close = true;
                     ctx.send_viewport_cmd(egui::ViewportCommand::Close);
@@ -2641,6 +2659,9 @@ impl App {
                 }
                 update::State::Failed(e) => {
                     ui.label(format!("Não foi possível atualizar: {e}"));
+                    if ui.button("Baixar o instalador").on_hover_text("Abre a página da versão mais nova no GitHub").clicked() {
+                        ctx.open_url(egui::OpenUrl::new_tab(update::latest_page()));
+                    }
                     if ui.button("Fechar").clicked() {
                         self.updater.reset();
                     }
@@ -2840,6 +2861,7 @@ impl eframe::App for App {
         storage.set_string(LAST_EXIT_KEY, chrono::Local::now().timestamp().to_string());
         storage.set_string(AUTO_UPDATE_KEY, if self.auto_update { "1" } else { "0" }.to_string());
         storage.set_string(LAST_CHECK_KEY, self.last_update_check.to_string());
+        storage.set_string(PENDING_UPDATE_KEY, self.pending_update.clone().unwrap_or_default());
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {

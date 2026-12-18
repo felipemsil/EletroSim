@@ -1,4 +1,4 @@
-# Diagnóstico da atualização automática num Windows de verdade (só roda nesta branch).
+# Testa a troca do EletroSim.exe pelo instalador num Windows de verdade (só roda nesta branch).
 name: Testar atualização
 on:
   push:
@@ -8,64 +8,49 @@ jobs:
   windows:
     runs-on: windows-latest
     steps:
-      - name: Instalar a 0.2.0 e atualizar para a 0.2.1 com o app aberto
+      - uses: actions/checkout@v4
+      - name: Instalador atual (0.2.1) e o desta branch
         shell: pwsh
         run: |
-          $ErrorActionPreference = "Continue"
           $d = "$env:RUNNER_TEMP\upd"; New-Item -ItemType Directory -Force $d | Out-Null
-          foreach ($v in "0.2.0","0.2.1") {
-            Invoke-WebRequest "https://github.com/felipemsil/EletroSim/releases/download/v$v/EletroSim-setup-x64.exe" -OutFile "$d\setup-$v.exe"
-          }
-          $p = Start-Process "$d\setup-0.2.0.exe" -ArgumentList "/S" -Wait -PassThru
-          "instalar 0.2.0: código $($p.ExitCode)"
+          Invoke-WebRequest "https://github.com/felipemsil/EletroSim/releases/download/v0.2.1/EletroSim-setup-x64.exe" -OutFile "$d\antigo.exe"
+          Start-Process "$d\antigo.exe" -ArgumentList "/S" -Wait
           $dir = "$env:LOCALAPPDATA\Programs\EletroSim"
-          Get-ChildItem $dir | Format-Table Name, Length
-          (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\EletroSim").DisplayVersion
-          $app = Start-Process "$dir\EletroSim.exe" -PassThru
-          Start-Sleep 8
-          "app rodando: $(-not $app.HasExited)"
-          if ($app.HasExited) { "app saiu com código $($app.ExitCode)"; Get-Content "$env:LOCALAPPDATA\EletroSim\logs\eletrosim.log" -ErrorAction SilentlyContinue | Select-Object -Last 30 }
-          $inst = Start-Process "$d\setup-0.2.1.exe" -ArgumentList "/S","/RELAUNCH" -PassThru
-          Start-Sleep 1
-          if (-not $app.HasExited) { Stop-Process -Id $app.Id -Force; "app fechado" }
-          $inst.WaitForExit(60000) | Out-Null
-          "instalador 0.2.1 terminou: $($inst.HasExited) código $($inst.ExitCode)"
-          (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\EletroSim").DisplayVersion
-          Get-ChildItem $dir | Format-Table Name, Length, LastWriteTime
-          (Get-Item "$dir\EletroSim.exe").VersionInfo | Format-List FileVersion, ProductVersion
-          Start-Sleep 5
-          Get-Process EletroSim -ErrorAction SilentlyContinue | Format-Table Id, Path, StartTime
-          "--- segunda atualização por cima (já existe .old?) ---"
-          Get-Process EletroSim -ErrorAction SilentlyContinue | Stop-Process -Force
-          $app = Start-Process "$dir\EletroSim.exe" -PassThru; Start-Sleep 6
-          $inst = Start-Process "$d\setup-0.2.1.exe" -ArgumentList "/S","/RELAUNCH" -PassThru
-          Start-Sleep 1
-          if (-not $app.HasExited) { Stop-Process -Id $app.Id -Force }
-          $inst.WaitForExit(60000) | Out-Null
-          "segundo instalador: código $($inst.ExitCode)"
-          Get-ChildItem $dir | Format-Table Name, Length, LastWriteTime
-          "--- log do app ---"
-          Get-Content "$env:LOCALAPPDATA\EletroSim\logs\eletrosim.log" -ErrorAction SilentlyContinue | Select-Object -Last 40
-      - name: Instalador com o EletroSim.exe ainda em uso
+          Copy-Item "$dir\EletroSim.exe" "$d\app.exe"
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) { choco install nsis -y --no-progress | Out-Null }
+          $env:PATH += ";C:\Program Files (x86)\NSIS"
+          $root = (Get-Location).Path
+          makensis -V2 -DVERSION="9.9.9" -DEXE="$d\app.exe" -DICONS="$root\assets" -DEXAMPLES="$root\exemplos" -DOUTFILE="$d\novo.exe" installer\eletrosim.nsi
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Cenários
         shell: pwsh
         run: |
           $ErrorActionPreference = "Continue"
           $d = "$env:RUNNER_TEMP\upd"; $dir = "$env:LOCALAPPDATA\Programs\EletroSim"
-          Get-Process EletroSim -ErrorAction SilentlyContinue | Stop-Process -Force
-          foreach ($case in "fica-aberto", "fecha-em-3s") {
-            "=== caso $case ==="
-            # Um programa qualquer no lugar do EletroSim.exe, rodando (trava o arquivo como o app de verdade).
+          $ok = $true
+          function Cenario($nome, $setup, $sobra, $fechaEm) {
+            "=== $nome: $sobra ==="
+            Get-Process EletroSim -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1
+            Remove-Item "$dir\EletroSim.exe.old*" -ErrorAction SilentlyContinue
             Copy-Item "$env:WINDIR\System32\PING.EXE" "$dir\EletroSim.exe" -Force
-            Remove-Item "$dir\EletroSim.exe.old" -ErrorAction SilentlyContinue
-            $app = Start-Process "$dir\EletroSim.exe" -ArgumentList "-n","40","127.0.0.1" -PassThru -WindowStyle Hidden
+            if ($sobra -eq "com .old antigo") { Copy-Item "$env:WINDIR\System32\PING.EXE" "$dir\EletroSim.exe.old" -Force }
+            # Um programa qualquer no lugar do EletroSim.exe, rodando (trava o arquivo como o app aberto).
+            $app = Start-Process "$dir\EletroSim.exe" -ArgumentList "-n","30","127.0.0.1" -PassThru -WindowStyle Hidden
             Start-Sleep 1
             $t0 = Get-Date
-            $inst = Start-Process "$d\setup-0.2.1.exe" -ArgumentList "/S","/RELAUNCH" -PassThru
-            if ($case -eq "fecha-em-3s") { Start-Sleep 3; Stop-Process -Id $app.Id -Force; "app fechado" }
+            $inst = Start-Process "$d\$setup" -ArgumentList "/S","/RELAUNCH" -PassThru
+            Start-Sleep $fechaEm; if (-not $app.HasExited) { Stop-Process -Id $app.Id -Force }
             $inst.WaitForExit(90000) | Out-Null
-            "instalador terminou em $([int]((Get-Date)-$t0).TotalSeconds) s, código $($inst.ExitCode)"
-            Get-ChildItem $dir | Format-Table Name, Length, LastWriteTime
-            Get-Process EletroSim -ErrorAction SilentlyContinue | Format-Table Id, Path, StartTime
-            Get-Process EletroSim -ErrorAction SilentlyContinue | Stop-Process -Force
-            Start-Sleep 1
+            $size = (Get-Item "$dir\EletroSim.exe").Length
+            $trocou = $size -gt 1000000
+            "instalador: código $($inst.ExitCode) em $([int]((Get-Date)-$t0).TotalSeconds) s; EletroSim.exe trocado: $trocou"
+            Get-ChildItem $dir -Filter "EletroSim.exe*" | Format-Table Name, Length
+            return $trocou
           }
+          $a = Cenario "antigo" "antigo.exe" "sem .old" 1
+          $b = Cenario "antigo" "antigo.exe" "com .old antigo" 1
+          $c = Cenario "novo" "novo.exe" "sem .old" 1
+          $e = Cenario "novo" "novo.exe" "com .old antigo" 1
+          $f = Cenario "novo" "novo.exe" "com .old antigo" 15
+          "resumo: antigo sem .old=$a | antigo com .old=$b | novo sem .old=$c | novo com .old=$e | novo com .old, app demora 15 s=$f"
+          if (-not ($c -and $e -and $f)) { exit 1 }

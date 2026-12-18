@@ -63,28 +63,37 @@ VIAddVersionKey /LANG=1046 "LegalCopyright" "Felipe Messerschmidt"
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "PortugueseBR"
 
-; Espera o EletroSim fechar (a atualização fecha o app logo antes de chamar o instalador).
+; Tira o EletroSim.exe do caminho antes de gravar o novo.
+; O Windows deixa renomear um .exe em uso (não deixa apagar nem sobrescrever), então o atual vira
+; "EletroSim.exe.old-<n>" e o novo entra no lugar mesmo que o app ainda esteja fechando. Cada
+; atualização usa um nome novo: um .old de uma atualização anterior, ainda preso, não bloqueia
+; mais a seguinte (era o que fazia a atualização silenciosa abortar sem instalar nada).
 !macro WaitForUnlock
+  ; Restos de atualizações anteriores (os que não estão mais em uso saem aqui).
+  Delete "$INSTDIR\EletroSim.exe.old"
+  Delete "$INSTDIR\EletroSim.exe.old-*"
   StrCpy $R9 0
   wait_loop:
-    ClearErrors
     IfFileExists "$INSTDIR\EletroSim.exe" 0 wait_done
-    Rename "$INSTDIR\EletroSim.exe" "$INSTDIR\EletroSim.exe.old"
+    System::Call 'kernel32::GetTickCount() i .R8'
+    ClearErrors
+    Rename "$INSTDIR\EletroSim.exe" "$INSTDIR\EletroSim.exe.old-$R8"
     IfErrors 0 wait_moved
     IntOp $R9 $R9 + 1
-    IntCmp $R9 40 wait_ask 0 wait_ask
+    IntCmp $R9 120 wait_ask 0 wait_ask
     Sleep 250
     Goto wait_loop
   wait_ask:
     IfSilent wait_fail
-    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "O EletroSim ainda está aberto. Feche-o e clique em Repetir." IDRETRY wait_retry
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Não foi possível substituir o EletroSim.exe. Feche o EletroSim e clique em Repetir." IDRETRY wait_retry
   wait_fail:
-    Abort "O EletroSim está aberto e não pôde ser atualizado."
+    Abort "O EletroSim.exe está em uso e não pôde ser atualizado."
   wait_retry:
     StrCpy $R9 0
     Goto wait_loop
   wait_moved:
-    Delete "$INSTDIR\EletroSim.exe.old"
+    ; Sai agora se o app já fechou; senão fica para a próxima atualização.
+    Delete "$INSTDIR\EletroSim.exe.old-$R8"
   wait_done:
 !macroend
 
@@ -150,6 +159,18 @@ Function .onInit
   StrCpy $INSTDIR $0
 FunctionEnd
 
+; Se a atualização silenciosa falhar, abre o EletroSim que já estava instalado, para a pessoa
+; não ficar sem o programa; ele avisa que a versão nova não entrou.
+Function .onInstFailed
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/RELAUNCH" $1
+  IfErrors failed_done
+  IfFileExists "$INSTDIR\EletroSim.exe" 0 failed_done
+  Exec '"$INSTDIR\EletroSim.exe"'
+  failed_done:
+FunctionEnd
+
 Function .onInstSuccess
   ${GetParameters} $0
   ClearErrors
@@ -161,6 +182,8 @@ FunctionEnd
 
 Section "Uninstall"
   Delete "$INSTDIR\EletroSim.exe"
+  Delete "$INSTDIR\EletroSim.exe.old"
+  Delete "$INSTDIR\EletroSim.exe.old-*"
   Delete "$INSTDIR\eletrosim.ico"
   Delete "$INSTDIR\eletrosim-arquivo.ico"
   Delete "$INSTDIR\Desinstalar.exe"
