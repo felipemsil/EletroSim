@@ -1,0 +1,206 @@
+{
+  "format": "eletrosim",
+  "version": 1,
+  "settings": {
+    "tran_tstop": "100m",
+    "tran_step": "100u",
+    "title": "Retificador de meia onda",
+    "description": "Diodo e capacitor de filtro; veja no transiente (F9)"
+  },
+  "instances": [
+    {
+      "ref": "V1",
+      "part": "fonte_ac",
+      "x": 0,
+      "y": 0,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "Vp": "12",
+        "f": "60",
+        "Voff": "0",
+        "fase": "0"
+      }
+    },
+    {
+      "ref": "D1",
+      "part": "diodo_1n4007",
+      "x": 70,
+      "y": -60,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "IS": "7.03n",
+        "N": "1.81",
+        "Rs": "34m"
+      }
+    },
+    {
+      "ref": "C1",
+      "part": "capacitor_eletrolitico",
+      "x": 140,
+      "y": 0,
+      "rotation": 90,
+      "mirror": false,
+      "params": {
+        "C": "470u",
+        "Vmax": "25",
+        "IC": "0"
+      }
+    },
+    {
+      "ref": "R1",
+      "part": "resistor",
+      "x": 210,
+      "y": 0,
+      "rotation": 90,
+      "mirror": false,
+      "params": {
+        "R": "1k"
+      }
+    },
+    {
+      "ref": "P1",
+      "part": "ponta_tensao",
+      "x": 0,
+      "y": -60,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "nome": "Entrada"
+      }
+    },
+    {
+      "ref": "P2",
+      "part": "ponta_tensao",
+      "x": 210,
+      "y": -60,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "nome": "Saida"
+      }
+    },
+    {
+      "ref": "GND1",
+      "part": "terra",
+      "x": 0,
+      "y": 60,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    },
+    {
+      "ref": "GND2",
+      "part": "terra",
+      "x": 140,
+      "y": 60,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    },
+    {
+      "ref": "GND3",
+      "part": "terra",
+      "x": 210,
+      "y": 60,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    }
+  ],
+  "wires": [
+    {
+      "points": [
+        [
+          0,
+          -30
+        ],
+        [
+          0,
+          -60
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          0,
+          -60
+        ],
+        [
+          40,
+          -60
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          100,
+          -60
+        ],
+        [
+          140,
+          -60
+        ],
+        [
+          140,
+          -20
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          140,
+          -60
+        ],
+        [
+          210,
+          -60
+        ],
+        [
+          210,
+          -30
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          140,
+          20
+        ],
+        [
+          140,
+          60
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          210,
+          30
+        ],
+        [
+          210,
+          60
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          0,
+          30
+        ],
+        [
+          0,
+          60
+        ]
+      ]
+    }
+  ]
+}

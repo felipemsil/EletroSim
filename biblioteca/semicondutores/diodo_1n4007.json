@@ -1,0 +1,136 @@
+{
+  "id": "diodo_1n4007",
+  "name": "Diodo 1N4007 (retificador)",
+  "prefix": "D",
+  "description": "Retificador 1 A / 1000 V. Vf ≈ 0,9 V a 1 A.",
+  "keywords": [
+    "diodo",
+    "retificador",
+    "1n4007"
+  ],
+  "parameters": [
+    {
+      "name": "IS",
+      "label": "Corrente de saturação",
+      "default": "7.03n",
+      "unit": "A"
+    },
+    {
+      "name": "N",
+      "label": "Fator de idealidade",
+      "default": "1.81"
+    },
+    {
+      "name": "Rs",
+      "label": "Resistência série",
+      "default": "34m",
+      "unit": "Ω"
+    }
+  ],
+  "pins": [
+    {
+      "name": "A",
+      "x": -30,
+      "y": 0
+    },
+    {
+      "name": "K",
+      "x": 30,
+      "y": 0
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        -30,
+        0,
+        -10,
+        0
+      ]
+    },
+    {
+      "line": [
+        10,
+        0,
+        30,
+        0
+      ]
+    },
+    {
+      "polygon": [
+        [
+          -10,
+          -9
+        ],
+        [
+          -10,
+          9
+        ],
+        [
+          8,
+          0
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "line": [
+        9,
+        -9,
+        9,
+        9
+      ],
+      "width": 2
+    }
+  ],
+  "model": {
+    "internal_nodes": [
+      "j"
+    ],
+    "elements": [
+      {
+        "kind": "R",
+        "name": "Rs",
+        "nodes": [
+          "A",
+          "j"
+        ],
+        "params": {
+          "R": "{Rs}"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D",
+        "nodes": [
+          "j",
+          "K"
+        ],
+        "params": {
+          "IS": "{IS}",
+          "N": "{N}",
+          "BV": "1000",
+          "IBV": "5u"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "Vf a 1 A",
+      "pins": {
+        "A": {
+          "current": "1"
+        },
+        "K": 0
+      },
+      "expect": {
+        "V(A,K)": [
+          "0.8",
+          "1.1"
+        ]
+      }
+    }
+  ],
+  "category": "Semicondutores"
+}

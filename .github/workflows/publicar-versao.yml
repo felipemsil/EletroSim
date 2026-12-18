@@ -1,0 +1,82 @@
+# Publica uma versão no GitHub Releases com o EletroSim-setup-x64.exe anexado, que é o que a
+# atualização automática das cópias instaladas procura. Roda em dois casos:
+#  - quando a versão do Cargo.toml (ou este arquivo) muda na main e ainda não existe a tag vX.Y.Z: cria a tag e a versão;
+#  - quando alguém envia uma tag vX.Y.Z à mão (ou cria a versão pelo site): monta e anexa o instalador.
+# Se a versão já existir, só troca o instalador anexado; nada é criado em dobro.
+name: Publicar versão
+
+on:
+  push:
+    branches: [main]
+    paths: ["Cargo.toml", ".github/workflows/publicar-versao.yml"]
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar-versao
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Ver qual versão publicar
+        id: versao
+        shell: bash
+        run: |
+          v=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          tag="v$v"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            test "$tag" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME diferente de $tag (Cargo.toml)"; exit 1; }
+            echo "seguir=sim" >> "$GITHUB_OUTPUT"
+          elif git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null; then
+            echo "A tag $tag já existe: nada a publicar."
+            echo "seguir=nao" >> "$GITHUB_OUTPUT"
+          else
+            echo "Versão nova $tag: vai ser publicada."
+            echo "seguir=sim" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.versao.outputs.seguir == 'sim'
+        uses: dtolnay/rust-toolchain@stable
+      - if: steps.versao.outputs.seguir == 'sim'
+        run: cargo test --release
+      - name: Montar o .exe
+        if: steps.versao.outputs.seguir == 'sim'
+        shell: bash
+        run: |
+          # Pega o caminho do .exe que o próprio cargo informa (a pasta de saída muda entre versões do cargo).
+          exe=$(cargo build --release --bin eletrosim --message-format=json-render-diagnostics \
+            | jq -r 'select(.reason=="compiler-artifact" and .executable != null) | .executable' | tail -1)
+          test -f "$exe" || { echo "Não achei o .exe montado ($exe)"; exit 1; }
+          echo "EXE_PATH=$(cygpath -m "$exe")" >> "$GITHUB_ENV"
+      - name: Instalador
+        if: steps.versao.outputs.seguir == 'sim'
+        shell: bash
+        run: |
+          command -v makensis || choco install nsis -y --no-progress
+          export PATH="$PATH:/c/Program Files (x86)/NSIS"
+          v=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          # O NSIS só acha os arquivos de "File" com caminhos do Windows (barras invertidas).
+          root=$(cygpath -w "$(pwd)")
+          mkdir -p target/instalador
+          makensis -V2 -DVERSION="$v" -DEXE="$(cygpath -w "$EXE_PATH")" -DICONS="$root\\assets" -DEXAMPLES="$root\\exemplos" \
+            -DOUTFILE="$root\\target\\instalador\\EletroSim-setup-x64.exe" installer/eletrosim.nsi
+      - name: Criar a versão
+        if: steps.versao.outputs.seguir == 'sim'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.versao.outputs.tag }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" target/instalador/EletroSim-setup-x64.exe --clobber
+          else
+            gh release create "$TAG" target/instalador/EletroSim-setup-x64.exe --target "$GITHUB_SHA" \
+              --title "EletroSim ${TAG#v}" --generate-notes
+          fi

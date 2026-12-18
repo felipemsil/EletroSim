@@ -1,0 +1,413 @@
+{
+  "format": "eletrosim",
+  "version": 1,
+  "settings": {
+    "title": "PIC com display de 7 segmentos",
+    "description": "Contador de 0 a 9"
+  },
+  "instances": [
+    {
+      "ref": "U1",
+      "part": "pic18f4550",
+      "x": 0,
+      "y": 0,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "firmware": "firmware/contador_7seg.hex",
+        "Fosc": "auto",
+        "VDD": "5"
+      }
+    },
+    {
+      "ref": "V1",
+      "part": "fonte_dc",
+      "x": -330,
+      "y": 0,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "V": "5"
+      }
+    },
+    {
+      "ref": "PWR1",
+      "part": "vcc",
+      "x": -330,
+      "y": -50,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "nome": "VCC"
+      }
+    },
+    {
+      "ref": "GND1",
+      "part": "terra",
+      "x": -330,
+      "y": 60,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    },
+    {
+      "ref": "DISP1",
+      "part": "display_7seg_catodo",
+      "x": 340,
+      "y": -60,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "cor": "vermelho",
+        "Vf": "2.0",
+        "Inom": "10m",
+        "N": "2"
+      }
+    },
+    {
+      "ref": "RN1",
+      "part": "rede_resistores_8",
+      "x": 200,
+      "y": -60,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "R": "330"
+      }
+    },
+    {
+      "ref": "GND2",
+      "part": "terra",
+      "x": 340,
+      "y": 10,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    },
+    {
+      "ref": "R1",
+      "part": "resistor",
+      "x": -200,
+      "y": 40,
+      "rotation": 90,
+      "mirror": false,
+      "params": {
+        "R": "10k"
+      }
+    },
+    {
+      "ref": "PWR2",
+      "part": "vcc",
+      "x": -200,
+      "y": -10,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "nome": "VCC"
+      }
+    },
+    {
+      "ref": "BTN1",
+      "part": "botao",
+      "x": -200,
+      "y": 130,
+      "rotation": 90,
+      "mirror": false,
+      "params": {
+        "closed": "0",
+        "Ron": "10m"
+      }
+    },
+    {
+      "ref": "GND3",
+      "part": "terra",
+      "x": -200,
+      "y": 180,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    }
+  ],
+  "wires": [
+    {
+      "points": [
+        [
+          -330,
+          -30
+        ],
+        [
+          -330,
+          -50
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          -330,
+          30
+        ],
+        [
+          -330,
+          60
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          110,
+          -100
+        ],
+        [
+          170,
+          -100
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          230,
+          -100
+        ],
+        [
+          290,
+          -100
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          110,
+          -90
+        ],
+        [
+          170,
+          -90
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          230,
+          -90
+        ],
+        [
+          290,
+          -90
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          110,
+          -80
+        ],
+        [
+          170,
+          -80
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          230,
+          -80
+        ],
+        [
+          290,
+          -80
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          110,
+          -70
+        ],
+        [
+          170,
+          -70
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          230,
+          -70
+        ],
+        [
+          290,
+          -70
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          110,
+          -60
+        ],
+        [
+          170,
+          -60
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          230,
+          -60
+        ],
+        [
+          290,
+          -60
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          110,
+          -50
+        ],
+        [
+          170,
+          -50
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          230,
+          -50
+        ],
+        [
+          290,
+          -50
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          110,
+          -40
+        ],
+        [
+          170,
+          -40
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          230,
+          -40
+        ],
+        [
+          290,
+          -40
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          110,
+          -30
+        ],
+        [
+          170,
+          -30
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          230,
+          -30
+        ],
+        [
+          290,
+          -30
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          340,
+          -10
+        ],
+        [
+          340,
+          10
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          -200,
+          10
+        ],
+        [
+          -200,
+          -10
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          -200,
+          70
+        ],
+        [
+          -200,
+          80
+        ],
+        [
+          -110,
+          80
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          -200,
+          100
+        ],
+        [
+          -200,
+          80
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          -200,
+          160
+        ],
+        [
+          -200,
+          180
+        ]
+      ]
+    }
+  ]
+}

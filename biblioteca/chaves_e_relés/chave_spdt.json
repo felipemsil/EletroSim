@@ -1,0 +1,159 @@
+{
+  "id": "chave_spdt",
+  "name": "Chave inversora (SPDT)",
+  "prefix": "SW",
+  "description": "Comum (C) liga em A ou em B. Clique para alternar.",
+  "keywords": [
+    "inversora",
+    "spdt",
+    "alavanca"
+  ],
+  "parameters": [
+    {
+      "name": "pos",
+      "label": "Ligada em B",
+      "type": "bool",
+      "default": "0"
+    },
+    {
+      "name": "Ron",
+      "label": "Resistência fechada",
+      "default": "10m",
+      "unit": "Ω"
+    }
+  ],
+  "pins": [
+    {
+      "name": "C",
+      "x": -30,
+      "y": 0
+    },
+    {
+      "name": "A",
+      "x": 30,
+      "y": -10
+    },
+    {
+      "name": "B",
+      "x": 30,
+      "y": 10
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        -30,
+        0,
+        -14,
+        0
+      ]
+    },
+    {
+      "line": [
+        14,
+        -10,
+        30,
+        -10
+      ]
+    },
+    {
+      "line": [
+        14,
+        10,
+        30,
+        10
+      ]
+    },
+    {
+      "circle": [
+        -12,
+        0,
+        2
+      ],
+      "fill": true
+    },
+    {
+      "circle": [
+        12,
+        -10,
+        2
+      ],
+      "fill": true
+    },
+    {
+      "circle": [
+        12,
+        10,
+        2
+      ],
+      "fill": true
+    },
+    {
+      "line": [
+        -12,
+        0,
+        12,
+        -9
+      ],
+      "state": "open",
+      "width": 2
+    },
+    {
+      "line": [
+        -12,
+        0,
+        12,
+        9
+      ],
+      "state": "closed",
+      "width": 2
+    },
+    {
+      "text": "A",
+      "x": 20,
+      "y": -18,
+      "size": 6
+    },
+    {
+      "text": "B",
+      "x": 20,
+      "y": 18,
+      "size": 6
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "SW",
+        "name": "SA",
+        "nodes": [
+          "C",
+          "A"
+        ],
+        "params": {
+          "closed": "1-{pos}",
+          "RON": "{Ron}",
+          "ROFF": "1G"
+        }
+      },
+      {
+        "kind": "SW",
+        "name": "SB",
+        "nodes": [
+          "C",
+          "B"
+        ],
+        "params": {
+          "closed": "{pos}",
+          "RON": "{Ron}",
+          "ROFF": "1G"
+        }
+      }
+    ]
+  },
+  "interactive": {
+    "type": "toggle",
+    "param": "pos"
+  },
+  "category": "Chaves e relés"
+}

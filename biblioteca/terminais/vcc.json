@@ -1,0 +1,57 @@
+{
+  "id": "vcc",
+  "name": "Terminal de alimentação (VCC)",
+  "prefix": "PWR",
+  "description": "Rótulo de alimentação. Liga com outros terminais de mesmo nome; a tensão vem de uma fonte ligada a esse nome.",
+  "keywords": [
+    "vcc",
+    "vdd",
+    "alimentacao",
+    "power"
+  ],
+  "parameters": [
+    {
+      "name": "nome",
+      "label": "Nome da rede",
+      "default": "VCC",
+      "type": "text",
+      "show": true
+    }
+  ],
+  "pins": [
+    {
+      "name": "P",
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        0,
+        0,
+        0,
+        -12
+      ]
+    },
+    {
+      "line": [
+        -10,
+        -12,
+        10,
+        -12
+      ],
+      "width": 2
+    },
+    {
+      "text": "{nome}",
+      "x": 0,
+      "y": -20,
+      "size": 7
+    }
+  ],
+  "model": {
+    "net_label": "nome"
+  },
+  "category": "Terminais"
+}

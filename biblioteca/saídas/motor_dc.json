@@ -1,0 +1,111 @@
+{
+  "id": "motor_dc",
+  "name": "Motor DC",
+  "prefix": "M",
+  "description": "Motor DC simplificado (resistência + indutância de armadura). O eixo gira proporcional à corrente.",
+  "keywords": [
+    "motor",
+    "dc"
+  ],
+  "parameters": [
+    {
+      "name": "Vnom",
+      "label": "Tensão nominal",
+      "default": "12",
+      "unit": "V",
+      "show": true
+    },
+    {
+      "name": "Ra",
+      "label": "Resistência de armadura",
+      "default": "24",
+      "unit": "Ω"
+    },
+    {
+      "name": "La",
+      "label": "Indutância de armadura",
+      "default": "1m",
+      "unit": "H"
+    }
+  ],
+  "pins": [
+    {
+      "name": "+",
+      "x": 0,
+      "y": -30
+    },
+    {
+      "name": "-",
+      "x": 0,
+      "y": 30
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        0,
+        -30,
+        0,
+        -16
+      ]
+    },
+    {
+      "line": [
+        0,
+        16,
+        0,
+        30
+      ]
+    },
+    {
+      "circle": [
+        0,
+        0,
+        16
+      ]
+    },
+    {
+      "text": "M",
+      "x": 0,
+      "y": 0,
+      "size": 10
+    }
+  ],
+  "model": {
+    "internal_nodes": [
+      "m"
+    ],
+    "elements": [
+      {
+        "kind": "R",
+        "name": "Ra",
+        "nodes": [
+          "+",
+          "m"
+        ],
+        "params": {
+          "R": "{Ra}"
+        }
+      },
+      {
+        "kind": "L",
+        "name": "La",
+        "nodes": [
+          "m",
+          "-"
+        ],
+        "params": {
+          "L": "{La}"
+        }
+      }
+    ]
+  },
+  "display": [
+    {
+      "type": "motor",
+      "element": "La",
+      "full": "{Vnom}/{Ra}"
+    }
+  ],
+  "category": "Saídas"
+}

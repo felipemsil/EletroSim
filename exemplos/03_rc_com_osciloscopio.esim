@@ -1,0 +1,170 @@
+{
+  "format": "eletrosim",
+  "version": 1,
+  "settings": {
+    "title": "Circuito RC no osciloscópio",
+    "description": "Carga e descarga do capacitor com onda quadrada"
+  },
+  "instances": [
+    {
+      "ref": "V1",
+      "part": "gerador_pulsos",
+      "x": 0,
+      "y": 0,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "Vlow": "0",
+        "Vhigh": "5",
+        "f": "1k",
+        "duty": "0.5",
+        "tr": "1u",
+        "atraso": "0"
+      }
+    },
+    {
+      "ref": "R1",
+      "part": "resistor",
+      "x": 70,
+      "y": -60,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "R": "1k"
+      }
+    },
+    {
+      "ref": "C1",
+      "part": "capacitor",
+      "x": 140,
+      "y": 0,
+      "rotation": 90,
+      "mirror": false,
+      "params": {
+        "C": "100n",
+        "IC": "0"
+      }
+    },
+    {
+      "ref": "OSC1",
+      "part": "osciloscopio",
+      "x": 280,
+      "y": -40,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    },
+    {
+      "ref": "GND1",
+      "part": "terra",
+      "x": 0,
+      "y": 60,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    },
+    {
+      "ref": "GND2",
+      "part": "terra",
+      "x": 140,
+      "y": 60,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    }
+  ],
+  "wires": [
+    {
+      "points": [
+        [
+          0,
+          -30
+        ],
+        [
+          0,
+          -60
+        ],
+        [
+          40,
+          -60
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          100,
+          -60
+        ],
+        [
+          140,
+          -60
+        ],
+        [
+          140,
+          -20
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          140,
+          20
+        ],
+        [
+          140,
+          60
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          0,
+          30
+        ],
+        [
+          0,
+          60
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          230,
+          -50
+        ],
+        [
+          40,
+          -50
+        ],
+        [
+          40,
+          -60
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          230,
+          -30
+        ],
+        [
+          200,
+          -30
+        ],
+        [
+          200,
+          -60
+        ],
+        [
+          140,
+          -60
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1165 @@
+{
+  "id": "pic18f4550",
+  "name": "PIC18F4550 (microcontrolador)",
+  "category": "Microcontroladores",
+  "prefix": "U",
+  "description": "Microcontrolador PIC18 de 8 bits (32 KB de flash, 2 KB de RAM, 256 B de EEPROM), encapsulamento DIP-40. Escolha o firmware: um .hex já compilado ou o código .c, que é compilado automaticamente com o MPLAB XC8. Emula portas, timers 0-3, PWM, ADC de 10 bits, EUSART (terminal serial) e EEPROM; sem USB, SPI/I2C e comparadores.",
+  "keywords": [
+    "pic",
+    "pic18",
+    "18f4550",
+    "microcontrolador",
+    "mcu",
+    "microchip",
+    "xc8"
+  ],
+  "datasheet": "https://www.microchip.com/en-us/product/PIC18F4550",
+  "parameters": [
+    {
+      "name": "firmware",
+      "label": "Firmware (.hex ou .c)",
+      "type": "file",
+      "default": "",
+      "description": "Arquivo .hex gerado pelo MPLAB, ou o código-fonte .c (compilado com o XC8)",
+      "show": true
+    },
+    {
+      "name": "Fosc",
+      "label": "Clock da CPU (Fosc)",
+      "type": "text",
+      "default": "auto",
+      "description": "auto = usa o _XTAL_FREQ do código C (ou 48 MHz). Ex.: 20M, 48M"
+    },
+    {
+      "name": "VDD",
+      "label": "Tensão de alimentação",
+      "default": "5",
+      "unit": "V"
+    }
+  ],
+  "pins": [
+    {
+      "name": "MCLR",
+      "x": -110,
+      "y": -100
+    },
+    {
+      "name": "RA0",
+      "x": -110,
+      "y": -90
+    },
+    {
+      "name": "RA1",
+      "x": -110,
+      "y": -80
+    },
+    {
+      "name": "RA2",
+      "x": -110,
+      "y": -70
+    },
+    {
+      "name": "RA3",
+      "x": -110,
+      "y": -60
+    },
+    {
+      "name": "RA4",
+      "x": -110,
+      "y": -50
+    },
+    {
+      "name": "RA5",
+      "x": -110,
+      "y": -40
+    },
+    {
+      "name": "RE0",
+      "x": -110,
+      "y": -30
+    },
+    {
+      "name": "RE1",
+      "x": -110,
+      "y": -20
+    },
+    {
+      "name": "RE2",
+      "x": -110,
+      "y": -10
+    },
+    {
+      "name": "VDD",
+      "x": -110,
+      "y": 0
+    },
+    {
+      "name": "VSS",
+      "x": -110,
+      "y": 10
+    },
+    {
+      "name": "OSC1",
+      "x": -110,
+      "y": 20
+    },
+    {
+      "name": "OSC2",
+      "x": -110,
+      "y": 30
+    },
+    {
+      "name": "RC0",
+      "x": -110,
+      "y": 40
+    },
+    {
+      "name": "RC1",
+      "x": -110,
+      "y": 50
+    },
+    {
+      "name": "RC2",
+      "x": -110,
+      "y": 60
+    },
+    {
+      "name": "VUSB",
+      "x": -110,
+      "y": 70
+    },
+    {
+      "name": "RD0",
+      "x": -110,
+      "y": 80
+    },
+    {
+      "name": "RD1",
+      "x": -110,
+      "y": 90
+    },
+    {
+      "name": "RD2",
+      "x": 110,
+      "y": 90
+    },
+    {
+      "name": "RD3",
+      "x": 110,
+      "y": 80
+    },
+    {
+      "name": "RC4",
+      "x": 110,
+      "y": 70
+    },
+    {
+      "name": "RC5",
+      "x": 110,
+      "y": 60
+    },
+    {
+      "name": "RC6",
+      "x": 110,
+      "y": 50
+    },
+    {
+      "name": "RC7",
+      "x": 110,
+      "y": 40
+    },
+    {
+      "name": "RD4",
+      "x": 110,
+      "y": 30
+    },
+    {
+      "name": "RD5",
+      "x": 110,
+      "y": 20
+    },
+    {
+      "name": "RD6",
+      "x": 110,
+      "y": 10
+    },
+    {
+      "name": "RD7",
+      "x": 110,
+      "y": 0
+    },
+    {
+      "name": "VSS2",
+      "x": 110,
+      "y": -10
+    },
+    {
+      "name": "VDD2",
+      "x": 110,
+      "y": -20
+    },
+    {
+      "name": "RB0",
+      "x": 110,
+      "y": -30
+    },
+    {
+      "name": "RB1",
+      "x": 110,
+      "y": -40
+    },
+    {
+      "name": "RB2",
+      "x": 110,
+      "y": -50
+    },
+    {
+      "name": "RB3",
+      "x": 110,
+      "y": -60
+    },
+    {
+      "name": "RB4",
+      "x": 110,
+      "y": -70
+    },
+    {
+      "name": "RB5",
+      "x": 110,
+      "y": -80
+    },
+    {
+      "name": "RB6",
+      "x": 110,
+      "y": -90
+    },
+    {
+      "name": "RB7",
+      "x": 110,
+      "y": -100
+    }
+  ],
+  "symbol": [
+    {
+      "rect": [
+        -80,
+        -110,
+        160,
+        220
+      ]
+    },
+    {
+      "arc": [
+        0,
+        -110,
+        8,
+        180,
+        180
+      ]
+    },
+    {
+      "text": "PIC18F4550",
+      "x": 0,
+      "y": -30,
+      "size": 9
+    },
+    {
+      "line": [
+        -110,
+        -100,
+        -80,
+        -100
+      ]
+    },
+    {
+      "text": "MCLR/RE3",
+      "x": -77,
+      "y": -100,
+      "size": 5.5,
+      "align": "left"
+    },
+    {
+      "text": "1",
+      "x": -95,
+      "y": -104,
+      "size": 4.5
+    },
+    {
+      "line": [
+        -110,
+        -90,
+        -80,
+        -90
+      ]
+    },
+    {
+      "text": "RA0/AN0",
+      "x": -77,
+      "y": -90,
+      "size": 5.5,
+      "align": "left"
+    },
+    {
+      "text": "2",
+      "x": -95,
+      "y": -94,
+      "size": 4.5
+    },
+    {
+      "line": [
+        -110,
+        -80,
+        -80,
+        -80
+      ]
+    },
+    {
+      "text": "RA1/AN1",
+      "x": -77,
+      "y": -80,
+      "size": 5.5,
+      "align": "left"
+    },
+    {
+      "text": "3",
+      "x": -95,
+      "y": -84,
+      "size": 4.5
+    },
+    {
+      "line": [
+        -110,
+        -70,
+        -80,
+        -70
+      ]
+    },
+    {
+      "text": "RA2/AN2",
+      "x": -77,
+      "y": -70,
+      "size": 5.5,
+      "align": "left"
+    },
+    {
+      "text": "4",
+      "x": -95,
+      "y": -74,
+      "size": 4.5
+    },
+    {
+      "line": [
+        -110,
+        -60,
+        -80,
+        -60
+      ]
+    },
+    {
+      "text": "RA3/AN3",
+      "x": -77,
+      "y": -60,
+      "size": 5.5,
+      "align": "left"
+    },
+    {
+      "text": "5",
+      "x": -95,
+      "y": -64,
+      "size": 4.5
+    },
+    {
+      "line": [
+        -110,
+        -50,
+        -80,
+        -50
+      ]
+    },
+    {
+      "text": "RA4/T0CKI",
+      "x": -77,
+      "y": -50,
+      "size": 5.5,
+      "align": "left"
+    },
+    {
+      "text": "6",
+      "x": -95,
+      "y": -54,
+      "size": 4.5
+    },
+    {
+      "line": [
+        -110,
+        -40,
+        -80,
+        -40
+      ]
+    },
+    {
+      "text": "RA5/AN4",
+      "x": -77,
+      "y": -40,
+      "size": 5.5,
+      "align": "left"
+    },
+    {
+      "text": "7",
+      "x": -95,
+      "y": -44,
+      "size": 4.5
+    },
+    {
+      "line": [
+        -110,
+        -30,
+        -80,
+        -30
+      ]
+    },
+    {
+      "text": "RE0/AN5",
+      "x": -77,
+      "y": -30,
+      "size": 5.5,
+      "align": "left"
+    },
+    {
+      "text": "8",
+      "x": -95,
+      "y": -34,
+      "size": 4.5
+    },
+    {
+      "line": [
+        -110,
+        -20,
+        -80,
+        -20
+      ]
+    },
+    {
+      "text": "RE1/AN6",
+      "x": -77,
+      "y": -20,
+      "size": 5.5,
+      "align": "left"
+    },
+    {
+      "text": "9",
+      "x": -95,
+      "y": -24,
+      "size": 4.5
+    },
+    {
+      "line": [
+        -110,
+        -10,
+        -80,
+        -10
+      ]
+    },
+    {
+      "text": "RE2/AN7",
+      "x": -77,
+      "y": -10,
+      "size": 5.5,
+      "align": "left"
+    },
+    {
+      "text": "10",
+      "x": -95,
+      "y": -14,
+      "size": 4.5
+    },
+    {
+      "line": [
+        -110,
+        0,
+        -80,
+        0
+      ]
+    },
+    {
+      "text": "VDD",
+      "x": -77,
+      "y": 0,
+      "size": 5.5,
+      "align": "left"
+    },
+    {
+      "text": "11",
+      "x": -95,
+      "y": -4,
+      "size": 4.5
+    },
+    {
+      "line": [
+        -110,
+        10,
+        -80,
+        10
+      ]
+    },
+    {
+      "text": "VSS",
+      "x": -77,
+      "y": 10,
+      "size": 5.5,
+      "align": "left"
+    },
+    {
+      "text": "12",
+      "x": -95,
+      "y": 6,
+      "size": 4.5
+    },
+    {
+      "line": [
+        -110,
+        20,
+        -80,
+        20
+      ]
+    },
+    {
+      "text": "OSC1",
+      "x": -77,
+      "y": 20,
+      "size": 5.5,
+      "align": "left"
+    },
+    {
+      "text": "13",
+      "x": -95,
+      "y": 16,
+      "size": 4.5
+    },
+    {
+      "line": [
+        -110,
+        30,
+        -80,
+        30
+      ]
+    },
+    {
+      "text": "OSC2/RA6",
+      "x": -77,
+      "y": 30,
+      "size": 5.5,
+      "align": "left"
+    },
+    {
+      "text": "14",
+      "x": -95,
+      "y": 26,
+      "size": 4.5
+    },
+    {
+      "line": [
+        -110,
+        40,
+        -80,
+        40
+      ]
+    },
+    {
+      "text": "RC0/T1OSO",
+      "x": -77,
+      "y": 40,
+      "size": 5.5,
+      "align": "left"
+    },
+    {
+      "text": "15",
+      "x": -95,
+      "y": 36,
+      "size": 4.5
+    },
+    {
+      "line": [
+        -110,
+        50,
+        -80,
+        50
+      ]
+    },
+    {
+      "text": "RC1/CCP2",
+      "x": -77,
+      "y": 50,
+      "size": 5.5,
+      "align": "left"
+    },
+    {
+      "text": "16",
+      "x": -95,
+      "y": 46,
+      "size": 4.5
+    },
+    {
+      "line": [
+        -110,
+        60,
+        -80,
+        60
+      ]
+    },
+    {
+      "text": "RC2/CCP1",
+      "x": -77,
+      "y": 60,
+      "size": 5.5,
+      "align": "left"
+    },
+    {
+      "text": "17",
+      "x": -95,
+      "y": 56,
+      "size": 4.5
+    },
+    {
+      "line": [
+        -110,
+        70,
+        -80,
+        70
+      ]
+    },
+    {
+      "text": "VUSB",
+      "x": -77,
+      "y": 70,
+      "size": 5.5,
+      "align": "left"
+    },
+    {
+      "text": "18",
+      "x": -95,
+      "y": 66,
+      "size": 4.5
+    },
+    {
+      "line": [
+        -110,
+        80,
+        -80,
+        80
+      ]
+    },
+    {
+      "text": "RD0",
+      "x": -77,
+      "y": 80,
+      "size": 5.5,
+      "align": "left"
+    },
+    {
+      "text": "19",
+      "x": -95,
+      "y": 76,
+      "size": 4.5
+    },
+    {
+      "line": [
+        -110,
+        90,
+        -80,
+        90
+      ]
+    },
+    {
+      "text": "RD1",
+      "x": -77,
+      "y": 90,
+      "size": 5.5,
+      "align": "left"
+    },
+    {
+      "text": "20",
+      "x": -95,
+      "y": 86,
+      "size": 4.5
+    },
+    {
+      "line": [
+        110,
+        90,
+        80,
+        90
+      ]
+    },
+    {
+      "text": "RD2",
+      "x": 77,
+      "y": 90,
+      "size": 5.5,
+      "align": "right"
+    },
+    {
+      "text": "21",
+      "x": 95,
+      "y": 86,
+      "size": 4.5
+    },
+    {
+      "line": [
+        110,
+        80,
+        80,
+        80
+      ]
+    },
+    {
+      "text": "RD3",
+      "x": 77,
+      "y": 80,
+      "size": 5.5,
+      "align": "right"
+    },
+    {
+      "text": "22",
+      "x": 95,
+      "y": 76,
+      "size": 4.5
+    },
+    {
+      "line": [
+        110,
+        70,
+        80,
+        70
+      ]
+    },
+    {
+      "text": "RC4/D-",
+      "x": 77,
+      "y": 70,
+      "size": 5.5,
+      "align": "right"
+    },
+    {
+      "text": "23",
+      "x": 95,
+      "y": 66,
+      "size": 4.5
+    },
+    {
+      "line": [
+        110,
+        60,
+        80,
+        60
+      ]
+    },
+    {
+      "text": "RC5/D+",
+      "x": 77,
+      "y": 60,
+      "size": 5.5,
+      "align": "right"
+    },
+    {
+      "text": "24",
+      "x": 95,
+      "y": 56,
+      "size": 4.5
+    },
+    {
+      "line": [
+        110,
+        50,
+        80,
+        50
+      ]
+    },
+    {
+      "text": "RC6/TX",
+      "x": 77,
+      "y": 50,
+      "size": 5.5,
+      "align": "right"
+    },
+    {
+      "text": "25",
+      "x": 95,
+      "y": 46,
+      "size": 4.5
+    },
+    {
+      "line": [
+        110,
+        40,
+        80,
+        40
+      ]
+    },
+    {
+      "text": "RC7/RX",
+      "x": 77,
+      "y": 40,
+      "size": 5.5,
+      "align": "right"
+    },
+    {
+      "text": "26",
+      "x": 95,
+      "y": 36,
+      "size": 4.5
+    },
+    {
+      "line": [
+        110,
+        30,
+        80,
+        30
+      ]
+    },
+    {
+      "text": "RD4",
+      "x": 77,
+      "y": 30,
+      "size": 5.5,
+      "align": "right"
+    },
+    {
+      "text": "27",
+      "x": 95,
+      "y": 26,
+      "size": 4.5
+    },
+    {
+      "line": [
+        110,
+        20,
+        80,
+        20
+      ]
+    },
+    {
+      "text": "RD5",
+      "x": 77,
+      "y": 20,
+      "size": 5.5,
+      "align": "right"
+    },
+    {
+      "text": "28",
+      "x": 95,
+      "y": 16,
+      "size": 4.5
+    },
+    {
+      "line": [
+        110,
+        10,
+        80,
+        10
+      ]
+    },
+    {
+      "text": "RD6",
+      "x": 77,
+      "y": 10,
+      "size": 5.5,
+      "align": "right"
+    },
+    {
+      "text": "29",
+      "x": 95,
+      "y": 6,
+      "size": 4.5
+    },
+    {
+      "line": [
+        110,
+        0,
+        80,
+        0
+      ]
+    },
+    {
+      "text": "RD7",
+      "x": 77,
+      "y": 0,
+      "size": 5.5,
+      "align": "right"
+    },
+    {
+      "text": "30",
+      "x": 95,
+      "y": -4,
+      "size": 4.5
+    },
+    {
+      "line": [
+        110,
+        -10,
+        80,
+        -10
+      ]
+    },
+    {
+      "text": "VSS",
+      "x": 77,
+      "y": -10,
+      "size": 5.5,
+      "align": "right"
+    },
+    {
+      "text": "31",
+      "x": 95,
+      "y": -14,
+      "size": 4.5
+    },
+    {
+      "line": [
+        110,
+        -20,
+        80,
+        -20
+      ]
+    },
+    {
+      "text": "VDD",
+      "x": 77,
+      "y": -20,
+      "size": 5.5,
+      "align": "right"
+    },
+    {
+      "text": "32",
+      "x": 95,
+      "y": -24,
+      "size": 4.5
+    },
+    {
+      "line": [
+        110,
+        -30,
+        80,
+        -30
+      ]
+    },
+    {
+      "text": "RB0/INT0",
+      "x": 77,
+      "y": -30,
+      "size": 5.5,
+      "align": "right"
+    },
+    {
+      "text": "33",
+      "x": 95,
+      "y": -34,
+      "size": 4.5
+    },
+    {
+      "line": [
+        110,
+        -40,
+        80,
+        -40
+      ]
+    },
+    {
+      "text": "RB1/INT1",
+      "x": 77,
+      "y": -40,
+      "size": 5.5,
+      "align": "right"
+    },
+    {
+      "text": "34",
+      "x": 95,
+      "y": -44,
+      "size": 4.5
+    },
+    {
+      "line": [
+        110,
+        -50,
+        80,
+        -50
+      ]
+    },
+    {
+      "text": "RB2/INT2",
+      "x": 77,
+      "y": -50,
+      "size": 5.5,
+      "align": "right"
+    },
+    {
+      "text": "35",
+      "x": 95,
+      "y": -54,
+      "size": 4.5
+    },
+    {
+      "line": [
+        110,
+        -60,
+        80,
+        -60
+      ]
+    },
+    {
+      "text": "RB3/AN9",
+      "x": 77,
+      "y": -60,
+      "size": 5.5,
+      "align": "right"
+    },
+    {
+      "text": "36",
+      "x": 95,
+      "y": -64,
+      "size": 4.5
+    },
+    {
+      "line": [
+        110,
+        -70,
+        80,
+        -70
+      ]
+    },
+    {
+      "text": "RB4/AN11",
+      "x": 77,
+      "y": -70,
+      "size": 5.5,
+      "align": "right"
+    },
+    {
+      "text": "37",
+      "x": 95,
+      "y": -74,
+      "size": 4.5
+    },
+    {
+      "line": [
+        110,
+        -80,
+        80,
+        -80
+      ]
+    },
+    {
+      "text": "RB5",
+      "x": 77,
+      "y": -80,
+      "size": 5.5,
+      "align": "right"
+    },
+    {
+      "text": "38",
+      "x": 95,
+      "y": -84,
+      "size": 4.5
+    },
+    {
+      "line": [
+        110,
+        -90,
+        80,
+        -90
+      ]
+    },
+    {
+      "text": "RB6/PGC",
+      "x": 77,
+      "y": -90,
+      "size": 5.5,
+      "align": "right"
+    },
+    {
+      "text": "39",
+      "x": 95,
+      "y": -94,
+      "size": 4.5
+    },
+    {
+      "line": [
+        110,
+        -100,
+        80,
+        -100
+      ]
+    },
+    {
+      "text": "RB7/PGD",
+      "x": 77,
+      "y": -100,
+      "size": 5.5,
+      "align": "right"
+    },
+    {
+      "text": "40",
+      "x": 95,
+      "y": -104,
+      "size": 4.5
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "MCU",
+        "name": "CPU",
+        "nodes": [
+          "RA0",
+          "RA1",
+          "RA2",
+          "RA3",
+          "RA4",
+          "RA5",
+          "RB0",
+          "RB1",
+          "RB2",
+          "RB3",
+          "RB4",
+          "RB5",
+          "RB6",
+          "RB7",
+          "RC0",
+          "RC1",
+          "RC2",
+          "RC4",
+          "RC5",
+          "RC6",
+          "RC7",
+          "RD0",
+          "RD1",
+          "RD2",
+          "RD3",
+          "RD4",
+          "RD5",
+          "RD6",
+          "RD7",
+          "RE0",
+          "RE1",
+          "RE2"
+        ],
+        "params": {
+          "core": "pic18f4550",
+          "firmware": "{firmware}",
+          "fosc": "{Fosc}",
+          "VDD": "{VDD}"
+        }
+      }
+    ]
+  },
+  "display": [
+    {
+      "type": "mcu_status",
+      "x": 0,
+      "y": -12
+    },
+    {
+      "type": "terminal"
+    }
+  ]
+}

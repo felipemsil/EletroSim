@@ -1,0 +1,61 @@
+{
+  "id": "terra",
+  "name": "Terra (GND)",
+  "prefix": "GND",
+  "description": "Referência 0 V do circuito.",
+  "keywords": [
+    "gnd",
+    "ground",
+    "terra",
+    "0v"
+  ],
+  "parameters": [],
+  "pins": [
+    {
+      "name": "G",
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        0,
+        0,
+        0,
+        10
+      ]
+    },
+    {
+      "line": [
+        -12,
+        10,
+        12,
+        10
+      ],
+      "width": 2
+    },
+    {
+      "line": [
+        -7,
+        15,
+        7,
+        15
+      ],
+      "width": 2
+    },
+    {
+      "line": [
+        -2,
+        20,
+        2,
+        20
+      ],
+      "width": 2
+    }
+  ],
+  "model": {
+    "ground": true
+  },
+  "category": "Terminais"
+}

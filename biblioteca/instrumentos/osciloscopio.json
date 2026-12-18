@@ -1,0 +1,136 @@
+{
+  "id": "osciloscopio",
+  "name": "Osciloscópio (2 canais)",
+  "prefix": "OSC",
+  "description": "Abre a tela do osciloscópio durante a simulação. Canais medidos em relação ao terra, com entrada de 1 MΩ como um osciloscópio real.",
+  "keywords": [
+    "osciloscopio",
+    "scope",
+    "forma de onda"
+  ],
+  "parameters": [],
+  "pins": [
+    {
+      "name": "A",
+      "x": -50,
+      "y": -10
+    },
+    {
+      "name": "B",
+      "x": -50,
+      "y": 10
+    }
+  ],
+  "symbol": [
+    {
+      "rect": [
+        -40,
+        -30,
+        80,
+        60
+      ]
+    },
+    {
+      "rect": [
+        -30,
+        -22,
+        46,
+        34
+      ],
+      "fill": "#0b140b"
+    },
+    {
+      "polyline": [
+        [
+          -28,
+          -5
+        ],
+        [
+          -20,
+          -15
+        ],
+        [
+          -12,
+          -5
+        ],
+        [
+          -4,
+          5
+        ],
+        [
+          4,
+          -5
+        ],
+        [
+          12,
+          -15
+        ]
+      ],
+      "color": "#46e646"
+    },
+    {
+      "line": [
+        -50,
+        -10,
+        -40,
+        -10
+      ]
+    },
+    {
+      "line": [
+        -50,
+        10,
+        -40,
+        10
+      ]
+    },
+    {
+      "text": "A",
+      "x": -33,
+      "y": -16,
+      "size": 6
+    },
+    {
+      "text": "B",
+      "x": -33,
+      "y": 22,
+      "size": 6
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "R",
+        "name": "RA",
+        "nodes": [
+          "A",
+          "0"
+        ],
+        "params": {
+          "R": "1M"
+        }
+      },
+      {
+        "kind": "R",
+        "name": "RB",
+        "nodes": [
+          "B",
+          "0"
+        ],
+        "params": {
+          "R": "1M"
+        }
+      }
+    ]
+  },
+  "display": [
+    {
+      "type": "scope",
+      "channels": [
+        "A",
+        "B"
+      ]
+    }
+  ],
+  "category": "Instrumentos"
+}

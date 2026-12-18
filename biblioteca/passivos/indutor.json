@@ -1,0 +1,136 @@
+{
+  "id": "indutor",
+  "name": "Indutor",
+  "prefix": "L",
+  "description": "Indutor ideal com resistência série opcional.",
+  "keywords": [
+    "bobina",
+    "indutancia"
+  ],
+  "parameters": [
+    {
+      "name": "L",
+      "label": "Indutância",
+      "default": "1m",
+      "unit": "H",
+      "show": true
+    },
+    {
+      "name": "Rs",
+      "label": "Resistência série",
+      "default": "1m",
+      "unit": "Ω"
+    }
+  ],
+  "pins": [
+    {
+      "name": "1",
+      "x": -30,
+      "y": 0
+    },
+    {
+      "name": "2",
+      "x": 30,
+      "y": 0
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        -30,
+        0,
+        -20,
+        0
+      ]
+    },
+    {
+      "line": [
+        20,
+        0,
+        30,
+        0
+      ]
+    },
+    {
+      "arc": [
+        -15,
+        0,
+        5,
+        0,
+        180
+      ]
+    },
+    {
+      "arc": [
+        -5,
+        0,
+        5,
+        0,
+        180
+      ]
+    },
+    {
+      "arc": [
+        5,
+        0,
+        5,
+        0,
+        180
+      ]
+    },
+    {
+      "arc": [
+        15,
+        0,
+        5,
+        0,
+        180
+      ]
+    }
+  ],
+  "model": {
+    "internal_nodes": [
+      "m"
+    ],
+    "elements": [
+      {
+        "kind": "L",
+        "name": "L",
+        "nodes": [
+          "1",
+          "m"
+        ],
+        "params": {
+          "L": "{L}"
+        }
+      },
+      {
+        "kind": "R",
+        "name": "Rs",
+        "nodes": [
+          "m",
+          "2"
+        ],
+        "params": {
+          "R": "{Rs}"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "Curto em DC",
+      "pins": {
+        "1": 1,
+        "2": 0
+      },
+      "expect": {
+        "I(1)": [
+          "999",
+          "1001"
+        ]
+      }
+    }
+  ],
+  "category": "Passivos"
+}

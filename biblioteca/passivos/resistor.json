@@ -1,0 +1,90 @@
+{
+  "id": "resistor",
+  "name": "Resistor",
+  "prefix": "R",
+  "description": "Resistor ideal (1 Ω a 1 MΩ é a faixa usual).",
+  "keywords": [
+    "resistencia",
+    "ohm"
+  ],
+  "parameters": [
+    {
+      "name": "R",
+      "label": "Resistência",
+      "default": "1k",
+      "unit": "Ω",
+      "min": "1m",
+      "max": "1G",
+      "show": true
+    }
+  ],
+  "pins": [
+    {
+      "name": "1",
+      "x": -30,
+      "y": 0
+    },
+    {
+      "name": "2",
+      "x": 30,
+      "y": 0
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        -30,
+        0,
+        -20,
+        0
+      ]
+    },
+    {
+      "line": [
+        20,
+        0,
+        30,
+        0
+      ]
+    },
+    {
+      "rect": [
+        -20,
+        -6,
+        40,
+        12
+      ]
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "R",
+        "name": "R",
+        "nodes": [
+          "1",
+          "2"
+        ],
+        "params": {
+          "R": "{R}"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "Lei de Ohm (1 kΩ, 5 V)",
+      "pins": {
+        "1": 5,
+        "2": 0
+      },
+      "expect": {
+        "I(1)": [
+          "4.99m",
+          "5.01m"
+        ]
+      }
+    }
+  ],
+  "category": "Passivos"
+}

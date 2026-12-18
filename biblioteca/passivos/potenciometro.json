@@ -1,0 +1,145 @@
+{
+  "id": "potenciometro",
+  "name": "Potenciômetro",
+  "prefix": "RV",
+  "description": "Resistor variável com cursor (W). Clique durante a simulação: botão esquerdo aumenta, direito diminui.",
+  "keywords": [
+    "trimpot",
+    "variavel",
+    "reostato"
+  ],
+  "parameters": [
+    {
+      "name": "R",
+      "label": "Resistência total",
+      "default": "10k",
+      "unit": "Ω",
+      "show": true
+    },
+    {
+      "name": "pos",
+      "label": "Posição do cursor (0–1)",
+      "default": "0.5",
+      "min": "0",
+      "max": "1"
+    }
+  ],
+  "pins": [
+    {
+      "name": "1",
+      "x": -30,
+      "y": 0
+    },
+    {
+      "name": "2",
+      "x": 30,
+      "y": 0
+    },
+    {
+      "name": "W",
+      "x": 0,
+      "y": -20
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        -30,
+        0,
+        -20,
+        0
+      ]
+    },
+    {
+      "line": [
+        20,
+        0,
+        30,
+        0
+      ]
+    },
+    {
+      "rect": [
+        -20,
+        -6,
+        40,
+        12
+      ]
+    },
+    {
+      "line": [
+        0,
+        -20,
+        0,
+        -8
+      ]
+    },
+    {
+      "polygon": [
+        [
+          0,
+          -6
+        ],
+        [
+          -4,
+          -12
+        ],
+        [
+          4,
+          -12
+        ]
+      ],
+      "fill": true
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "R",
+        "name": "RA",
+        "nodes": [
+          "1",
+          "W"
+        ],
+        "params": {
+          "R": "max({R}*{pos}, 1m)"
+        }
+      },
+      {
+        "kind": "R",
+        "name": "RB",
+        "nodes": [
+          "W",
+          "2"
+        ],
+        "params": {
+          "R": "max({R}*(1-{pos}), 1m)"
+        }
+      }
+    ]
+  },
+  "interactive": {
+    "type": "adjust",
+    "param": "pos",
+    "step": 0.05,
+    "min": 0,
+    "max": 1
+  },
+  "tests": [
+    {
+      "name": "Divisor no meio",
+      "pins": {
+        "1": 10,
+        "2": 0,
+        "W": "open"
+      },
+      "expect": {
+        "V(W)": [
+          "4.99",
+          "5.01"
+        ]
+      }
+    }
+  ],
+  "category": "Passivos"
+}

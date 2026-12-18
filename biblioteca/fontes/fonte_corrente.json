@@ -1,0 +1,115 @@
+{
+  "id": "fonte_corrente",
+  "name": "Fonte de corrente DC",
+  "prefix": "I",
+  "description": "Fonte de corrente ideal; a corrente sai pelo pino + (seta).",
+  "keywords": [
+    "corrente",
+    "dc"
+  ],
+  "parameters": [
+    {
+      "name": "I",
+      "label": "Corrente",
+      "default": "10m",
+      "unit": "A",
+      "show": true
+    }
+  ],
+  "pins": [
+    {
+      "name": "+",
+      "x": 0,
+      "y": -30
+    },
+    {
+      "name": "-",
+      "x": 0,
+      "y": 30
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        0,
+        -30,
+        0,
+        -15
+      ]
+    },
+    {
+      "line": [
+        0,
+        15,
+        0,
+        30
+      ]
+    },
+    {
+      "circle": [
+        0,
+        0,
+        15
+      ]
+    },
+    {
+      "line": [
+        0,
+        9,
+        0,
+        -7
+      ]
+    },
+    {
+      "polygon": [
+        [
+          0,
+          -10
+        ],
+        [
+          -4,
+          -3
+        ],
+        [
+          4,
+          -3
+        ]
+      ],
+      "fill": true
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "I",
+        "name": "I",
+        "nodes": [
+          "-",
+          "+"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "{I}"
+          }
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "Corrente num curto",
+      "pins": {
+        "+": 0,
+        "-": 0
+      },
+      "expect": {
+        "I(+)": [
+          "-0.01001",
+          "-0.00999"
+        ]
+      }
+    }
+  ],
+  "category": "Fontes"
+}

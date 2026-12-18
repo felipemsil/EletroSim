@@ -1,0 +1,255 @@
+{
+  "format": "eletrosim",
+  "version": 1,
+  "settings": {
+    "title": "Transistor como chave",
+    "description": "Um botão liga o NPN, que aciona a carga"
+  },
+  "instances": [
+    {
+      "ref": "V1",
+      "part": "fonte_dc",
+      "x": -100,
+      "y": 0,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "V": "5"
+      }
+    },
+    {
+      "ref": "PWR1",
+      "part": "vcc",
+      "x": -100,
+      "y": -50,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "nome": "VCC"
+      }
+    },
+    {
+      "ref": "GND1",
+      "part": "terra",
+      "x": -100,
+      "y": 60,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    },
+    {
+      "ref": "PWR2",
+      "part": "vcc",
+      "x": 0,
+      "y": -120,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "nome": "VCC"
+      }
+    },
+    {
+      "ref": "BTN1",
+      "part": "botao",
+      "x": 0,
+      "y": -60,
+      "rotation": 90,
+      "mirror": false,
+      "params": {
+        "closed": "0",
+        "Ron": "10m"
+      }
+    },
+    {
+      "ref": "R1",
+      "part": "resistor",
+      "x": 50,
+      "y": 0,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "R": "10k"
+      }
+    },
+    {
+      "ref": "Q1",
+      "part": "transistor_npn",
+      "x": 110,
+      "y": 0,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "BF": "200",
+        "IS": "1.8e-14",
+        "VAF": "100"
+      }
+    },
+    {
+      "ref": "PWR3",
+      "part": "vcc",
+      "x": 120,
+      "y": -160,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "nome": "VCC"
+      }
+    },
+    {
+      "ref": "R2",
+      "part": "resistor",
+      "x": 120,
+      "y": -120,
+      "rotation": 90,
+      "mirror": false,
+      "params": {
+        "R": "330"
+      }
+    },
+    {
+      "ref": "LED1",
+      "part": "led",
+      "x": 120,
+      "y": -60,
+      "rotation": 90,
+      "mirror": false,
+      "params": {
+        "cor": "verde",
+        "Vf": "2.0",
+        "Inom": "20m",
+        "N": "2"
+      }
+    },
+    {
+      "ref": "GND2",
+      "part": "terra",
+      "x": 120,
+      "y": 60,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    },
+    {
+      "ref": "R3",
+      "part": "resistor",
+      "x": 0,
+      "y": 40,
+      "rotation": 90,
+      "mirror": false,
+      "params": {
+        "R": "100k"
+      }
+    },
+    {
+      "ref": "GND3",
+      "part": "terra",
+      "x": 0,
+      "y": 80,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    }
+  ],
+  "wires": [
+    {
+      "points": [
+        [
+          -100,
+          -30
+        ],
+        [
+          -100,
+          -50
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          -100,
+          30
+        ],
+        [
+          -100,
+          60
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          0,
+          -120
+        ],
+        [
+          0,
+          -90
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          0,
+          -30
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          20,
+          0
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          120,
+          -160
+        ],
+        [
+          120,
+          -150
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          120,
+          30
+        ],
+        [
+          120,
+          60
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          10
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          0,
+          70
+        ],
+        [
+          0,
+          80
+        ]
+      ]
+    }
+  ]
+}

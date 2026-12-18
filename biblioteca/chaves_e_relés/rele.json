@@ -1,0 +1,262 @@
+{
+  "id": "rele",
+  "name": "Relé 5 V (SPDT)",
+  "prefix": "RL",
+  "description": "Bobina entre B1 e B2; contato COM fecha em NA quando |V bobina| > Vatraca.",
+  "keywords": [
+    "rele",
+    "relay",
+    "bobina"
+  ],
+  "parameters": [
+    {
+      "name": "Vnom",
+      "label": "Tensão nominal da bobina",
+      "default": "5",
+      "unit": "V",
+      "show": true
+    },
+    {
+      "name": "Rb",
+      "label": "Resistência da bobina",
+      "default": "70",
+      "unit": "Ω"
+    },
+    {
+      "name": "Lb",
+      "label": "Indutância da bobina",
+      "default": "20m",
+      "unit": "H"
+    },
+    {
+      "name": "Vpick",
+      "label": "Tensão de atracamento",
+      "default": "3.75",
+      "unit": "V"
+    },
+    {
+      "name": "Vdrop",
+      "label": "Tensão de desligamento",
+      "default": "0.5",
+      "unit": "V"
+    }
+  ],
+  "pins": [
+    {
+      "name": "B1",
+      "x": -40,
+      "y": -20
+    },
+    {
+      "name": "B2",
+      "x": -40,
+      "y": 20
+    },
+    {
+      "name": "COM",
+      "x": 40,
+      "y": 0
+    },
+    {
+      "name": "NA",
+      "x": 40,
+      "y": -20
+    },
+    {
+      "name": "NF",
+      "x": 40,
+      "y": 20
+    }
+  ],
+  "symbol": [
+    {
+      "rect": [
+        -30,
+        -10,
+        20,
+        20
+      ]
+    },
+    {
+      "line": [
+        -30,
+        -10,
+        -10,
+        10
+      ]
+    },
+    {
+      "line": [
+        -40,
+        -20,
+        -20,
+        -20
+      ]
+    },
+    {
+      "line": [
+        -20,
+        -20,
+        -20,
+        -10
+      ]
+    },
+    {
+      "line": [
+        -40,
+        20,
+        -20,
+        20
+      ]
+    },
+    {
+      "line": [
+        -20,
+        20,
+        -20,
+        10
+      ]
+    },
+    {
+      "line": [
+        -10,
+        0,
+        8,
+        0
+      ],
+      "dash": true
+    },
+    {
+      "line": [
+        40,
+        0,
+        26,
+        0
+      ]
+    },
+    {
+      "line": [
+        26,
+        0,
+        12,
+        -16
+      ],
+      "width": 2
+    },
+    {
+      "line": [
+        40,
+        -20,
+        16,
+        -20
+      ]
+    },
+    {
+      "line": [
+        40,
+        20,
+        16,
+        20
+      ]
+    },
+    {
+      "text": "NA",
+      "x": 30,
+      "y": -27,
+      "size": 6
+    },
+    {
+      "text": "NF",
+      "x": 30,
+      "y": 27,
+      "size": 6
+    }
+  ],
+  "model": {
+    "internal_nodes": [
+      "m"
+    ],
+    "elements": [
+      {
+        "kind": "R",
+        "name": "Rb",
+        "nodes": [
+          "B1",
+          "m"
+        ],
+        "params": {
+          "R": "{Rb}"
+        }
+      },
+      {
+        "kind": "L",
+        "name": "Lb",
+        "nodes": [
+          "m",
+          "B2"
+        ],
+        "params": {
+          "L": "{Lb}"
+        }
+      },
+      {
+        "kind": "VSW",
+        "name": "SNA",
+        "nodes": [
+          "COM",
+          "NA",
+          "B1",
+          "B2"
+        ],
+        "params": {
+          "VT": "({Vpick}+{Vdrop})/2",
+          "VH": "({Vpick}-{Vdrop})/2",
+          "RON": "20m",
+          "ROFF": "1G"
+        }
+      },
+      {
+        "kind": "VSW",
+        "name": "SNF",
+        "nodes": [
+          "COM",
+          "NF",
+          "B1",
+          "B2"
+        ],
+        "params": {
+          "VT": "({Vpick}+{Vdrop})/2",
+          "VH": "({Vpick}-{Vdrop})/2",
+          "RON": "20m",
+          "ROFF": "1G",
+          "INV": "1"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "Bobina energizada fecha NA",
+      "pins": {
+        "B1": 5,
+        "B2": 0,
+        "COM": 5,
+        "NA": {
+          "resistor": "1k",
+          "to": 0
+        }
+      },
+      "tran": {
+        "tstop": "10m",
+        "step": "50u"
+      },
+      "expect": {
+        "V(NA)": [
+          "4.9",
+          "5.01"
+        ]
+      }
+    }
+  ],
+  "category": "Chaves e relés"
+}

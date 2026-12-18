@@ -1,0 +1,141 @@
+{
+  "id": "botao",
+  "name": "Botão (push-button NA)",
+  "prefix": "BTN",
+  "description": "Fecha só enquanto o botão do mouse está pressionado sobre ele.",
+  "keywords": [
+    "botao",
+    "pushbutton",
+    "tactil",
+    "momentaneo"
+  ],
+  "parameters": [
+    {
+      "name": "closed",
+      "label": "Pressionado",
+      "type": "bool",
+      "default": "0"
+    },
+    {
+      "name": "Ron",
+      "label": "Resistência fechada",
+      "default": "10m",
+      "unit": "Ω"
+    }
+  ],
+  "pins": [
+    {
+      "name": "1",
+      "x": -30,
+      "y": 0
+    },
+    {
+      "name": "2",
+      "x": 30,
+      "y": 0
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        -30,
+        0,
+        -14,
+        0
+      ]
+    },
+    {
+      "line": [
+        14,
+        0,
+        30,
+        0
+      ]
+    },
+    {
+      "circle": [
+        -12,
+        0,
+        2
+      ],
+      "fill": true
+    },
+    {
+      "circle": [
+        12,
+        0,
+        2
+      ],
+      "fill": true
+    },
+    {
+      "line": [
+        -14,
+        -8,
+        14,
+        -8
+      ],
+      "state": "open",
+      "width": 2
+    },
+    {
+      "line": [
+        0,
+        -8,
+        0,
+        -18
+      ],
+      "state": "open"
+    },
+    {
+      "line": [
+        -14,
+        -2,
+        14,
+        -2
+      ],
+      "state": "closed",
+      "width": 2
+    },
+    {
+      "line": [
+        0,
+        -2,
+        0,
+        -12
+      ],
+      "state": "closed"
+    },
+    {
+      "line": [
+        -6,
+        -18,
+        6,
+        -18
+      ],
+      "width": 2
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "SW",
+        "name": "S",
+        "nodes": [
+          "1",
+          "2"
+        ],
+        "params": {
+          "closed": "{closed}",
+          "RON": "{Ron}",
+          "ROFF": "1G"
+        }
+      }
+    ]
+  },
+  "interactive": {
+    "type": "momentary",
+    "param": "closed"
+  },
+  "category": "Chaves e relés"
+}

@@ -1,0 +1,97 @@
+{
+  "id": "amperimetro",
+  "name": "Amperímetro DC",
+  "prefix": "AM",
+  "description": "Mostra a corrente que entra por + e sai por − (resistência zero).",
+  "keywords": [
+    "amperimetro",
+    "corrente",
+    "medidor"
+  ],
+  "parameters": [],
+  "pins": [
+    {
+      "name": "+",
+      "x": -20,
+      "y": 40
+    },
+    {
+      "name": "-",
+      "x": 20,
+      "y": 40
+    }
+  ],
+  "symbol": [
+    {
+      "rect": [
+        -30,
+        -20,
+        60,
+        40
+      ]
+    },
+    {
+      "line": [
+        -20,
+        20,
+        -20,
+        40
+      ]
+    },
+    {
+      "line": [
+        20,
+        20,
+        20,
+        40
+      ]
+    },
+    {
+      "text": "+",
+      "x": -20,
+      "y": 13,
+      "size": 8
+    },
+    {
+      "text": "−",
+      "x": 20,
+      "y": 13,
+      "size": 8
+    },
+    {
+      "text": "A",
+      "x": 0,
+      "y": 12,
+      "size": 8
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "V",
+        "name": "A",
+        "nodes": [
+          "+",
+          "-"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": 0
+          }
+        }
+      }
+    ]
+  },
+  "display": [
+    {
+      "type": "value",
+      "quantity": "current",
+      "element": "A",
+      "unit": "A",
+      "x": 0,
+      "y": -6
+    }
+  ],
+  "category": "Instrumentos"
+}

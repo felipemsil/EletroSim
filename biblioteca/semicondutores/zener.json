@@ -1,0 +1,138 @@
+{
+  "id": "zener",
+  "name": "Diodo Zener",
+  "prefix": "DZ",
+  "description": "Zener com tensão Vz na corrente de teste Izt (ex.: 1N4733A = 5,1 V @ 49 mA).",
+  "keywords": [
+    "zener",
+    "regulador",
+    "1n4733",
+    "1n47"
+  ],
+  "parameters": [
+    {
+      "name": "Vz",
+      "label": "Tensão zener",
+      "default": "5.1",
+      "unit": "V",
+      "show": true
+    },
+    {
+      "name": "Izt",
+      "label": "Corrente de teste",
+      "default": "49m",
+      "unit": "A"
+    },
+    {
+      "name": "IS",
+      "label": "Corrente de saturação",
+      "default": "1n",
+      "unit": "A"
+    }
+  ],
+  "pins": [
+    {
+      "name": "A",
+      "x": -30,
+      "y": 0
+    },
+    {
+      "name": "K",
+      "x": 30,
+      "y": 0
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        -30,
+        0,
+        -10,
+        0
+      ]
+    },
+    {
+      "line": [
+        10,
+        0,
+        30,
+        0
+      ]
+    },
+    {
+      "polygon": [
+        [
+          -10,
+          -9
+        ],
+        [
+          -10,
+          9
+        ],
+        [
+          8,
+          0
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "polyline": [
+        [
+          4,
+          -11
+        ],
+        [
+          9,
+          -9
+        ],
+        [
+          9,
+          9
+        ],
+        [
+          14,
+          11
+        ]
+      ],
+      "width": 2
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "D",
+        "name": "D",
+        "nodes": [
+          "A",
+          "K"
+        ],
+        "params": {
+          "IS": "{IS}",
+          "N": "1.5",
+          "BV": "{Vz}",
+          "IBV": "{Izt}",
+          "NBV": "1.5"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "Vz na corrente de teste",
+      "pins": {
+        "K": {
+          "current": "49m"
+        },
+        "A": 0
+      },
+      "expect": {
+        "V(K,A)": [
+          "5.0",
+          "5.2"
+        ]
+      }
+    }
+  ],
+  "category": "Semicondutores"
+}

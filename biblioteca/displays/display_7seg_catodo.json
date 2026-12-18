@@ -1,0 +1,655 @@
+{
+  "id": "display_7seg_catodo",
+  "name": "Display 7 segmentos (cátodo comum)",
+  "category": "Displays",
+  "prefix": "DISP",
+  "description": "Display de 7 segmentos com ponto decimal, cátodo comum. Cada segmento é um LED (Vf em Inom) e acende proporcional à corrente. Ligue COM ao terra e acione os segmentos com nível alto, com resistor em série.",
+  "keywords": [
+    "display",
+    "7 segmentos",
+    "sete segmentos",
+    "7seg",
+    "catodo",
+    "dígito"
+  ],
+  "parameters": [
+    {
+      "name": "cor",
+      "label": "Cor",
+      "type": "choice",
+      "default": "vermelho",
+      "options": [
+        "vermelho",
+        "verde",
+        "amarelo",
+        "azul",
+        "branco",
+        "laranja"
+      ]
+    },
+    {
+      "name": "Vf",
+      "label": "Tensão direta em Inom",
+      "default": "2.0",
+      "unit": "V"
+    },
+    {
+      "name": "Inom",
+      "label": "Corrente nominal por segmento",
+      "default": "10m",
+      "unit": "A"
+    },
+    {
+      "name": "N",
+      "label": "Fator de idealidade",
+      "default": "2"
+    }
+  ],
+  "pins": [
+    {
+      "name": "a",
+      "x": -50,
+      "y": -40
+    },
+    {
+      "name": "b",
+      "x": -50,
+      "y": -30
+    },
+    {
+      "name": "c",
+      "x": -50,
+      "y": -20
+    },
+    {
+      "name": "d",
+      "x": -50,
+      "y": -10
+    },
+    {
+      "name": "e",
+      "x": -50,
+      "y": 0
+    },
+    {
+      "name": "f",
+      "x": -50,
+      "y": 10
+    },
+    {
+      "name": "g",
+      "x": -50,
+      "y": 20
+    },
+    {
+      "name": "DP",
+      "x": -50,
+      "y": 30
+    },
+    {
+      "name": "COM",
+      "x": 0,
+      "y": 50
+    }
+  ],
+  "symbol": [
+    {
+      "rect": [
+        -24,
+        -46,
+        46,
+        86
+      ],
+      "fill": "#2b2b2b"
+    },
+    {
+      "polygon": [
+        [
+          -12.1,
+          -36
+        ],
+        [
+          -9.6,
+          -38.5
+        ],
+        [
+          7.6,
+          -38.5
+        ],
+        [
+          10.1,
+          -36
+        ],
+        [
+          7.6,
+          -33.5
+        ],
+        [
+          -9.6,
+          -33.5
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "a"
+    },
+    {
+      "polygon": [
+        [
+          11,
+          -35.1
+        ],
+        [
+          13.5,
+          -32.6
+        ],
+        [
+          13.5,
+          -7.4
+        ],
+        [
+          11,
+          -4.9
+        ],
+        [
+          8.5,
+          -7.4
+        ],
+        [
+          8.5,
+          -32.6
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "b"
+    },
+    {
+      "polygon": [
+        [
+          11,
+          -3.1
+        ],
+        [
+          13.5,
+          -0.6
+        ],
+        [
+          13.5,
+          24.6
+        ],
+        [
+          11,
+          27.1
+        ],
+        [
+          8.5,
+          24.6
+        ],
+        [
+          8.5,
+          -0.6
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "c"
+    },
+    {
+      "polygon": [
+        [
+          -12.1,
+          28
+        ],
+        [
+          -9.6,
+          25.5
+        ],
+        [
+          7.6,
+          25.5
+        ],
+        [
+          10.1,
+          28
+        ],
+        [
+          7.6,
+          30.5
+        ],
+        [
+          -9.6,
+          30.5
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "d"
+    },
+    {
+      "polygon": [
+        [
+          -13,
+          -3.1
+        ],
+        [
+          -10.5,
+          -0.6
+        ],
+        [
+          -10.5,
+          24.6
+        ],
+        [
+          -13,
+          27.1
+        ],
+        [
+          -15.5,
+          24.6
+        ],
+        [
+          -15.5,
+          -0.6
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "e"
+    },
+    {
+      "polygon": [
+        [
+          -13,
+          -35.1
+        ],
+        [
+          -10.5,
+          -32.6
+        ],
+        [
+          -10.5,
+          -7.4
+        ],
+        [
+          -13,
+          -4.9
+        ],
+        [
+          -15.5,
+          -7.4
+        ],
+        [
+          -15.5,
+          -32.6
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "f"
+    },
+    {
+      "polygon": [
+        [
+          -12.1,
+          -4
+        ],
+        [
+          -9.6,
+          -6.5
+        ],
+        [
+          7.6,
+          -6.5
+        ],
+        [
+          10.1,
+          -4
+        ],
+        [
+          7.6,
+          -1.5
+        ],
+        [
+          -9.6,
+          -1.5
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "g"
+    },
+    {
+      "circle": [
+        17,
+        28,
+        2.6
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "DP"
+    },
+    {
+      "line": [
+        -50,
+        -40,
+        -24,
+        -40
+      ]
+    },
+    {
+      "text": "a",
+      "x": -34,
+      "y": -44,
+      "size": 5
+    },
+    {
+      "line": [
+        -50,
+        -30,
+        -24,
+        -30
+      ]
+    },
+    {
+      "text": "b",
+      "x": -34,
+      "y": -34,
+      "size": 5
+    },
+    {
+      "line": [
+        -50,
+        -20,
+        -24,
+        -20
+      ]
+    },
+    {
+      "text": "c",
+      "x": -34,
+      "y": -24,
+      "size": 5
+    },
+    {
+      "line": [
+        -50,
+        -10,
+        -24,
+        -10
+      ]
+    },
+    {
+      "text": "d",
+      "x": -34,
+      "y": -14,
+      "size": 5
+    },
+    {
+      "line": [
+        -50,
+        0,
+        -24,
+        0
+      ]
+    },
+    {
+      "text": "e",
+      "x": -34,
+      "y": -4,
+      "size": 5
+    },
+    {
+      "line": [
+        -50,
+        10,
+        -24,
+        10
+      ]
+    },
+    {
+      "text": "f",
+      "x": -34,
+      "y": 6,
+      "size": 5
+    },
+    {
+      "line": [
+        -50,
+        20,
+        -24,
+        20
+      ]
+    },
+    {
+      "text": "g",
+      "x": -34,
+      "y": 16,
+      "size": 5
+    },
+    {
+      "line": [
+        -50,
+        30,
+        -24,
+        30
+      ]
+    },
+    {
+      "text": "dp",
+      "x": -34,
+      "y": 26,
+      "size": 5
+    },
+    {
+      "line": [
+        0,
+        40,
+        0,
+        50
+      ]
+    },
+    {
+      "text": "COM",
+      "x": 12,
+      "y": 44,
+      "size": 5
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "D",
+        "name": "Da",
+        "nodes": [
+          "a",
+          "COM"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/({N}*0.025852))",
+          "N": "{N}"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "Db",
+        "nodes": [
+          "b",
+          "COM"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/({N}*0.025852))",
+          "N": "{N}"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "Dc",
+        "nodes": [
+          "c",
+          "COM"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/({N}*0.025852))",
+          "N": "{N}"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "Dd",
+        "nodes": [
+          "d",
+          "COM"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/({N}*0.025852))",
+          "N": "{N}"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "De",
+        "nodes": [
+          "e",
+          "COM"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/({N}*0.025852))",
+          "N": "{N}"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "Df",
+        "nodes": [
+          "f",
+          "COM"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/({N}*0.025852))",
+          "N": "{N}"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "Dg",
+        "nodes": [
+          "g",
+          "COM"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/({N}*0.025852))",
+          "N": "{N}"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "DDP",
+        "nodes": [
+          "DP",
+          "COM"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/({N}*0.025852))",
+          "N": "{N}"
+        }
+      }
+    ]
+  },
+  "display": [
+    {
+      "type": "glow",
+      "element": "Da",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "a"
+    },
+    {
+      "type": "glow",
+      "element": "Db",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "b"
+    },
+    {
+      "type": "glow",
+      "element": "Dc",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "c"
+    },
+    {
+      "type": "glow",
+      "element": "Dd",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "d"
+    },
+    {
+      "type": "glow",
+      "element": "De",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "e"
+    },
+    {
+      "type": "glow",
+      "element": "Df",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "f"
+    },
+    {
+      "type": "glow",
+      "element": "Dg",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "g"
+    },
+    {
+      "type": "glow",
+      "element": "DDP",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "DP"
+    }
+  ],
+  "tests": [
+    {
+      "name": "Segmento a: Vf a 10 mA (datasheet: 2,0 V típ.)",
+      "pins": {
+        "a": {
+          "current": "10m"
+        },
+        "COM": 0
+      },
+      "expect": {
+        "V(a,COM)": [
+          "1.95",
+          "2.05"
+        ]
+      }
+    },
+    {
+      "name": "Segmento apagado em reverso",
+      "pins": {
+        "a": 0,
+        "COM": 5
+      },
+      "expect": {
+        "I(a)": [
+          "-1u",
+          "1u"
+        ]
+      }
+    }
+  ]
+}

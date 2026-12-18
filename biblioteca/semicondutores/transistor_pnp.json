@@ -1,0 +1,164 @@
+{
+  "id": "transistor_pnp",
+  "name": "Transistor PNP (BC558)",
+  "prefix": "Q",
+  "description": "BJT PNP de uso geral (modelo Ebers-Moll).",
+  "keywords": [
+    "bjt",
+    "pnp",
+    "bc558",
+    "bc557",
+    "2n2907",
+    "transistor"
+  ],
+  "parameters": [
+    {
+      "name": "BF",
+      "label": "Ganho hFE (β)",
+      "default": "200"
+    },
+    {
+      "name": "IS",
+      "label": "Corrente de saturação",
+      "default": "1.8e-14",
+      "unit": "A"
+    },
+    {
+      "name": "VAF",
+      "label": "Tensão Early",
+      "default": "100",
+      "unit": "V"
+    }
+  ],
+  "pins": [
+    {
+      "name": "C",
+      "x": 10,
+      "y": 30
+    },
+    {
+      "name": "B",
+      "x": -30,
+      "y": 0
+    },
+    {
+      "name": "E",
+      "x": 10,
+      "y": -30
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        -30,
+        0,
+        -8,
+        0
+      ]
+    },
+    {
+      "line": [
+        -8,
+        -12,
+        -8,
+        12
+      ],
+      "width": 3
+    },
+    {
+      "line": [
+        -8,
+        -5,
+        10,
+        -20
+      ]
+    },
+    {
+      "line": [
+        10,
+        -20,
+        10,
+        -30
+      ]
+    },
+    {
+      "line": [
+        -8,
+        5,
+        10,
+        20
+      ]
+    },
+    {
+      "line": [
+        10,
+        20,
+        10,
+        30
+      ]
+    },
+    {
+      "circle": [
+        2,
+        0,
+        17
+      ]
+    },
+    {
+      "polygon": [
+        [
+          -8,
+          -5
+        ],
+        [
+          3,
+          -9
+        ],
+        [
+          -2,
+          -15
+        ]
+      ],
+      "fill": true
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "Q",
+        "name": "Q",
+        "nodes": [
+          "C",
+          "B",
+          "E"
+        ],
+        "params": {
+          "type": "pnp",
+          "IS": "{IS}",
+          "BF": "{BF}",
+          "BR": "3",
+          "VAF": "{VAF}"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "Ganho em região ativa",
+      "pins": {
+        "B": {
+          "current": "-10u"
+        },
+        "C": -5,
+        "E": 0
+      },
+      "expect": {
+        "I(C)": [
+          "-2.4m",
+          "-1.8m"
+        ]
+      }
+    }
+  ],
+  "category": "Semicondutores"
+}

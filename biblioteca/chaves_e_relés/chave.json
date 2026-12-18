@@ -1,0 +1,147 @@
+{
+  "id": "chave",
+  "name": "Chave liga/desliga (SPST)",
+  "prefix": "SW",
+  "description": "Clique durante a simulação para abrir/fechar.",
+  "keywords": [
+    "interruptor",
+    "chave",
+    "switch"
+  ],
+  "parameters": [
+    {
+      "name": "closed",
+      "label": "Fechada",
+      "type": "bool",
+      "default": "0"
+    },
+    {
+      "name": "Ron",
+      "label": "Resistência fechada",
+      "default": "10m",
+      "unit": "Ω"
+    }
+  ],
+  "pins": [
+    {
+      "name": "1",
+      "x": -30,
+      "y": 0
+    },
+    {
+      "name": "2",
+      "x": 30,
+      "y": 0
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        -30,
+        0,
+        -14,
+        0
+      ]
+    },
+    {
+      "line": [
+        14,
+        0,
+        30,
+        0
+      ]
+    },
+    {
+      "circle": [
+        -12,
+        0,
+        2
+      ],
+      "fill": true
+    },
+    {
+      "circle": [
+        12,
+        0,
+        2
+      ],
+      "fill": true
+    },
+    {
+      "line": [
+        -12,
+        0,
+        11,
+        -12
+      ],
+      "state": "open",
+      "width": 2
+    },
+    {
+      "line": [
+        -12,
+        0,
+        12,
+        -2
+      ],
+      "state": "closed",
+      "width": 2
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "SW",
+        "name": "S",
+        "nodes": [
+          "1",
+          "2"
+        ],
+        "params": {
+          "closed": "{closed}",
+          "RON": "{Ron}",
+          "ROFF": "1G"
+        }
+      }
+    ]
+  },
+  "interactive": {
+    "type": "toggle",
+    "param": "closed"
+  },
+  "tests": [
+    {
+      "name": "Aberta",
+      "pins": {
+        "1": 5,
+        "2": 0
+      },
+      "expect": {
+        "I(1)": [
+          "0",
+          "10n"
+        ]
+      }
+    },
+    {
+      "name": "Fechada",
+      "params": {
+        "closed": "1"
+      },
+      "pins": {
+        "1": {
+          "resistor": "1k",
+          "to": 5
+        },
+        "2": 0
+      },
+      "expect": {
+        "I(1)": [
+          "4.99m",
+          "5.01m"
+        ]
+      }
+    }
+  ],
+  "category": "Chaves e relés"
+}

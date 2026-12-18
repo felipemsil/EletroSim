@@ -1,0 +1,344 @@
+{
+  "format": "eletrosim",
+  "version": 1,
+  "settings": {
+    "title": "PIC com display LCD 16×2",
+    "description": "Texto no display de caracteres HD44780"
+  },
+  "instances": [
+    {
+      "ref": "U1",
+      "part": "pic18f4550",
+      "x": 0,
+      "y": 0,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "firmware": "firmware/lcd_voltimetro.hex",
+        "Fosc": "auto",
+        "VDD": "5"
+      }
+    },
+    {
+      "ref": "V1",
+      "part": "fonte_dc",
+      "x": -330,
+      "y": 0,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "V": "5"
+      }
+    },
+    {
+      "ref": "PWR1",
+      "part": "vcc",
+      "x": -330,
+      "y": -50,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "nome": "VCC"
+      }
+    },
+    {
+      "ref": "GND1",
+      "part": "terra",
+      "x": -330,
+      "y": 60,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    },
+    {
+      "ref": "RV1",
+      "part": "potenciometro",
+      "x": -210,
+      "y": -90,
+      "rotation": 90,
+      "mirror": false,
+      "params": {
+        "R": "10k",
+        "pos": "0.5"
+      }
+    },
+    {
+      "ref": "PWR2",
+      "part": "vcc",
+      "x": -210,
+      "y": -140,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "nome": "VCC"
+      }
+    },
+    {
+      "ref": "GND2",
+      "part": "terra",
+      "x": -210,
+      "y": -50,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    },
+    {
+      "ref": "LCD1",
+      "part": "lcd_16x2",
+      "x": 210,
+      "y": -160,
+      "rotation": 0,
+      "mirror": true,
+      "params": {
+        "Idd": "1.5m"
+      }
+    },
+    {
+      "ref": "GND3",
+      "part": "terra",
+      "x": 310,
+      "y": -110,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    },
+    {
+      "ref": "PWR3",
+      "part": "vcc",
+      "x": 340,
+      "y": -80,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "nome": "VCC"
+      }
+    },
+    {
+      "ref": "GND4",
+      "part": "terra",
+      "x": 260,
+      "y": -20,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    }
+  ],
+  "wires": [
+    {
+      "points": [
+        [
+          -330,
+          -30
+        ],
+        [
+          -330,
+          -50
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          -330,
+          30
+        ],
+        [
+          -330,
+          60
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          -210,
+          -120
+        ],
+        [
+          -210,
+          -140
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          -210,
+          -60
+        ],
+        [
+          -210,
+          -50
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          -190,
+          -90
+        ],
+        [
+          -110,
+          -90
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          110,
+          -100
+        ],
+        [
+          150,
+          -100
+        ],
+        [
+          150,
+          -120
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          110,
+          -90
+        ],
+        [
+          160,
+          -90
+        ],
+        [
+          160,
+          -120
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          110,
+          -80
+        ],
+        [
+          170,
+          -80
+        ],
+        [
+          170,
+          -120
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          110,
+          -70
+        ],
+        [
+          180,
+          -70
+        ],
+        [
+          180,
+          -120
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          110,
+          -60
+        ],
+        [
+          230,
+          -60
+        ],
+        [
+          230,
+          -120
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          110,
+          -50
+        ],
+        [
+          240,
+          -50
+        ],
+        [
+          240,
+          -120
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          110,
+          -40
+        ],
+        [
+          250,
+          -40
+        ],
+        [
+          250,
+          -120
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          280,
+          -120
+        ],
+        [
+          280,
+          -110
+        ],
+        [
+          310,
+          -110
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          270,
+          -120
+        ],
+        [
+          270,
+          -80
+        ],
+        [
+          340,
+          -80
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          260,
+          -120
+        ],
+        [
+          260,
+          -20
+        ]
+      ]
+    }
+  ]
+}

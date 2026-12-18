@@ -1,0 +1,103 @@
+{
+  "id": "fonte_dc",
+  "name": "Fonte de tensão DC",
+  "prefix": "V",
+  "description": "Fonte de tensão contínua ideal.",
+  "keywords": [
+    "dc",
+    "alimentacao",
+    "tensao"
+  ],
+  "parameters": [
+    {
+      "name": "V",
+      "label": "Tensão",
+      "default": "5",
+      "unit": "V",
+      "show": true
+    }
+  ],
+  "pins": [
+    {
+      "name": "+",
+      "x": 0,
+      "y": -30
+    },
+    {
+      "name": "-",
+      "x": 0,
+      "y": 30
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        0,
+        -30,
+        0,
+        -15
+      ]
+    },
+    {
+      "line": [
+        0,
+        15,
+        0,
+        30
+      ]
+    },
+    {
+      "circle": [
+        0,
+        0,
+        15
+      ]
+    },
+    {
+      "text": "+",
+      "x": 0,
+      "y": -7,
+      "size": 9
+    },
+    {
+      "text": "−",
+      "x": 0,
+      "y": 8,
+      "size": 9
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "V",
+        "name": "V",
+        "nodes": [
+          "+",
+          "-"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "{V}"
+          }
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "Tensão",
+      "pins": {
+        "+": "open",
+        "-": 0
+      },
+      "expect": {
+        "V(+)": [
+          "4.999",
+          "5.001"
+        ]
+      }
+    }
+  ],
+  "category": "Fontes"
+}

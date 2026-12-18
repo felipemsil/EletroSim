@@ -1,0 +1,96 @@
+{
+  "id": "ponta_tensao",
+  "name": "Ponta de prova de tensão",
+  "prefix": "P",
+  "description": "Registra a tensão do ponto (em relação ao terra) para o gráfico de análise.",
+  "keywords": [
+    "probe",
+    "ponta",
+    "grafico",
+    "medir"
+  ],
+  "parameters": [
+    {
+      "name": "nome",
+      "label": "Nome do traço",
+      "default": "",
+      "type": "text"
+    }
+  ],
+  "pins": [
+    {
+      "name": "P",
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        0,
+        0,
+        8,
+        -8
+      ]
+    },
+    {
+      "polygon": [
+        [
+          8,
+          -8
+        ],
+        [
+          12,
+          -16
+        ],
+        [
+          22,
+          -16
+        ],
+        [
+          22,
+          -8
+        ],
+        [
+          16,
+          -4
+        ]
+      ],
+      "fill": "#2a7fff"
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "R",
+        "name": "R",
+        "nodes": [
+          "P",
+          "0"
+        ],
+        "params": {
+          "R": "10M"
+        }
+      }
+    ]
+  },
+  "display": [
+    {
+      "type": "probe",
+      "pin": "P",
+      "label_param": "nome"
+    },
+    {
+      "type": "value",
+      "quantity": "voltage",
+      "pins": [
+        "P"
+      ],
+      "unit": "V",
+      "x": 26,
+      "y": -12,
+      "align": "left"
+    }
+  ],
+  "category": "Instrumentos"
+}

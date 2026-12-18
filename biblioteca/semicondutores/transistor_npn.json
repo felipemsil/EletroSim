@@ -1,0 +1,169 @@
+{
+  "id": "transistor_npn",
+  "name": "Transistor NPN (BC548)",
+  "prefix": "Q",
+  "description": "BJT NPN de uso geral (modelo Ebers-Moll). Ajuste BF (hFE) conforme datasheet.",
+  "keywords": [
+    "bjt",
+    "npn",
+    "bc548",
+    "bc547",
+    "2n2222",
+    "transistor"
+  ],
+  "parameters": [
+    {
+      "name": "BF",
+      "label": "Ganho hFE (β)",
+      "default": "200",
+      "show": false
+    },
+    {
+      "name": "IS",
+      "label": "Corrente de saturação",
+      "default": "1.8e-14",
+      "unit": "A"
+    },
+    {
+      "name": "VAF",
+      "label": "Tensão Early",
+      "default": "100",
+      "unit": "V"
+    }
+  ],
+  "pins": [
+    {
+      "name": "C",
+      "x": 10,
+      "y": -30
+    },
+    {
+      "name": "B",
+      "x": -30,
+      "y": 0
+    },
+    {
+      "name": "E",
+      "x": 10,
+      "y": 30
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        -30,
+        0,
+        -8,
+        0
+      ]
+    },
+    {
+      "line": [
+        -8,
+        -12,
+        -8,
+        12
+      ],
+      "width": 3
+    },
+    {
+      "line": [
+        -8,
+        -5,
+        10,
+        -20
+      ]
+    },
+    {
+      "line": [
+        10,
+        -20,
+        10,
+        -30
+      ]
+    },
+    {
+      "line": [
+        -8,
+        5,
+        10,
+        20
+      ]
+    },
+    {
+      "line": [
+        10,
+        20,
+        10,
+        30
+      ]
+    },
+    {
+      "circle": [
+        2,
+        0,
+        17
+      ]
+    },
+    {
+      "polygon": [
+        [
+          10,
+          20
+        ],
+        [
+          0,
+          17
+        ],
+        [
+          5,
+          11
+        ]
+      ],
+      "fill": true
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "Q",
+        "name": "Q",
+        "nodes": [
+          "C",
+          "B",
+          "E"
+        ],
+        "params": {
+          "type": "npn",
+          "IS": "{IS}",
+          "BF": "{BF}",
+          "BR": "3",
+          "VAF": "{VAF}"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "Ganho em região ativa",
+      "pins": {
+        "B": {
+          "current": "10u"
+        },
+        "C": 5,
+        "E": 0
+      },
+      "expect": {
+        "I(C)": [
+          "1.8m",
+          "2.4m"
+        ],
+        "V(B)": [
+          "0.5",
+          "0.75"
+        ]
+      }
+    }
+  ],
+  "category": "Semicondutores"
+}

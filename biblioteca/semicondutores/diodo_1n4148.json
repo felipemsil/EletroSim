@@ -1,0 +1,135 @@
+{
+  "id": "diodo_1n4148",
+  "name": "Diodo 1N4148 (sinal)",
+  "prefix": "D",
+  "description": "Diodo de chaveamento rápido. Vf ≈ 0,72 V a 10 mA.",
+  "keywords": [
+    "diodo",
+    "sinal",
+    "1n4148"
+  ],
+  "parameters": [
+    {
+      "name": "IS",
+      "label": "Corrente de saturação",
+      "default": "2.52n",
+      "unit": "A"
+    },
+    {
+      "name": "N",
+      "label": "Fator de idealidade",
+      "default": "1.752"
+    },
+    {
+      "name": "BV",
+      "label": "Tensão reversa máx.",
+      "default": "100",
+      "unit": "V"
+    }
+  ],
+  "pins": [
+    {
+      "name": "A",
+      "x": -30,
+      "y": 0
+    },
+    {
+      "name": "K",
+      "x": 30,
+      "y": 0
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        -30,
+        0,
+        -10,
+        0
+      ]
+    },
+    {
+      "line": [
+        10,
+        0,
+        30,
+        0
+      ]
+    },
+    {
+      "polygon": [
+        [
+          -10,
+          -9
+        ],
+        [
+          -10,
+          9
+        ],
+        [
+          8,
+          0
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "line": [
+        9,
+        -9,
+        9,
+        9
+      ],
+      "width": 2
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "D",
+        "name": "D",
+        "nodes": [
+          "A",
+          "K"
+        ],
+        "params": {
+          "IS": "{IS}",
+          "N": "{N}",
+          "BV": "{BV}",
+          "IBV": "100n"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "Vf a 10 mA",
+      "pins": {
+        "A": {
+          "current": "10m"
+        },
+        "K": 0
+      },
+      "expect": {
+        "V(A,K)": [
+          "0.62",
+          "0.80"
+        ]
+      }
+    },
+    {
+      "name": "Bloqueia a -10 V",
+      "pins": {
+        "A": -10,
+        "K": 0
+      },
+      "expect": {
+        "I(A)": [
+          "-1u",
+          "0"
+        ]
+      }
+    }
+  ],
+  "category": "Semicondutores"
+}

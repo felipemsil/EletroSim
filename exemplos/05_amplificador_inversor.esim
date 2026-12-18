@@ -1,0 +1,389 @@
+{
+  "format": "eletrosim",
+  "version": 1,
+  "settings": {
+    "title": "Amplificador inversor",
+    "description": "Amplificador operacional com ganho −10"
+  },
+  "instances": [
+    {
+      "ref": "V1",
+      "part": "fonte_dc",
+      "x": -200,
+      "y": 0,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "V": "12"
+      }
+    },
+    {
+      "ref": "V2",
+      "part": "fonte_dc",
+      "x": -140,
+      "y": 0,
+      "rotation": 180,
+      "mirror": false,
+      "params": {
+        "V": "12"
+      }
+    },
+    {
+      "ref": "LBL1",
+      "part": "rotulo",
+      "x": -200,
+      "y": -50,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "nome": "+12V"
+      }
+    },
+    {
+      "ref": "LBL2",
+      "part": "rotulo",
+      "x": -140,
+      "y": -50,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "nome": "-12V"
+      }
+    },
+    {
+      "ref": "GND1",
+      "part": "terra",
+      "x": -200,
+      "y": 60,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    },
+    {
+      "ref": "GND2",
+      "part": "terra",
+      "x": -140,
+      "y": 60,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    },
+    {
+      "ref": "V3",
+      "part": "fonte_ac",
+      "x": 0,
+      "y": 40,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "Vp": "1",
+        "f": "1k",
+        "Voff": "0",
+        "fase": "0"
+      }
+    },
+    {
+      "ref": "R1",
+      "part": "resistor",
+      "x": 60,
+      "y": -10,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "R": "1k"
+      }
+    },
+    {
+      "ref": "R2",
+      "part": "resistor",
+      "x": 160,
+      "y": -90,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "R": "10k"
+      }
+    },
+    {
+      "ref": "U1",
+      "part": "ampop",
+      "x": 160,
+      "y": 0,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "A": "100k",
+        "GBW": "1M",
+        "Vsat": "1.5",
+        "Rout": "75"
+      }
+    },
+    {
+      "ref": "GND3",
+      "part": "terra",
+      "x": 0,
+      "y": 100,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    },
+    {
+      "ref": "GND4",
+      "part": "terra",
+      "x": 110,
+      "y": 40,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    },
+    {
+      "ref": "LBL3",
+      "part": "rotulo",
+      "x": 160,
+      "y": -50,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "nome": "+12V"
+      }
+    },
+    {
+      "ref": "LBL4",
+      "part": "rotulo",
+      "x": 160,
+      "y": 50,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "nome": "-12V"
+      }
+    },
+    {
+      "ref": "OSC1",
+      "part": "osciloscopio",
+      "x": 330,
+      "y": 0,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    }
+  ],
+  "wires": [
+    {
+      "points": [
+        [
+          -200,
+          -30
+        ],
+        [
+          -200,
+          -50
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          -140,
+          -30
+        ],
+        [
+          -140,
+          -50
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          -200,
+          30
+        ],
+        [
+          -200,
+          60
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          -140,
+          30
+        ],
+        [
+          -140,
+          60
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          0,
+          70
+        ],
+        [
+          0,
+          100
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          0,
+          10
+        ],
+        [
+          0,
+          -10
+        ],
+        [
+          30,
+          -10
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          90,
+          -10
+        ],
+        [
+          120,
+          -10
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          100,
+          -10
+        ],
+        [
+          100,
+          -90
+        ],
+        [
+          130,
+          -90
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          190,
+          -90
+        ],
+        [
+          220,
+          -90
+        ],
+        [
+          220,
+          0
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          200,
+          0
+        ],
+        [
+          220,
+          0
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          120,
+          10
+        ],
+        [
+          110,
+          10
+        ],
+        [
+          110,
+          40
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          160,
+          -30
+        ],
+        [
+          160,
+          -50
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          160,
+          30
+        ],
+        [
+          160,
+          50
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          280,
+          -10
+        ],
+        [
+          260,
+          -10
+        ],
+        [
+          260,
+          -120
+        ],
+        [
+          30,
+          -120
+        ],
+        [
+          30,
+          -10
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          280,
+          10
+        ],
+        [
+          240,
+          10
+        ],
+        [
+          240,
+          0
+        ],
+        [
+          220,
+          0
+        ]
+      ]
+    }
+  ]
+}

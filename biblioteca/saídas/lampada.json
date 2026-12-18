@@ -1,0 +1,105 @@
+{
+  "id": "lampada",
+  "name": "Lâmpada",
+  "prefix": "LP",
+  "description": "Lâmpada incandescente (resistência a quente). Brilho ∝ corrente nominal.",
+  "keywords": [
+    "lampada",
+    "luz",
+    "bulbo"
+  ],
+  "parameters": [
+    {
+      "name": "Vnom",
+      "label": "Tensão nominal",
+      "default": "12",
+      "unit": "V",
+      "show": true
+    },
+    {
+      "name": "P",
+      "label": "Potência",
+      "default": "5",
+      "unit": "W",
+      "show": true
+    }
+  ],
+  "pins": [
+    {
+      "name": "1",
+      "x": -30,
+      "y": 0
+    },
+    {
+      "name": "2",
+      "x": 30,
+      "y": 0
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        -30,
+        0,
+        -14,
+        0
+      ]
+    },
+    {
+      "line": [
+        14,
+        0,
+        30,
+        0
+      ]
+    },
+    {
+      "circle": [
+        0,
+        0,
+        14
+      ],
+      "glow": true
+    },
+    {
+      "line": [
+        -10,
+        -10,
+        10,
+        10
+      ]
+    },
+    {
+      "line": [
+        -10,
+        10,
+        10,
+        -10
+      ]
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "R",
+        "name": "R",
+        "nodes": [
+          "1",
+          "2"
+        ],
+        "params": {
+          "R": "{Vnom}**2/{P}"
+        }
+      }
+    ]
+  },
+  "display": [
+    {
+      "type": "glow",
+      "element": "R",
+      "full": "{P}/{Vnom}",
+      "color": "#ffd23f"
+    }
+  ],
+  "category": "Saídas"
+}

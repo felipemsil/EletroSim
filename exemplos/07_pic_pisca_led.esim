@@ -1,0 +1,214 @@
+{
+  "format": "eletrosim",
+  "version": 1,
+  "settings": {
+    "title": "Pisca-LED com PIC18F4550",
+    "description": "O primeiro programa do microcontrolador"
+  },
+  "instances": [
+    {
+      "ref": "U1",
+      "part": "pic18f4550",
+      "x": 0,
+      "y": 0,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "firmware": "firmware/pisca_led.hex",
+        "Fosc": "auto",
+        "VDD": "5"
+      }
+    },
+    {
+      "ref": "R1",
+      "part": "resistor",
+      "x": -190,
+      "y": 80,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "R": "330"
+      }
+    },
+    {
+      "ref": "LED1",
+      "part": "led",
+      "x": -250,
+      "y": 110,
+      "rotation": 90,
+      "mirror": false,
+      "params": {
+        "cor": "vermelho",
+        "Vf": "2.0",
+        "Inom": "20m",
+        "N": "2"
+      }
+    },
+    {
+      "ref": "GND1",
+      "part": "terra",
+      "x": -250,
+      "y": 170,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    },
+    {
+      "ref": "R2",
+      "part": "resistor",
+      "x": 190,
+      "y": 90,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "R": "330"
+      }
+    },
+    {
+      "ref": "LED2",
+      "part": "led",
+      "x": 250,
+      "y": 120,
+      "rotation": 90,
+      "mirror": false,
+      "params": {
+        "cor": "verde",
+        "Vf": "2.0",
+        "Inom": "20m",
+        "N": "2"
+      }
+    },
+    {
+      "ref": "GND2",
+      "part": "terra",
+      "x": 250,
+      "y": 180,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    },
+    {
+      "ref": "BTN1",
+      "part": "botao",
+      "x": 190,
+      "y": -30,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "closed": "0",
+        "Ron": "10m"
+      }
+    },
+    {
+      "ref": "GND3",
+      "part": "terra",
+      "x": 250,
+      "y": 0,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    }
+  ],
+  "wires": [
+    {
+      "points": [
+        [
+          -110,
+          80
+        ],
+        [
+          -160,
+          80
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          -220,
+          80
+        ],
+        [
+          -250,
+          80
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          -250,
+          140
+        ],
+        [
+          -250,
+          170
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          110,
+          90
+        ],
+        [
+          160,
+          90
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          220,
+          90
+        ],
+        [
+          250,
+          90
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          250,
+          150
+        ],
+        [
+          250,
+          180
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          110,
+          -30
+        ],
+        [
+          160,
+          -30
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          220,
+          -30
+        ],
+        [
+          250,
+          -30
+        ],
+        [
+          250,
+          0
+        ]
+      ]
+    }
+  ]
+}

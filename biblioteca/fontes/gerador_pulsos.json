@@ -1,0 +1,160 @@
+{
+  "id": "gerador_pulsos",
+  "name": "Gerador de onda quadrada / pulsos",
+  "prefix": "V",
+  "description": "Onda retangular entre Vbaixo e Valto com frequência e ciclo de trabalho.",
+  "keywords": [
+    "clock",
+    "quadrada",
+    "pwm",
+    "pulso"
+  ],
+  "parameters": [
+    {
+      "name": "Vlow",
+      "label": "Nível baixo",
+      "default": "0",
+      "unit": "V"
+    },
+    {
+      "name": "Vhigh",
+      "label": "Nível alto",
+      "default": "5",
+      "unit": "V",
+      "show": true
+    },
+    {
+      "name": "f",
+      "label": "Frequência",
+      "default": "1k",
+      "unit": "Hz",
+      "show": true
+    },
+    {
+      "name": "duty",
+      "label": "Ciclo de trabalho (0–1)",
+      "default": "0.5"
+    },
+    {
+      "name": "tr",
+      "label": "Tempo de subida/descida",
+      "default": "1u",
+      "unit": "s"
+    },
+    {
+      "name": "atraso",
+      "label": "Atraso",
+      "default": "0",
+      "unit": "s"
+    }
+  ],
+  "pins": [
+    {
+      "name": "+",
+      "x": 0,
+      "y": -30
+    },
+    {
+      "name": "-",
+      "x": 0,
+      "y": 30
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        0,
+        -30,
+        0,
+        -15
+      ]
+    },
+    {
+      "line": [
+        0,
+        15,
+        0,
+        30
+      ]
+    },
+    {
+      "circle": [
+        0,
+        0,
+        15
+      ]
+    },
+    {
+      "polyline": [
+        [
+          -9,
+          5
+        ],
+        [
+          -4,
+          5
+        ],
+        [
+          -4,
+          -5
+        ],
+        [
+          4,
+          -5
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          9,
+          5
+        ]
+      ]
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "V",
+        "name": "V",
+        "nodes": [
+          "+",
+          "-"
+        ],
+        "params": {
+          "wave": {
+            "type": "pulse",
+            "v1": "{Vlow}",
+            "v2": "{Vhigh}",
+            "delay": "{atraso}",
+            "rise": "{tr}",
+            "fall": "{tr}",
+            "width": "max({duty}/{f} - {tr}, {tr})",
+            "period": "1/{f}"
+          }
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "Nível alto no meio do pulso",
+      "pins": {
+        "+": "open",
+        "-": 0
+      },
+      "tran": {
+        "tstop": "250u",
+        "step": "1u"
+      },
+      "expect": {
+        "V(+)": [
+          "4.99",
+          "5.01"
+        ]
+      }
+    }
+  ],
+  "category": "Fontes"
+}

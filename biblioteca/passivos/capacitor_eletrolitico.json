@@ -1,0 +1,103 @@
+{
+  "id": "capacitor_eletrolitico",
+  "name": "Capacitor eletrolítico",
+  "prefix": "C",
+  "description": "Capacitor polarizado (modelo ideal). Pino + à esquerda.",
+  "keywords": [
+    "eletrolitico",
+    "polarizado"
+  ],
+  "parameters": [
+    {
+      "name": "C",
+      "label": "Capacitância",
+      "default": "100u",
+      "unit": "F",
+      "show": true
+    },
+    {
+      "name": "Vmax",
+      "label": "Tensão máxima",
+      "default": "25",
+      "unit": "V"
+    },
+    {
+      "name": "IC",
+      "label": "Tensão inicial (com UIC)",
+      "default": "0",
+      "unit": "V"
+    }
+  ],
+  "pins": [
+    {
+      "name": "+",
+      "x": -20,
+      "y": 0
+    },
+    {
+      "name": "-",
+      "x": 20,
+      "y": 0
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        -20,
+        0,
+        -4,
+        0
+      ]
+    },
+    {
+      "line": [
+        6,
+        0,
+        20,
+        0
+      ]
+    },
+    {
+      "line": [
+        -4,
+        -12,
+        -4,
+        12
+      ],
+      "width": 2
+    },
+    {
+      "arc": [
+        16,
+        0,
+        12,
+        140,
+        80
+      ],
+      "width": 2
+    },
+    {
+      "text": "+",
+      "x": -12,
+      "y": -14,
+      "size": 8
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "C",
+        "name": "C",
+        "nodes": [
+          "+",
+          "-"
+        ],
+        "params": {
+          "C": "{C}",
+          "IC": "{IC}"
+        }
+      }
+    ]
+  },
+  "category": "Passivos"
+}

@@ -1,0 +1,142 @@
+{
+  "id": "fonte_ac",
+  "name": "Fonte de tensão AC (senoidal)",
+  "prefix": "V",
+  "description": "Fonte senoidal: Voff + Vp·sen(2πft + fase).",
+  "keywords": [
+    "ac",
+    "seno",
+    "alternada",
+    "gerador"
+  ],
+  "parameters": [
+    {
+      "name": "Vp",
+      "label": "Amplitude (pico)",
+      "default": "10",
+      "unit": "V",
+      "show": true
+    },
+    {
+      "name": "f",
+      "label": "Frequência",
+      "default": "60",
+      "unit": "Hz",
+      "show": true
+    },
+    {
+      "name": "Voff",
+      "label": "Offset",
+      "default": "0",
+      "unit": "V"
+    },
+    {
+      "name": "fase",
+      "label": "Fase",
+      "default": "0",
+      "unit": "°"
+    }
+  ],
+  "pins": [
+    {
+      "name": "+",
+      "x": 0,
+      "y": -30
+    },
+    {
+      "name": "-",
+      "x": 0,
+      "y": 30
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        0,
+        -30,
+        0,
+        -15
+      ]
+    },
+    {
+      "line": [
+        0,
+        15,
+        0,
+        30
+      ]
+    },
+    {
+      "circle": [
+        0,
+        0,
+        15
+      ]
+    },
+    {
+      "arc": [
+        -5,
+        0,
+        5,
+        0,
+        180
+      ]
+    },
+    {
+      "arc": [
+        5,
+        0,
+        5,
+        180,
+        180
+      ]
+    },
+    {
+      "text": "+",
+      "x": 9,
+      "y": -18,
+      "size": 7
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "V",
+        "name": "V",
+        "nodes": [
+          "+",
+          "-"
+        ],
+        "params": {
+          "wave": {
+            "type": "sine",
+            "amplitude": "{Vp}",
+            "freq": "{f}",
+            "offset": "{Voff}",
+            "phase": "{fase}"
+          }
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "Pico em 1/4 de período",
+      "pins": {
+        "+": "open",
+        "-": 0
+      },
+      "tran": {
+        "tstop": "4.1667m",
+        "step": "41.667u"
+      },
+      "expect": {
+        "V(+)": [
+          "9.9",
+          "10.01"
+        ]
+      }
+    }
+  ],
+  "category": "Fontes"
+}

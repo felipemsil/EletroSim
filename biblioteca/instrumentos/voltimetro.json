@@ -1,0 +1,97 @@
+{
+  "id": "voltimetro",
+  "name": "Voltímetro DC",
+  "prefix": "VM",
+  "description": "Mostra a tensão entre + e − durante a simulação (10 MΩ).",
+  "keywords": [
+    "voltimetro",
+    "medidor",
+    "multimetro"
+  ],
+  "parameters": [],
+  "pins": [
+    {
+      "name": "+",
+      "x": -20,
+      "y": 40
+    },
+    {
+      "name": "-",
+      "x": 20,
+      "y": 40
+    }
+  ],
+  "symbol": [
+    {
+      "rect": [
+        -30,
+        -20,
+        60,
+        40
+      ]
+    },
+    {
+      "line": [
+        -20,
+        20,
+        -20,
+        40
+      ]
+    },
+    {
+      "line": [
+        20,
+        20,
+        20,
+        40
+      ]
+    },
+    {
+      "text": "+",
+      "x": -20,
+      "y": 13,
+      "size": 8
+    },
+    {
+      "text": "−",
+      "x": 20,
+      "y": 13,
+      "size": 8
+    },
+    {
+      "text": "V",
+      "x": 0,
+      "y": 12,
+      "size": 8
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "R",
+        "name": "Rin",
+        "nodes": [
+          "+",
+          "-"
+        ],
+        "params": {
+          "R": "10M"
+        }
+      }
+    ]
+  },
+  "display": [
+    {
+      "type": "value",
+      "quantity": "voltage",
+      "pins": [
+        "+",
+        "-"
+      ],
+      "unit": "V",
+      "x": 0,
+      "y": -6
+    }
+  ],
+  "category": "Instrumentos"
+}

@@ -1,0 +1,292 @@
+{
+  "id": "ampop",
+  "name": "Amplificador operacional",
+  "prefix": "U",
+  "description": "Amp-op com ganho finito, polo dominante (GBW) e saturação a Vsat dos trilhos. Exige alimentação nos pinos V+ e V−.",
+  "keywords": [
+    "opamp",
+    "ampop",
+    "lm741",
+    "lm358",
+    "tl071",
+    "amplificador"
+  ],
+  "parameters": [
+    {
+      "name": "A",
+      "label": "Ganho em malha aberta",
+      "default": "100k"
+    },
+    {
+      "name": "GBW",
+      "label": "Produto ganho-banda",
+      "default": "1M",
+      "unit": "Hz"
+    },
+    {
+      "name": "Vsat",
+      "label": "Queda de saturação (cada trilho)",
+      "default": "1.5",
+      "unit": "V"
+    },
+    {
+      "name": "Rout",
+      "label": "Resistência de saída",
+      "default": "75",
+      "unit": "Ω"
+    }
+  ],
+  "pins": [
+    {
+      "name": "IN+",
+      "x": -40,
+      "y": 10,
+      "label": "+"
+    },
+    {
+      "name": "IN-",
+      "x": -40,
+      "y": -10,
+      "label": "−"
+    },
+    {
+      "name": "OUT",
+      "x": 40,
+      "y": 0
+    },
+    {
+      "name": "V+",
+      "x": 0,
+      "y": -30
+    },
+    {
+      "name": "V-",
+      "x": 0,
+      "y": 30
+    }
+  ],
+  "symbol": [
+    {
+      "polygon": [
+        [
+          -25,
+          -25
+        ],
+        [
+          -25,
+          25
+        ],
+        [
+          25,
+          0
+        ]
+      ]
+    },
+    {
+      "line": [
+        -40,
+        10,
+        -25,
+        10
+      ]
+    },
+    {
+      "line": [
+        -40,
+        -10,
+        -25,
+        -10
+      ]
+    },
+    {
+      "line": [
+        25,
+        0,
+        40,
+        0
+      ]
+    },
+    {
+      "line": [
+        0,
+        -30,
+        0,
+        -12
+      ]
+    },
+    {
+      "line": [
+        0,
+        30,
+        0,
+        12
+      ]
+    },
+    {
+      "text": "−",
+      "x": -19,
+      "y": -10,
+      "size": 9
+    },
+    {
+      "text": "+",
+      "x": -19,
+      "y": 10,
+      "size": 9
+    }
+  ],
+  "model": {
+    "internal_nodes": [
+      "n1",
+      "hi",
+      "lo",
+      "o"
+    ],
+    "elements": [
+      {
+        "kind": "G",
+        "name": "Gin",
+        "nodes": [
+          "0",
+          "n1",
+          "IN+",
+          "IN-"
+        ],
+        "params": {
+          "gm": "1m"
+        }
+      },
+      {
+        "kind": "R",
+        "name": "R1",
+        "nodes": [
+          "n1",
+          "0"
+        ],
+        "params": {
+          "R": "{A}/1m"
+        }
+      },
+      {
+        "kind": "C",
+        "name": "C1",
+        "nodes": [
+          "n1",
+          "0"
+        ],
+        "params": {
+          "C": "1m/(2*pi*{GBW})"
+        }
+      },
+      {
+        "kind": "V",
+        "name": "Vhi",
+        "nodes": [
+          "V+",
+          "hi"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "{Vsat}+0.65"
+          }
+        }
+      },
+      {
+        "kind": "V",
+        "name": "Vlo",
+        "nodes": [
+          "lo",
+          "V-"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "{Vsat}+0.65"
+          }
+        }
+      },
+      {
+        "kind": "D",
+        "name": "Dhi",
+        "nodes": [
+          "n1",
+          "hi"
+        ],
+        "params": {
+          "IS": "1e-14"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "Dlo",
+        "nodes": [
+          "lo",
+          "n1"
+        ],
+        "params": {
+          "IS": "1e-14"
+        }
+      },
+      {
+        "kind": "E",
+        "name": "Eout",
+        "nodes": [
+          "o",
+          "0",
+          "n1",
+          "0"
+        ],
+        "params": {
+          "gain": "1"
+        }
+      },
+      {
+        "kind": "R",
+        "name": "Ro",
+        "nodes": [
+          "o",
+          "OUT"
+        ],
+        "params": {
+          "R": "{Rout}"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "Saturação positiva (±12 V)",
+      "pins": {
+        "IN+": 1,
+        "IN-": 0,
+        "V+": 12,
+        "V-": -12,
+        "OUT": "open"
+      },
+      "expect": {
+        "V(OUT)": [
+          "10.0",
+          "11.0"
+        ]
+      }
+    },
+    {
+      "name": "Saturação negativa",
+      "pins": {
+        "IN+": 0,
+        "IN-": 1,
+        "V+": 12,
+        "V-": -12,
+        "OUT": "open"
+      },
+      "expect": {
+        "V(OUT)": [
+          "-11.0",
+          "-10.0"
+        ]
+      }
+    }
+  ],
+  "category": "Analógicos"
+}

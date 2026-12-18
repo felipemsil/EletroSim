@@ -1,0 +1,219 @@
+{
+  "format": "eletrosim",
+  "version": 1,
+  "settings": {
+    "speed": "1",
+    "title": "PIC: potenciômetro, PWM e serial",
+    "description": "Leitura analógica, brilho do LED e terminal serial"
+  },
+  "instances": [
+    {
+      "ref": "U1",
+      "part": "pic18f4550",
+      "x": 0,
+      "y": 0,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "firmware": "firmware/adc_pwm_serial.hex",
+        "Fosc": "auto",
+        "VDD": "5"
+      }
+    },
+    {
+      "ref": "V1",
+      "part": "fonte_dc",
+      "x": -330,
+      "y": 0,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "V": "5"
+      }
+    },
+    {
+      "ref": "PWR1",
+      "part": "vcc",
+      "x": -330,
+      "y": -50,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "nome": "VCC"
+      }
+    },
+    {
+      "ref": "GND1",
+      "part": "terra",
+      "x": -330,
+      "y": 60,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    },
+    {
+      "ref": "RV1",
+      "part": "potenciometro",
+      "x": -210,
+      "y": -90,
+      "rotation": 90,
+      "mirror": false,
+      "params": {
+        "R": "10k",
+        "pos": "0.5"
+      }
+    },
+    {
+      "ref": "PWR2",
+      "part": "vcc",
+      "x": -210,
+      "y": -140,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "nome": "VCC"
+      }
+    },
+    {
+      "ref": "GND2",
+      "part": "terra",
+      "x": -210,
+      "y": -50,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    },
+    {
+      "ref": "R1",
+      "part": "resistor",
+      "x": -190,
+      "y": 60,
+      "rotation": 0,
+      "mirror": false,
+      "params": {
+        "R": "220"
+      }
+    },
+    {
+      "ref": "LED1",
+      "part": "led",
+      "x": -250,
+      "y": 90,
+      "rotation": 90,
+      "mirror": false,
+      "params": {
+        "cor": "amarelo",
+        "Vf": "2.0",
+        "Inom": "20m",
+        "N": "2"
+      }
+    },
+    {
+      "ref": "GND3",
+      "part": "terra",
+      "x": -250,
+      "y": 150,
+      "rotation": 0,
+      "mirror": false,
+      "params": {}
+    }
+  ],
+  "wires": [
+    {
+      "points": [
+        [
+          -330,
+          -30
+        ],
+        [
+          -330,
+          -50
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          -330,
+          30
+        ],
+        [
+          -330,
+          60
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          -210,
+          -120
+        ],
+        [
+          -210,
+          -140
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          -210,
+          -60
+        ],
+        [
+          -210,
+          -50
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          -190,
+          -90
+        ],
+        [
+          -110,
+          -90
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          -110,
+          60
+        ],
+        [
+          -160,
+          60
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          -220,
+          60
+        ],
+        [
+          -250,
+          60
+        ]
+      ]
+    },
+    {
+      "points": [
+        [
+          -250,
+          120
+        ],
+        [
+          -250,
+          150
+        ]
+      ]
+    }
+  ]
+}

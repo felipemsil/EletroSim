@@ -1,0 +1,196 @@
+{
+  "id": "mosfet_p",
+  "name": "MOSFET canal P",
+  "prefix": "Q",
+  "description": "MOSFET de enriquecimento canal P (nível 1). VTO negativo.",
+  "keywords": [
+    "mosfet",
+    "pmos",
+    "irf9540",
+    "fet"
+  ],
+  "parameters": [
+    {
+      "name": "VTO",
+      "label": "Tensão de limiar Vth",
+      "default": "-2",
+      "unit": "V"
+    },
+    {
+      "name": "KP",
+      "label": "Transcondutância KP",
+      "default": "0.5",
+      "unit": "A/V²"
+    },
+    {
+      "name": "LAMBDA",
+      "label": "Modulação de canal λ",
+      "default": "0.01",
+      "unit": "1/V"
+    }
+  ],
+  "pins": [
+    {
+      "name": "D",
+      "x": 10,
+      "y": 30
+    },
+    {
+      "name": "G",
+      "x": -30,
+      "y": 0
+    },
+    {
+      "name": "S",
+      "x": 10,
+      "y": -30
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        -30,
+        0,
+        -10,
+        0
+      ]
+    },
+    {
+      "line": [
+        -10,
+        -12,
+        -10,
+        12
+      ],
+      "width": 2
+    },
+    {
+      "line": [
+        -5,
+        -14,
+        -5,
+        -6
+      ],
+      "width": 2
+    },
+    {
+      "line": [
+        -5,
+        -4,
+        -5,
+        4
+      ],
+      "width": 2
+    },
+    {
+      "line": [
+        -5,
+        6,
+        -5,
+        14
+      ],
+      "width": 2
+    },
+    {
+      "line": [
+        -5,
+        -10,
+        10,
+        -10
+      ]
+    },
+    {
+      "line": [
+        10,
+        -10,
+        10,
+        -30
+      ]
+    },
+    {
+      "line": [
+        -5,
+        10,
+        10,
+        10
+      ]
+    },
+    {
+      "line": [
+        10,
+        10,
+        10,
+        30
+      ]
+    },
+    {
+      "line": [
+        -5,
+        0,
+        10,
+        0
+      ]
+    },
+    {
+      "line": [
+        10,
+        0,
+        10,
+        -10
+      ]
+    },
+    {
+      "polygon": [
+        [
+          9,
+          0
+        ],
+        [
+          2,
+          -4
+        ],
+        [
+          2,
+          4
+        ]
+      ],
+      "fill": true
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "M",
+        "name": "M",
+        "nodes": [
+          "D",
+          "G",
+          "S"
+        ],
+        "params": {
+          "type": "pmos",
+          "VTO": "{VTO}",
+          "KP": "{KP}",
+          "LAMBDA": "{LAMBDA}"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "Conduz com Vgs = -5 V",
+      "pins": {
+        "S": 0,
+        "G": -5,
+        "D": -10
+      },
+      "expect": {
+        "I(D)": [
+          "-2.6",
+          "-2.0"
+        ]
+      }
+    }
+  ],
+  "category": "Semicondutores"
+}

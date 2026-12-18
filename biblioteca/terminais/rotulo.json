@@ -1,0 +1,68 @@
+{
+  "id": "rotulo",
+  "name": "Rótulo de rede",
+  "prefix": "LBL",
+  "description": "Liga todos os pontos com o mesmo nome, sem precisar de fio.",
+  "keywords": [
+    "label",
+    "net",
+    "rotulo",
+    "nome"
+  ],
+  "parameters": [
+    {
+      "name": "nome",
+      "label": "Nome da rede",
+      "default": "SINAL",
+      "type": "text",
+      "show": true
+    }
+  ],
+  "pins": [
+    {
+      "name": "P",
+      "x": 0,
+      "y": 0
+    }
+  ],
+  "symbol": [
+    {
+      "polyline": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          -7
+        ],
+        [
+          40,
+          -7
+        ],
+        [
+          40,
+          7
+        ],
+        [
+          8,
+          7
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "text": "{nome}",
+      "x": 24,
+      "y": 0,
+      "size": 7
+    }
+  ],
+  "model": {
+    "net_label": "nome"
+  },
+  "category": "Terminais"
+}
