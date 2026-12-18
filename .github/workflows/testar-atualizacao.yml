@@ -1,0 +1,48 @@
+# Diagnóstico da atualização automática num Windows de verdade (só roda nesta branch).
+name: Testar atualização
+on:
+  push:
+    branches: [corrigir-atualizacao]
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Instalar a 0.2.0 e atualizar para a 0.2.1 com o app aberto
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Continue"
+          $d = "$env:RUNNER_TEMP\upd"; New-Item -ItemType Directory -Force $d | Out-Null
+          foreach ($v in "0.2.0","0.2.1") {
+            Invoke-WebRequest "https://github.com/felipemsil/EletroSim/releases/download/v$v/EletroSim-setup-x64.exe" -OutFile "$d\setup-$v.exe"
+          }
+          $p = Start-Process "$d\setup-0.2.0.exe" -ArgumentList "/S" -Wait -PassThru
+          "instalar 0.2.0: código $($p.ExitCode)"
+          $dir = "$env:LOCALAPPDATA\Programs\EletroSim"
+          Get-ChildItem $dir | Format-Table Name, Length
+          (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\EletroSim").DisplayVersion
+          $app = Start-Process "$dir\EletroSim.exe" -PassThru
+          Start-Sleep 8
+          "app rodando: $(-not $app.HasExited)"
+          if ($app.HasExited) { "app saiu com código $($app.ExitCode)"; Get-Content "$env:LOCALAPPDATA\EletroSim\logs\eletrosim.log" -ErrorAction SilentlyContinue | Select-Object -Last 30 }
+          $inst = Start-Process "$d\setup-0.2.1.exe" -ArgumentList "/S","/RELAUNCH" -PassThru
+          Start-Sleep 1
+          if (-not $app.HasExited) { Stop-Process -Id $app.Id -Force; "app fechado" }
+          $inst.WaitForExit(60000) | Out-Null
+          "instalador 0.2.1 terminou: $($inst.HasExited) código $($inst.ExitCode)"
+          (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\EletroSim").DisplayVersion
+          Get-ChildItem $dir | Format-Table Name, Length, LastWriteTime
+          (Get-Item "$dir\EletroSim.exe").VersionInfo | Format-List FileVersion, ProductVersion
+          Start-Sleep 5
+          Get-Process EletroSim -ErrorAction SilentlyContinue | Format-Table Id, Path, StartTime
+          "--- segunda atualização por cima (já existe .old?) ---"
+          Get-Process EletroSim -ErrorAction SilentlyContinue | Stop-Process -Force
+          $app = Start-Process "$dir\EletroSim.exe" -PassThru; Start-Sleep 6
+          $inst = Start-Process "$d\setup-0.2.1.exe" -ArgumentList "/S","/RELAUNCH" -PassThru
+          Start-Sleep 1
+          if (-not $app.HasExited) { Stop-Process -Id $app.Id -Force }
+          $inst.WaitForExit(60000) | Out-Null
+          "segundo instalador: código $($inst.ExitCode)"
+          Get-ChildItem $dir | Format-Table Name, Length, LastWriteTime
+          "--- log do app ---"
+          Get-Content "$env:LOCALAPPDATA\EletroSim\logs\eletrosim.log" -ErrorAction SilentlyContinue | Select-Object -Last 40
