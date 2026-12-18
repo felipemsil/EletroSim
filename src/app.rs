@@ -1099,35 +1099,6 @@ impl App {
                 self.delete_selection();
             }
             strip_separator(ui);
-            let paused = self.live.as_ref().is_some_and(|l| l.paused);
-            let (g, label, tip) = if running && !paused {
-                (Glyph::Pause, "Pausar", "Pausar a simulação (F5)")
-            } else if paused {
-                (Glyph::Play, "Continuar", "Continuar a simulação (F5)")
-            } else {
-                (Glyph::Play, "Simular", "Simulação interativa em tempo real (F5)")
-            };
-            if strip_button(ui, g, label, tip, running && !paused, true).clicked() {
-                self.start_sim();
-            }
-            if strip_button(ui, Glyph::Stop, "Parar", "Parar a simulação (Shift+F5)", false, running).clicked() {
-                self.stop_sim();
-            }
-            if let Some(l) = &self.live {
-                ui.add_space(6.0);
-                let pct = (l.ratio * 100.0).round();
-                let txt = format!("t = {}", format_value(l.sim.t, "s", 4));
-                ui.label(RichText::new(txt).monospace().size(12.0).color(theme::LIVE_TEXT)).on_hover_text(format!(
-                    "Tempo simulado. Passo {} · velocidade {}× · {pct:.0}% do tempo real no último quadro",
-                    format_value(l.dt, "s", 3),
-                    crate::units::fmt_sig(l.speed, 3)
-                ));
-            }
-            let settings = strip_button(ui, Glyph::Gear, "Ajustes", "Passo e velocidade da simulação", self.settings_open, !running);
-            if settings.clicked() {
-                self.settings_open = !self.settings_open;
-            }
-            strip_separator(ui);
             if strip_button(ui, Glyph::Dc, "Ponto de operação", "Tensões e correntes em regime (F8)", false, true).clicked() {
                 self.run_op();
             }
@@ -1143,10 +1114,64 @@ impl App {
                 }
             }
             strip_separator(ui);
-            if strip_button(ui, Glyph::Fit, "Enquadrar", "Mostrar o esquema inteiro (F)", false, true).clicked() {
+            if strip_button(ui, Glyph::Fit, "", "Enquadrar: mostrar o esquema inteiro (F)", false, true).clicked() {
                 self.fit();
             }
+            // Controles da simulação à direita. A ordem é invertida (direita para a esquerda)
+            // e o relógio tem largura fixa, para nada se mexer enquanto o tempo corre.
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                ui.spacing_mut().item_spacing.x = 2.0;
+                ui.add_space(6.0);
+                let settings = strip_button(ui, Glyph::Gear, "Ajustes", "Passo e velocidade da simulação", self.settings_open, !running);
+                if settings.clicked() {
+                    self.settings_open = !self.settings_open;
+                }
+                ui.add_space(4.0);
+                self.sim_clock(ui);
+                ui.add_space(4.0);
+                if strip_button(ui, Glyph::Stop, "Parar", "Parar a simulação (Shift+F5)", false, running).clicked() {
+                    self.stop_sim();
+                }
+                let paused = self.live.as_ref().is_some_and(|l| l.paused);
+                let (g, label, tip) = if running && !paused {
+                    (Glyph::Pause, "Pausar", "Pausar a simulação (F5)")
+                } else if paused {
+                    (Glyph::Play, "Continuar", "Continuar a simulação (F5)")
+                } else {
+                    (Glyph::Play, "Simular", "Simulação interativa em tempo real (F5)")
+                };
+                if strip_button(ui, g, label, tip, running && !paused, true).clicked() {
+                    self.start_sim();
+                }
+                strip_separator(ui);
+            });
         });
+    }
+
+    /// Relógio da simulação: caixa de largura fixa, texto em fonte monoespaçada alinhado à direita.
+    fn sim_clock(&self, ui: &mut egui::Ui) {
+        let (rect, resp) = ui.allocate_exact_size(vec2(112.0, 26.0), Sense::hover());
+        let p = ui.painter();
+        p.rect_filled(rect, 5.0, theme::FIELD);
+        p.rect_stroke(rect, 5.0, egui::Stroke::new(1.0, theme::RIBBON_LINE), egui::StrokeKind::Inside);
+        let font = FontId::monospace(12.5);
+        p.text(rect.left_center() + vec2(8.0, 0.0), egui::Align2::LEFT_CENTER, "t", font.clone(), theme::TEXT_MUTED);
+        match &self.live {
+            Some(l) => {
+                let color = if l.paused { theme::WARNING } else { theme::LIVE_TEXT };
+                p.text(rect.right_center() - vec2(8.0, 0.0), egui::Align2::RIGHT_CENTER, clock_text(l.sim.t), font, color);
+                let pct = (l.ratio * 100.0).round();
+                resp.on_hover_text(format!(
+                    "Tempo simulado. Passo {} · velocidade {}× · {pct:.0}% do tempo real no último quadro",
+                    format_value(l.dt, "s", 3),
+                    crate::units::fmt_sig(l.speed, 3)
+                ));
+            }
+            None => {
+                p.text(rect.right_center() - vec2(8.0, 0.0), egui::Align2::RIGHT_CENTER, "parado", font, theme::DISABLED);
+                resp.on_hover_text("Tempo simulado (aparece ao simular, F5)");
+            }
+        }
     }
 
     fn settings_window(&mut self, ctx: &egui::Context) {
@@ -3095,7 +3120,7 @@ fn paint_glyph(p: &egui::Painter, c: Pos2, g: Glyph, color: Color32) {
 
 fn strip_button(ui: &mut egui::Ui, g: Glyph, label: &str, tip: &str, active: bool, enabled: bool) -> egui::Response {
     let galley = ui.painter().layout_no_wrap(label.to_string(), FontId::proportional(12.0), theme::TEXT);
-    let w = galley.size().x + 38.0;
+    let w = if label.is_empty() { 32.0 } else { galley.size().x + 38.0 };
     let (rect, resp) = ui.allocate_exact_size(vec2(w, 34.0), if enabled { Sense::click() } else { Sense::hover() });
     let p = ui.painter();
     if active {
@@ -3115,7 +3140,9 @@ fn strip_button(ui: &mut egui::Ui, g: Glyph, label: &str, tip: &str, active: boo
         theme::TEXT
     };
     paint_glyph(p, pos2(rect.min.x + 16.0, rect.center().y), g, color);
-    p.galley(pos2(rect.min.x + 30.0, rect.center().y - galley.size().y / 2.0), galley, if enabled { theme::TEXT } else { theme::DISABLED });
+    if !label.is_empty() {
+        p.galley(pos2(rect.min.x + 30.0, rect.center().y - galley.size().y / 2.0), galley, if enabled { theme::TEXT } else { theme::DISABLED });
+    }
     resp.on_hover_text(tip)
 }
 
@@ -3124,4 +3151,13 @@ fn strip_separator(ui: &mut egui::Ui) {
     let (r, _) = ui.allocate_exact_size(vec2(1.0, 26.0), Sense::hover());
     ui.painter().rect_filled(r, 0.0, theme::RIBBON_LINE);
     ui.add_space(4.0);
+}
+
+/// Tempo com casas fixas: o número de caracteres só muda ao passar de 1000 s.
+fn clock_text(t: f64) -> String {
+    if t < 1.0 {
+        format!("{:7.3} ms", t * 1e3)
+    } else {
+        format!("{:7.3} s ", t)
+    }
 }

@@ -10,7 +10,7 @@ fn prefix(p: &str) -> Option<f64> {
         "u" | "µ" | "μ" => 1e-6,
         "m" => 1e-3,
         "k" | "K" => 1e3,
-        "M" | "meg" | "MEG" => 1e6,
+        "M" | "meg" | "Meg" | "MEG" => 1e6,
         "G" => 1e9,
         "T" => 1e12,
         _ => return None,
