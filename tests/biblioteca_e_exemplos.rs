@@ -1,8 +1,9 @@
-//! Bancadas de teste de todas as peças e os 11 exemplos (conectividade, ERC, simulação, firmware).
+//! Bancadas de teste de todas as peças e os 12 exemplos (conectividade, ERC, simulação, firmware).
 use eletrosim::analysis::{run_op, run_transient};
-use eletrosim::erc::{self, is_mcu, Level};
+use eletrosim::erc::{self, Level, is_mcu};
 use eletrosim::export::{prim_to_spice, to_spice};
 use eletrosim::library::Library;
+use eletrosim::mcu::pic18::{PinOut, pins};
 use eletrosim::netlist::{build_connectivity, build_netlist};
 use eletrosim::schematic::Schematic;
 use eletrosim::sim::elements::Method;
@@ -10,7 +11,6 @@ use eletrosim::sim::lcd::Lcd;
 use eletrosim::sim::mcu::Mcu;
 use eletrosim::sim::{Prim, Simulator};
 use eletrosim::testbench::run_tests;
-use eletrosim::mcu::pic18::{pins, PinOut};
 use serde_json::json;
 use std::collections::{BTreeMap, HashMap};
 use std::path::{Path, PathBuf};
@@ -31,7 +31,7 @@ fn todos_exemplos() -> Vec<PathBuf> {
         .filter(|p| p.extension().is_some_and(|e| e == "esim"))
         .collect();
     v.sort();
-    assert_eq!(v.len(), 11);
+    assert_eq!(v.len(), 12);
     v
 }
 
@@ -58,7 +58,13 @@ fn exemplos_passam_no_erc() {
     for p in todos_exemplos() {
         let issues = erc::check(&Schematic::load(&p).unwrap(), &lib, true);
         let levels: Vec<Level> = issues.iter().map(|i| i.level).collect();
-        assert_eq!(levels, vec![Level::Info], "{}: {:?}", p.display(), issues.iter().map(|i| &i.message).collect::<Vec<_>>());
+        assert_eq!(
+            levels,
+            vec![Level::Info],
+            "{}: {:?}",
+            p.display(),
+            issues.iter().map(|i| &i.message).collect::<Vec<_>>()
+        );
     }
 }
 
@@ -73,18 +79,26 @@ fn exemplos_simulam_sem_pinos_soltos() {
         for n in conn.pin_net.values() {
             *counts.entry(n).or_default() += 1;
         }
-        let mcus: Vec<&str> = s.instances.iter().filter(|i| is_mcu(lib.get(&i.part).unwrap())).map(|i| i.ref_.as_str()).collect();
+        let mcus: Vec<&str> = s
+            .instances
+            .iter()
+            .filter(|i| is_mcu(lib.get(&i.part).unwrap()))
+            .map(|i| i.ref_.as_str())
+            .collect();
         let loose: Vec<_> = conn
             .pin_net
             .iter()
             .filter(|((r, pin), n)| {
                 let cd = lib.get(&s.find(r).unwrap().part).unwrap();
-                counts[n.as_str()] == 1 && !mcus.contains(&r.as_str()) && !cd.pin(pin).unwrap().optional
+                counts[n.as_str()] == 1
+                    && !mcus.contains(&r.as_str())
+                    && !cd.pin(pin).unwrap().optional
             })
             .collect();
         assert!(loose.is_empty(), "{}: pino solto {loose:?}", p.display());
         run_op(&s, &lib).unwrap_or_else(|e| panic!("{}: {e}", p.display()));
-        run_transient(&s, &lib, 2e-3, Some(20e-6), false).unwrap_or_else(|e| panic!("{}: {e}", p.display()));
+        run_transient(&s, &lib, 2e-3, Some(20e-6), false)
+            .unwrap_or_else(|e| panic!("{}: {e}", p.display()));
     }
 }
 
@@ -131,11 +145,18 @@ fn erc_acha_erros_comuns() {
     s.add(lib.get("resistor").unwrap(), 0, 0);
     s.add(lib.get("fonte_dc").unwrap(), 100, 0);
     s.connect(&[(30, 0), (30, -60)]);
-    let msgs: Vec<String> = erc::check(&s, &lib, true).into_iter().map(|i| i.message).collect();
+    let msgs: Vec<String> = erc::check(&s, &lib, true)
+        .into_iter()
+        .map(|i| i.message)
+        .collect();
     assert!(msgs.iter().any(|m| m.contains("terra")), "{msgs:?}");
     assert!(msgs.iter().any(|m| m.contains("Pino 1 de R1")), "{msgs:?}");
     assert!(msgs.iter().any(|m| m.contains("ponta solta")), "{msgs:?}");
-    assert!(msgs.iter().any(|m| m.contains("Pino 2 de R1 ligado a um fio")), "{msgs:?}");
+    assert!(
+        msgs.iter()
+            .any(|m| m.contains("Pino 2 de R1 ligado a um fio")),
+        "{msgs:?}"
+    );
 
     let mut s = Schematic::default();
     for (x, v) in [(0, "5"), (100, "3")] {
@@ -146,7 +167,11 @@ fn erc_acha_erros_comuns() {
         s.connect(&[(x, 30), (x, 60)]);
     }
     s.connect(&[(0, -30), (0, -60), (100, -60), (100, -30)]);
-    assert!(erc::check(&s, &lib, true).iter().any(|i| i.level == Level::Error && i.message.contains("solução")));
+    assert!(
+        erc::check(&s, &lib, true)
+            .iter()
+            .any(|i| i.level == Level::Error && i.message.contains("solução"))
+    );
 }
 
 #[test]
@@ -157,14 +182,41 @@ fn exportacao_spice() {
     let cir = to_spice(&net, "divisor", None);
     assert!(cir.starts_with("* divisor\n") && cir.ends_with(".op\n.end\n"));
     let mut models = Vec::new();
-    let params = json!({"RON": 0.1, "ROFF": 1e9, "VT": 2.5, "VH": 0.5, "INV": 0}).as_object().unwrap().clone();
-    let na = prim_to_spice(&Prim { kind: "VSW".into(), name: "K1.SNA".into(), nodes: vec!["c".into(), "na".into(), "b1".into(), "b2".into()], params: params.clone() }, &mut models);
+    let params = json!({"RON": 0.1, "ROFF": 1e9, "VT": 2.5, "VH": 0.5, "INV": 0})
+        .as_object()
+        .unwrap()
+        .clone();
+    let na = prim_to_spice(
+        &Prim {
+            kind: "VSW".into(),
+            name: "K1.SNA".into(),
+            nodes: vec!["c".into(), "na".into(), "b1".into(), "b2".into()],
+            params: params.clone(),
+        },
+        &mut models,
+    );
     let mut p2 = params.clone();
     p2.insert("INV".into(), json!(1));
-    let nf = prim_to_spice(&Prim { kind: "VSW".into(), name: "K1.SNF".into(), nodes: vec!["c".into(), "nf".into(), "b1".into(), "b2".into()], params: p2 }, &mut models);
+    let nf = prim_to_spice(
+        &Prim {
+            kind: "VSW".into(),
+            name: "K1.SNF".into(),
+            nodes: vec!["c".into(), "nf".into(), "b1".into(), "b2".into()],
+            params: p2,
+        },
+        &mut models,
+    );
     assert!(na.ends_with(" OFF") && nf.ends_with(" OFF"));
-    assert!(models[0].contains("SW(RON=0.1 ROFF=1e+09 "), "{}", models[0]);
-    assert!(models[1].contains("SW(RON=1e+09 ROFF=0.1 "), "{}", models[1]);
+    assert!(
+        models[0].contains("SW(RON=0.1 ROFF=1e+09 "),
+        "{}",
+        models[0]
+    );
+    assert!(
+        models[1].contains("SW(RON=1e+09 ROFF=0.1 "),
+        "{}",
+        models[1]
+    );
 }
 
 // ------------------------------------------------------------------ exemplos com o PIC18F4550
@@ -172,7 +224,10 @@ fn sim_exemplo(name: &str, params: &[(&str, &str, &str)]) -> Simulator {
     let lib = lib();
     let mut sch = Schematic::load(&exemplos().join(name)).unwrap();
     for (r, k, v) in params {
-        sch.find_mut(r).unwrap().params.insert(k.to_string(), v.to_string());
+        sch.find_mut(r)
+            .unwrap()
+            .params
+            .insert(k.to_string(), v.to_string());
     }
     let mut sim = Simulator::new(build_netlist(&sch, &lib).unwrap().prims).unwrap();
     sim.start_transient(false).unwrap();
@@ -180,7 +235,11 @@ fn sim_exemplo(name: &str, params: &[(&str, &str, &str)]) -> Simulator {
 }
 
 fn mcu<'a>(sim: &'a mut Simulator, name: &str) -> &'a mut Mcu {
-    sim.element_mut(name).unwrap().as_any_mut().downcast_mut::<Mcu>().unwrap()
+    sim.element_mut(name)
+        .unwrap()
+        .as_any_mut()
+        .downcast_mut::<Mcu>()
+        .unwrap()
 }
 
 #[test]
@@ -214,12 +273,18 @@ fn exemplo_adc_pwm_serial() {
     }
     let text = String::from_utf8_lossy(&out).to_string();
     assert!(text.contains("pronto"), "{text}");
-    let last = text.lines().filter(|l| l.starts_with("ADC")).last().unwrap();
+    let last = text
+        .lines()
+        .filter(|l| l.starts_with("ADC"))
+        .last()
+        .unwrap();
     let code: i32 = last.split_whitespace().nth(2).unwrap().parse().unwrap();
     assert!((760..=773).contains(&code), "{code}");
     let rc2 = pins().iter().position(|p| *p == "RC2").unwrap();
     let outs = mcu(&mut sim, "U1.CPU").core.pin_outputs();
-    let PinOut::Analog(duty) = outs[rc2] else { panic!("RC2 não está em PWM: {:?}", outs[rc2]) };
+    let PinOut::Analog(duty) = outs[rc2] else {
+        panic!("RC2 não está em PWM: {:?}", outs[rc2])
+    };
     assert!((duty - code as f64 / 1024.0).abs() < 0.01, "{duty}");
 }
 
@@ -229,12 +294,24 @@ fn exemplo_lcd_16x2() {
     for _ in 0..400 {
         sim.step(1e-3, Method::Trap).unwrap();
     }
-    let lcd = sim.element("LCD1.LCD").unwrap().as_any().downcast_ref::<Lcd>().unwrap();
+    let lcd = sim
+        .element("LCD1.LCD")
+        .unwrap()
+        .as_any()
+        .downcast_ref::<Lcd>()
+        .unwrap();
     let text = lcd.text();
     assert_eq!(text[0].trim(), "EletroSim LCD");
     assert_eq!(lcd.screen().rows[0][0], 0);
-    assert_eq!(&lcd.cgram[..8], &[0x02, 0x04, 0x08, 0x1F, 0x02, 0x04, 0x08, 0x00]);
-    assert!(text[1].starts_with("2.4") || text[1].starts_with("2.5"), "{:?}", text[1]);
+    assert_eq!(
+        &lcd.cgram[..8],
+        &[0x02, 0x04, 0x08, 0x1F, 0x02, 0x04, 0x08, 0x00]
+    );
+    assert!(
+        text[1].starts_with("2.4") || text[1].starts_with("2.5"),
+        "{:?}",
+        text[1]
+    );
     let bottom: Vec<char> = text[1].chars().collect();
     assert_eq!(bottom[6..10].iter().collect::<String>(), "████");
 }
@@ -242,7 +319,12 @@ fn exemplo_lcd_16x2() {
 #[test]
 fn exemplo_display_7_segmentos() {
     let mut sim = sim_exemplo("10_pic_display_7seg.esim", &[]);
-    let lit = |sim: &Simulator| "abcdefg".chars().filter(|s| sim.current(&format!("DISP1.D{s}")).unwrap() > 3e-3).collect::<String>();
+    let lit = |sim: &Simulator| {
+        "abcdefg"
+            .chars()
+            .filter(|s| sim.current(&format!("DISP1.D{s}")).unwrap() > 3e-3)
+            .collect::<String>()
+    };
     let mut seen = Vec::new();
     for ms in 1..=1300 {
         sim.step(1e-3, Method::Trap).unwrap();
@@ -261,7 +343,12 @@ fn exemplo_display_7_segmentos() {
 #[test]
 fn exemplo_contador_binario_conta_nos_leds() {
     let mut sim = sim_exemplo("11_contador_binario.esim", &[]);
-    let value = |sim: &Simulator| (0..4).filter(|n| sim.current(&format!("LED{}.D", n + 1)).unwrap() > 3e-3).map(|n| 1 << n).sum::<u32>();
+    let value = |sim: &Simulator| {
+        (0..4)
+            .filter(|n| sim.current(&format!("LED{}.D", n + 1)).unwrap() > 3e-3)
+            .map(|n| 1 << n)
+            .sum::<u32>()
+    };
     let mut seen = Vec::new();
     for ms in 1..=3000 {
         sim.step(1e-3, Method::Trap).unwrap();
@@ -272,4 +359,43 @@ fn exemplo_contador_binario_conta_nos_leds() {
     for w in seen.windows(2) {
         assert_eq!(w[1], (w[0] + 1) % 16, "{seen:?}");
     }
+}
+
+#[test]
+fn exemplo_pic16_adc_na_porta_d_e_serial() {
+    let mut sim = sim_exemplo("12_pic16_adc_leds.esim", &[("RV1", "pos", "0.3")]);
+    assert_eq!(mcu(&mut sim, "U1.CPU").core.fosc(), 4e6, "Fosc 4M é 4 MHz");
+    let mut uart = Vec::new();
+    for _ in 0..200 {
+        sim.step(1e-3, Method::Trap).unwrap();
+        uart.extend(mcu(&mut sim, "U1.CPU").core.uart_drain());
+    }
+    assert!(
+        String::from_utf8_lossy(&uart).contains("PIC16F877A OK"),
+        "{:?}",
+        String::from_utf8_lossy(&uart)
+    );
+    // cursor em 0,3 deixa 3,5 V em RA0 (o pino fica do lado de cima): ADC ≈ 717 → ADRESH ≈ 0xB3, nibble alto 1011
+    let lit = |sim: &Simulator| {
+        (1..=8)
+            .map(|k| sim.current(&format!("BAR1.D{k}")).unwrap() > 3e-3)
+            .collect::<Vec<bool>>()
+    };
+    assert_eq!(lit(&sim)[4..], [true, true, false, true], "{:?}", lit(&sim));
+    let mut sim = sim_exemplo("12_pic16_adc_leds.esim", &[("RV1", "pos", "0")]);
+    for _ in 0..100 {
+        sim.step(1e-3, Method::Trap).unwrap();
+    }
+    assert!(lit(&sim).iter().all(|b| *b), "{:?}", lit(&sim));
+    // RB0 muda de estado a cada 65536 leituras do ADC, cerca de 2 s a 4 MHz
+    let led = |sim: &Simulator| sim.current("LED1.D").unwrap() > 3e-3;
+    let first = led(&sim);
+    let mut changed_at = None;
+    for ms in 0..4000 {
+        sim.step(1e-3, Method::Trap).unwrap();
+        if changed_at.is_none() && led(&sim) != first {
+            changed_at = Some(ms);
+        }
+    }
+    assert!(changed_at.is_some(), "o LED em RB0 não piscou");
 }

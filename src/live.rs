@@ -23,10 +23,21 @@ const SCOPE_SAMPLES: usize = 4000;
 
 /// (passo fixo ou None para automático, velocidade relativa ao tempo real)
 pub fn sim_settings(settings: &serde_json::Map<String, Value>) -> (Option<f64>, f64) {
-    let dt = settings.get("dt").map(crate::library::value_text).unwrap_or_else(|| "auto".into());
+    let dt = settings
+        .get("dt")
+        .map(crate::library::value_text)
+        .unwrap_or_else(|| "auto".into());
     let dt = dt.trim().to_lowercase();
-    let dt_v = if dt.is_empty() || dt == "auto" { None } else { parse_value(&dt).ok().filter(|v| *v > 0.0) };
-    let speed = settings.get("speed").map(crate::library::value_text).and_then(|s| s.trim().parse::<f64>().ok()).unwrap_or(1.0);
+    let dt_v = if dt.is_empty() || dt == "auto" {
+        None
+    } else {
+        parse_value(&dt).ok().filter(|v| *v > 0.0)
+    };
+    let speed = settings
+        .get("speed")
+        .map(crate::library::value_text)
+        .and_then(|s| s.trim().parse::<f64>().ok())
+        .unwrap_or(1.0);
     (dt_v, speed.max(1e-6))
 }
 
@@ -77,7 +88,10 @@ impl Live {
     pub fn start(sch: &Schematic, lib: &Library) -> Result<(Live, Vec<(bool, String)>), String> {
         let missing = sch.missing_parts(lib);
         if !missing.is_empty() {
-            return Err(format!("Componentes ausentes na biblioteca: {}", missing.join(", ")));
+            return Err(format!(
+                "Componentes ausentes na biblioteca: {}",
+                missing.join(", ")
+            ));
         }
         if sch.instances.is_empty() {
             return Err("O esquema está vazio.".into());
@@ -97,13 +111,22 @@ impl Live {
             dt.max(1e-8)
         });
         sim.start_transient(false).map_err(|e| e.0)?;
-        let mut msgs: Vec<(bool, String)> = net.warnings.iter().map(|w| (false, format!("Aviso: {w}"))).collect();
+        let mut msgs: Vec<(bool, String)> = net
+            .warnings
+            .iter()
+            .map(|w| (false, format!("Aviso: {w}")))
+            .collect();
         for el in &sim.elements {
             if let Some(m) = el.as_any().downcast_ref::<Mcu>() {
                 let r = el.name().split('.').next().unwrap_or("").to_string();
                 if m.firmware.is_none() {
                     if m.error.contains("nenhum") {
-                        msgs.push((false, format!("{r}: nenhum firmware escolhido; o microcontrolador fica parado")));
+                        msgs.push((
+                            false,
+                            format!(
+                                "{r}: nenhum firmware escolhido; o microcontrolador fica parado"
+                            ),
+                        ));
                     } else {
                         msgs.push((true, format!("{r}: {}", m.error)));
                     }
@@ -132,14 +155,20 @@ impl Live {
     }
 
     fn node(&self, net: &str) -> Option<usize> {
-        if is_ground(net) { None } else { self.sim.node_index.get(net).copied() }
+        if is_ground(net) {
+            None
+        } else {
+            self.sim.node_index.get(net).copied()
+        }
     }
 
     /// Lê os mostradores das peças (instrumentos, LEDs, LCD, osciloscópios, terminais).
     fn prepare(&mut self, sch: &Schematic, lib: &Library) {
         self.displays.clear();
         for inst in &sch.instances {
-            let Ok(cd) = lib.get(&inst.part) else { continue };
+            let Ok(cd) = lib.get(&inst.part) else {
+                continue;
+            };
             if cd.display.is_empty() {
                 continue;
             }
@@ -149,14 +178,24 @@ impl Live {
                     "terminal" => {
                         let name = format!("{}.CPU", inst.ref_);
                         if self.sim.element(&name).is_some() {
-                            self.terminals.entry(inst.ref_.clone()).or_insert(Terminal { element: name, text: String::new(), input: String::new(), open: false });
+                            self.terminals.entry(inst.ref_.clone()).or_insert(Terminal {
+                                element: name,
+                                text: String::new(),
+                                input: String::new(),
+                                open: false,
+                            });
                         }
                     }
                     "scope" => {
                         let chans: Vec<(String, Option<usize>)> = d
                             .get("channels")
                             .and_then(Value::as_array)
-                            .map(|a| a.iter().filter_map(Value::as_str).map(String::from).collect::<Vec<_>>())
+                            .map(|a| {
+                                a.iter()
+                                    .filter_map(Value::as_str)
+                                    .map(String::from)
+                                    .collect::<Vec<_>>()
+                            })
                             .unwrap_or_default()
                             .into_iter()
                             .map(|c| {
@@ -178,10 +217,16 @@ impl Live {
                     }
                     _ => {
                         let full = match d.get("full") {
-                            Some(v) => evaluate(&crate::library::value_text(v), &numeric).unwrap_or(1.0),
+                            Some(v) => {
+                                evaluate(&crate::library::value_text(v), &numeric).unwrap_or(1.0)
+                            }
                             None => 1.0,
                         };
-                        self.displays.push(Display { ref_: inst.ref_.clone(), spec: d.clone(), full });
+                        self.displays.push(Display {
+                            ref_: inst.ref_.clone(),
+                            spec: d.clone(),
+                            full,
+                        });
                     }
                 }
             }
@@ -197,8 +242,11 @@ impl Live {
         let t_start = self.sim.t;
         let target = t_start + elapsed * self.speed;
         let deadline = Instant::now() + BUDGET;
-        let scope_idx: Vec<(String, Vec<Option<usize>>)> =
-            self.scopes.iter().map(|(r, s)| (r.clone(), s.channels.iter().map(|c| c.1).collect())).collect();
+        let scope_idx: Vec<(String, Vec<Option<usize>>)> = self
+            .scopes
+            .iter()
+            .map(|(r, s)| (r.clone(), s.channels.iter().map(|c| c.1).collect()))
+            .collect();
         while self.sim.t < target - self.dt * 1e-6 && Instant::now() < deadline {
             let h = self.dt.min((target - self.sim.t).max(self.dt * 1e-3));
             self.sim.step(h, Method::Trap).map_err(|e| e.0)?;
@@ -224,8 +272,12 @@ impl Live {
 
     fn pump_uart(&mut self) {
         for term in self.terminals.values_mut() {
-            let Some(el) = self.sim.element_mut(&term.element) else { continue };
-            let Some(m) = el.as_any_mut().downcast_mut::<Mcu>() else { continue };
+            let Some(el) = self.sim.element_mut(&term.element) else {
+                continue;
+            };
+            let Some(m) = el.as_any_mut().downcast_mut::<Mcu>() else {
+                continue;
+            };
             let data = m.core.uart_drain();
             if data.is_empty() {
                 continue;
@@ -241,7 +293,9 @@ impl Live {
             }
             if term.text.len() > 20000 {
                 let cut = term.text.len() - 16000;
-                let cut = (cut..term.text.len()).find(|&i| term.text.is_char_boundary(i)).unwrap_or(0);
+                let cut = (cut..term.text.len())
+                    .find(|&i| term.text.is_char_boundary(i))
+                    .unwrap_or(0);
                 term.text.drain(..cut);
             }
         }
@@ -249,7 +303,9 @@ impl Live {
 
     /// Envia texto digitado no terminal para a UART do microcontrolador.
     pub fn uart_send(&mut self, ref_: &str, data: &[u8]) {
-        let Some(term) = self.terminals.get(ref_) else { return };
+        let Some(term) = self.terminals.get(ref_) else {
+            return;
+        };
         if let Some(el) = self.sim.element_mut(&term.element) {
             if let Some(m) = el.as_any_mut().downcast_mut::<Mcu>() {
                 m.core.uart_push(data);
@@ -269,31 +325,95 @@ impl Live {
             match get("type") {
                 "value" => {
                     let txt = if get("quantity") == "current" {
-                        let v = self.sim.current(&format!("{r}.{}", get("element"))).unwrap_or(0.0);
-                        format_value(v, if get("unit").is_empty() { "A" } else { get("unit") }, 4)
+                        let v = self
+                            .sim
+                            .current(&format!("{r}.{}", get("element")))
+                            .unwrap_or(0.0);
+                        format_value(
+                            v,
+                            if get("unit").is_empty() {
+                                "A"
+                            } else {
+                                get("unit")
+                            },
+                            4,
+                        )
                     } else {
-                        let pins: Vec<&str> = spec.get("pins").and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_str).collect()).unwrap_or_default();
-                        let v = |pin: Option<&&str>| pin.and_then(|p| self.net.net(r, p)).and_then(|n| self.sim.voltage(n)).unwrap_or(0.0);
-                        format_value(v(pins.first()) - v(pins.get(1)), if get("unit").is_empty() { "V" } else { get("unit") }, 4)
+                        let pins: Vec<&str> = spec
+                            .get("pins")
+                            .and_then(Value::as_array)
+                            .map(|a| a.iter().filter_map(Value::as_str).collect())
+                            .unwrap_or_default();
+                        let v = |pin: Option<&&str>| {
+                            pin.and_then(|p| self.net.net(r, p))
+                                .and_then(|n| self.sim.voltage(n))
+                                .unwrap_or(0.0)
+                        };
+                        format_value(
+                            v(pins.first()) - v(pins.get(1)),
+                            if get("unit").is_empty() {
+                                "V"
+                            } else {
+                                get("unit")
+                            },
+                            4,
+                        )
                     };
-                    let align = if get("align").is_empty() { "center" } else { get("align") };
-                    live.texts.push((txt, num("x"), num("y"), align.to_string()));
+                    let align = if get("align").is_empty() {
+                        "center"
+                    } else {
+                        get("align")
+                    };
+                    live.texts
+                        .push((txt, num("x"), num("y"), align.to_string()));
                 }
                 "glow" => {
-                    let i = self.sim.current(&format!("{r}.{}", get("element"))).unwrap_or(0.0);
-                    let lvl = if d.full != 0.0 { (i / d.full).clamp(0.0, 1.0) } else { 0.0 } as f32;
+                    let i = self
+                        .sim
+                        .current(&format!("{r}.{}", get("element")))
+                        .unwrap_or(0.0);
+                    let lvl = if d.full != 0.0 {
+                        (i / d.full).clamp(0.0, 1.0)
+                    } else {
+                        0.0
+                    } as f32;
                     let cp = get("color_param");
-                    let color_txt = if cp.is_empty() { get("color").to_string() } else { _sch.find(r).and_then(|i| i.params.get(cp).cloned()).unwrap_or_default() };
+                    let color_txt = if cp.is_empty() {
+                        get("color").to_string()
+                    } else {
+                        _sch.find(r)
+                            .and_then(|i| i.params.get(cp).cloned())
+                            .unwrap_or_default()
+                    };
                     let color = color_from(Some(&color_txt), theme::hex(0xffd23f));
-                    let group = spec.get("group").map(crate::library::value_text).unwrap_or_default();
+                    let group = spec
+                        .get("group")
+                        .map(crate::library::value_text)
+                        .unwrap_or_default();
                     live.glows.insert(group, (lvl, color));
                 }
                 "lcd" => {
-                    let el = if get("element").is_empty() { "LCD" } else { get("element") };
+                    let el = if get("element").is_empty() {
+                        "LCD"
+                    } else {
+                        get("element")
+                    };
                     if let Some(e) = self.sim.element(&format!("{r}.{el}")) {
                         if let Some(l) = e.as_any().downcast_ref::<Lcd>() {
-                            let rect = spec.get("rect").and_then(Value::as_array).map(|a| a.iter().map(|v| v.as_f64().unwrap_or(0.0) as f32).collect::<Vec<_>>()).unwrap_or_default();
-                            let rect = if rect.len() >= 4 { [rect[0], rect[1], rect[2], rect[3]] } else { [0.0, 0.0, 160.0, 36.0] };
+                            let rect = spec
+                                .get("rect")
+                                .and_then(Value::as_array)
+                                .map(|a| {
+                                    a.iter()
+                                        .map(|v| v.as_f64().unwrap_or(0.0) as f32)
+                                        .collect::<Vec<_>>()
+                                })
+                                .unwrap_or_default();
+                            let rect = if rect.len() >= 4 {
+                                [rect[0], rect[1], rect[2], rect[3]]
+                            } else {
+                                [0.0, 0.0, 160.0, 36.0]
+                            };
                             live.screens.push((rect, l.screen()));
                         }
                     }
@@ -301,22 +421,37 @@ impl Live {
                 "mcu_status" => {
                     if let Some(e) = self.sim.element(&format!("{r}.CPU")) {
                         if let Some(m) = e.as_any().downcast_ref::<Mcu>() {
-                            live.texts.push((m.status_text(), num("x"), num("y"), "center".into()));
+                            live.texts
+                                .push((m.status_text(), num("x"), num("y"), "center".into()));
                         }
                     }
                 }
                 "motor" => {
-                    let i = self.sim.current(&format!("{r}.{}", get("element"))).unwrap_or(0.0);
-                    let frac = if d.full != 0.0 { (i / d.full).clamp(-1.0, 1.0) } else { 0.0 } as f32;
+                    let i = self
+                        .sim
+                        .current(&format!("{r}.{}", get("element")))
+                        .unwrap_or(0.0);
+                    let frac = if d.full != 0.0 {
+                        (i / d.full).clamp(-1.0, 1.0)
+                    } else {
+                        0.0
+                    } as f32;
                     let a = self.motor_angles.entry(r.clone()).or_insert(0.0);
                     *a = (*a + 720.0 * frac * elapsed as f32).rem_euclid(360.0);
                     live.motor_angle = Some(*a);
                 }
                 "servo" => {
                     let el = self.sim.element(&format!("{r}.{}", get("element")));
-                    if let Some(sv) = el.and_then(|e| e.as_any().downcast_ref::<crate::sim::extra::Servo>()) {
+                    if let Some(sv) =
+                        el.and_then(|e| e.as_any().downcast_ref::<crate::sim::extra::Servo>())
+                    {
                         live.motor_angle = Some(sv.angle as f32 - 90.0);
-                        live.texts.push((format!("{:.0}°", sv.angle), num("x"), num("y"), "center".into()));
+                        live.texts.push((
+                            format!("{:.0}°", sv.angle),
+                            num("x"),
+                            num("y"),
+                            "center".into(),
+                        ));
                     }
                 }
                 _ => {}
@@ -324,7 +459,12 @@ impl Live {
         }
         self.lives = lives;
         // tensões das redes e cores dos fios, com escala que sobe na hora e desce devagar
-        self.net_volts = self.net.nets.iter().filter_map(|n| self.sim.voltage(n).map(|v| (n.clone(), v))).collect();
+        self.net_volts = self
+            .net
+            .nets
+            .iter()
+            .filter_map(|n| self.sim.voltage(n).map(|v| (n.clone(), v)))
+            .collect();
         let peak = self.net_volts.values().fold(0.0f64, |m, v| m.max(v.abs()));
         self.vmax = peak.max(self.vmax * 0.98).max(1e-3);
         let vmax = self.vmax;
@@ -332,19 +472,37 @@ impl Live {
             .net
             .wire_net
             .iter()
-            .map(|n| n.as_ref().and_then(|n| self.net_volts.get(n)).map(|v| theme::voltage_color(*v, vmax)))
+            .map(|n| {
+                n.as_ref()
+                    .and_then(|n| self.net_volts.get(n))
+                    .map(|v| theme::voltage_color(*v, vmax))
+            })
             .collect();
     }
 
     /// Reaplica ao vivo os parâmetros de uma peça (chave, botão, potenciômetro, valor editado).
-    pub fn apply_params(&mut self, sch: &Schematic, lib: &Library, ref_: &str) -> Result<(), String> {
-        let Some(inst) = sch.find(ref_) else { return Ok(()) };
+    pub fn apply_params(
+        &mut self,
+        sch: &Schematic,
+        lib: &Library,
+        ref_: &str,
+    ) -> Result<(), String> {
+        let Some(inst) = sch.find(ref_) else {
+            return Ok(());
+        };
         if !self.net.instance_prims.contains_key(ref_) {
             return Ok(());
         }
         let cd = lib.get(&inst.part)?;
-        let pin_nets: HashMap<String, String> =
-            cd.pins.iter().filter_map(|p| self.net.net(ref_, &p.name).map(|n| (p.name.clone(), n.to_string()))).collect();
+        let pin_nets: HashMap<String, String> = cd
+            .pins
+            .iter()
+            .filter_map(|p| {
+                self.net
+                    .net(ref_, &p.name)
+                    .map(|n| (p.name.clone(), n.to_string()))
+            })
+            .collect();
         let mut prims = expand_instance(cd, ref_, &inst.params, &pin_nets)?;
         resolve_firmware(&mut prims, sch.base_dir.as_deref());
         for p in prims {
@@ -374,7 +532,13 @@ impl Live {
 pub fn keypad_key(cd: &ComponentDef, x: f32, y: f32) -> Option<String> {
     let it = cd.interactive.as_ref()?;
     for k in it.get("keys")?.as_array()? {
-        let r: Vec<f32> = k.get("rect")?.as_array()?.iter().filter_map(Value::as_f64).map(|v| v as f32).collect();
+        let r: Vec<f32> = k
+            .get("rect")?
+            .as_array()?
+            .iter()
+            .filter_map(Value::as_f64)
+            .map(|v| v as f32)
+            .collect();
         if r.len() == 4 && x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3] {
             return k.get("param").and_then(Value::as_str).map(String::from);
         }
@@ -384,16 +548,36 @@ pub fn keypad_key(cd: &ComponentDef, x: f32, y: f32) -> Option<String> {
 
 /// Nova configuração de uma peça interativa após um clique (ou None se o clique não muda nada).
 /// `button`: 0 = principal (liga, aumenta), 1 = secundário (diminui).
-pub fn interact_value(cd: &ComponentDef, current: &str, button: u8, pressed: bool) -> Option<String> {
+pub fn interact_value(
+    cd: &ComponentDef,
+    current: &str,
+    button: u8,
+    pressed: bool,
+) -> Option<String> {
     let it = cd.interactive.as_ref()?;
     let kind = it.get("type").and_then(Value::as_str).unwrap_or("");
     match kind {
-        "toggle" if pressed => Some(if ["1", "1.0", "true"].contains(&current.trim().to_lowercase().as_str()) { "0" } else { "1" }.into()),
+        "toggle" if pressed => Some(
+            if ["1", "1.0", "true"].contains(&current.trim().to_lowercase().as_str()) {
+                "0"
+            } else {
+                "1"
+            }
+            .into(),
+        ),
         "momentary" => Some(if pressed { "1" } else { "0" }.into()),
         "adjust" if pressed => {
-            let num = |k: &str, d: f64| it.get(k).and_then(|v| v.as_f64().or_else(|| v.as_str().and_then(|s| s.parse().ok()))).unwrap_or(d);
+            let num = |k: &str, d: f64| {
+                it.get(k)
+                    .and_then(|v| {
+                        v.as_f64()
+                            .or_else(|| v.as_str().and_then(|s| s.parse().ok()))
+                    })
+                    .unwrap_or(d)
+            };
             let step = num("step", 0.05);
-            let v = evaluate(current, &Default::default()).unwrap_or(0.0) + if button == 0 { step } else { -step };
+            let v = evaluate(current, &Default::default()).unwrap_or(0.0)
+                + if button == 0 { step } else { -step };
             let v = v.clamp(num("min", 0.0), num("max", 1.0));
             Some(crate::units::fmt_sig(v, 4))
         }
@@ -409,6 +593,10 @@ pub fn closed_state(cd: &ComponentDef, params: &BTreeMap<String, String>) -> Opt
         return None;
     }
     let param = it.get("param").and_then(Value::as_str)?;
-    let v = params.get(param).cloned().or_else(|| cd.param(param).map(|p| p.default.clone())).unwrap_or_else(|| "0".into());
+    let v = params
+        .get(param)
+        .cloned()
+        .or_else(|| cd.param(param).map(|p| p.default.clone()))
+        .unwrap_or_else(|| "0".into());
     Some(["1", "1.0", "true", "sim"].contains(&v.trim().to_lowercase().as_str()))
 }

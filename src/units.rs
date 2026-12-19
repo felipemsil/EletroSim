@@ -75,9 +75,19 @@ pub fn parse_value(text: &str) -> Result<f64, String> {
         let pre = &rest[..1];
         let after = &rest[1..];
         let frac_len = after.bytes().take_while(|c| c.is_ascii_digit()).count();
-        if !whole.is_empty() && whole.bytes().all(|c| c.is_ascii_digit()) && frac_len > 0 && is_unit(&after[frac_len..]) {
-            let mult = if pre == "R" { 1.0 } else { prefix(pre).unwrap() };
-            let v: f64 = format!("{whole}.{}", &after[..frac_len]).parse().map_err(|_| format!("valor inválido: {text:?}"))?;
+        if !whole.is_empty()
+            && whole.bytes().all(|c| c.is_ascii_digit())
+            && frac_len > 0
+            && is_unit(&after[frac_len..])
+        {
+            let mult = if pre == "R" {
+                1.0
+            } else {
+                prefix(pre).unwrap()
+            };
+            let v: f64 = format!("{whole}.{}", &after[..frac_len])
+                .parse()
+                .map_err(|_| format!("valor inválido: {text:?}"))?;
             return Ok(v * mult);
         }
     }
@@ -106,8 +116,18 @@ pub fn parse_value(text: &str) -> Result<f64, String> {
     Err(format!("valor inválido: {text:?}"))
 }
 
-const FMT: [(f64, &str); 10] =
-    [(1e12, "T"), (1e9, "G"), (1e6, "M"), (1e3, "k"), (1.0, ""), (1e-3, "m"), (1e-6, "µ"), (1e-9, "n"), (1e-12, "p"), (1e-15, "f")];
+const FMT: [(f64, &str); 10] = [
+    (1e12, "T"),
+    (1e9, "G"),
+    (1e6, "M"),
+    (1e3, "k"),
+    (1.0, ""),
+    (1e-3, "m"),
+    (1e-6, "µ"),
+    (1e-9, "n"),
+    (1e-12, "p"),
+    (1e-15, "f"),
+];
 
 /// Formata com `digits` algarismos significativos, sem zeros à direita (como o `%g` do Python).
 pub fn fmt_sig(v: f64, digits: usize) -> String {
@@ -121,27 +141,47 @@ pub fn fmt_sig(v: f64, digits: usize) -> String {
     if exp < -4 || exp >= digits as i32 {
         let s = format!("{:.*e}", digits.saturating_sub(1), v);
         let (m, e) = s.split_once('e').unwrap();
-        let m = if m.contains('.') { m.trim_end_matches('0').trim_end_matches('.') } else { m };
+        let m = if m.contains('.') {
+            m.trim_end_matches('0').trim_end_matches('.')
+        } else {
+            m
+        };
         let e: i32 = e.parse().unwrap();
         return format!("{m}e{}{:02}", if e < 0 { '-' } else { '+' }, e.abs());
     }
     let decimals = (digits as i32 - 1 - exp).max(0) as usize;
     let s = format!("{v:.decimals$}");
-    if s.contains('.') { s.trim_end_matches('0').trim_end_matches('.').to_string() } else { s }
+    if s.contains('.') {
+        s.trim_end_matches('0').trim_end_matches('.').to_string()
+    } else {
+        s
+    }
 }
 
 /// Formata com prefixo de engenharia: 4700 → `"4.7k"`; com unidade, `"4.7 kΩ"`.
 pub fn format_value(value: f64, unit: &str, digits: usize) -> String {
     if value == 0.0 {
-        return if unit.is_empty() { "0".into() } else { format!("0 {unit}") };
+        return if unit.is_empty() {
+            "0".into()
+        } else {
+            format!("0 {unit}")
+        };
     }
     if !value.is_finite() {
         return format!("{value}{unit}");
     }
     let a = value.abs();
-    let (mult, pre) = FMT.iter().copied().find(|(m, _)| a >= m * 0.9995).unwrap_or((1e-15, "f"));
+    let (mult, pre) = FMT
+        .iter()
+        .copied()
+        .find(|(m, _)| a >= m * 0.9995)
+        .unwrap_or((1e-15, "f"));
     let num = fmt_sig(value / mult, digits);
-    if unit.is_empty() { format!("{num}{pre}") } else { format!("{num} {pre}{unit}").trim().to_string() }
+    if unit.is_empty() {
+        format!("{num}{pre}")
+    } else {
+        format!("{num} {pre}{unit}").trim().to_string()
+    }
 }
 
 #[cfg(test)]

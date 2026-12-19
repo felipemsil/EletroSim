@@ -96,16 +96,43 @@ pub struct Logic {
 
 impl Logic {
     pub fn new(name: String, idx: Vec<i32>, params: Params) -> Result<Self, String> {
-        let f = params.get("func").and_then(Value::as_str).unwrap_or("").to_lowercase();
-        let func = Func::parse(&f).ok_or_else(|| format!("{name}: função lógica desconhecida {f:?}"))?;
+        let f = params
+            .get("func")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_lowercase();
+        let func =
+            Func::parse(&f).ok_or_else(|| format!("{name}: função lógica desconhecida {f:?}"))?;
         let (ins, outs) = func.shape();
         let n_in = idx.len().saturating_sub(outs);
         match ins {
-            Some(k) if k != n_in => return Err(format!("{name}: {f} espera {} nós, recebeu {}", k + outs, idx.len())),
-            None if n_in < 2 => return Err(format!("{name}: {f} precisa de pelo menos 2 entradas")),
+            Some(k) if k != n_in => {
+                return Err(format!(
+                    "{name}: {f} espera {} nós, recebeu {}",
+                    k + outs,
+                    idx.len()
+                ));
+            }
+            None if n_in < 2 => {
+                return Err(format!("{name}: {f} precisa de pelo menos 2 entradas"));
+            }
             _ => {}
         }
-        let mut e = Logic { name, idx, params: Params::new(), func, n_in, vdd: 5.0, rout: 25.0, inputs: vec![false; n_in], clk_prev: false, primed: false, q: 0, outputs: vec![false; outs], changed: false };
+        let mut e = Logic {
+            name,
+            idx,
+            params: Params::new(),
+            func,
+            n_in,
+            vdd: 5.0,
+            rout: 25.0,
+            inputs: vec![false; n_in],
+            clk_prev: false,
+            primed: false,
+            q: 0,
+            outputs: vec![false; outs],
+            changed: false,
+        };
         e.set_params(params)?;
         e.compute();
         Ok(e)
@@ -204,7 +231,6 @@ impl Logic {
             _ => None,
         }
     }
-
 }
 
 impl Element for Logic {
@@ -282,7 +308,11 @@ impl Element for Logic {
         Ok(())
     }
     fn state(&self) -> Vec<f64> {
-        let mut s = vec![self.q as f64, self.clk_prev as u8 as f64, self.primed as u8 as f64];
+        let mut s = vec![
+            self.q as f64,
+            self.clk_prev as u8 as f64,
+            self.primed as u8 as f64,
+        ];
         s.extend(self.inputs.iter().map(|b| *b as u8 as f64));
         s
     }

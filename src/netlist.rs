@@ -1,5 +1,5 @@
 //! Conectividade do esquemático e expansão em elementos primitivos do simulador.
-use crate::library::{eval_model_params, ComponentDef, Library};
+use crate::library::{ComponentDef, Library, eval_model_params};
 use crate::schematic::{Point, Schematic};
 use crate::sim::Prim;
 use serde_json::Value;
@@ -75,7 +75,9 @@ pub struct Netlist {
 
 impl Netlist {
     pub fn net(&self, ref_: &str, pin: &str) -> Option<&str> {
-        self.pin_net.get(&(ref_.to_string(), pin.to_string())).map(String::as_str)
+        self.pin_net
+            .get(&(ref_.to_string(), pin.to_string()))
+            .map(String::as_str)
     }
 }
 
@@ -92,7 +94,10 @@ pub fn build_connectivity(sch: &Schematic, lib: &Library) -> Result<Connectivity
         }
     }
     if !dup.is_empty() {
-        return Err(format!("referências duplicadas: {}", dup.into_iter().collect::<Vec<_>>().join(", ")));
+        return Err(format!(
+            "referências duplicadas: {}",
+            dup.into_iter().collect::<Vec<_>>().join(", ")
+        ));
     }
     for inst in &sch.instances {
         let cd = lib.get(&inst.part)?;
@@ -102,7 +107,10 @@ pub fn build_connectivity(sch: &Schematic, lib: &Library) -> Result<Connectivity
         }
         if cd.is_ground() {
             for p in &cd.pins {
-                uf.union(&Key::Label("0".into()), &Key::Pin(inst.ref_.clone(), p.name.clone()));
+                uf.union(
+                    &Key::Label("0".into()),
+                    &Key::Pin(inst.ref_.clone(), p.name.clone()),
+                );
             }
         } else if let Some(lp) = cd.net_label_param() {
             let mut label = inst
@@ -119,7 +127,10 @@ pub fn build_connectivity(sch: &Schematic, lib: &Library) -> Result<Connectivity
                     label = "0".into();
                 }
                 for p in &cd.pins {
-                    uf.union(&Key::Label(label.clone()), &Key::Pin(inst.ref_.clone(), p.name.clone()));
+                    uf.union(
+                        &Key::Label(label.clone()),
+                        &Key::Pin(inst.ref_.clone(), p.name.clone()),
+                    );
                 }
             }
         }
@@ -195,7 +206,10 @@ pub fn build_connectivity(sch: &Schematic, lib: &Library) -> Result<Connectivity
                     if names.iter().any(|n| n == "0") {
                         root_label.insert(r, "0".into());
                     }
-                    warnings.push(format!("rótulos diferentes na mesma rede: {}", names.join(", ")));
+                    warnings.push(format!(
+                        "rótulos diferentes na mesma rede: {}",
+                        names.join(", ")
+                    ));
                 }
                 Some(_) => {}
                 None => {
@@ -207,9 +221,16 @@ pub fn build_connectivity(sch: &Schematic, lib: &Library) -> Result<Connectivity
     let mut groups: HashMap<Key, Point> = HashMap::new();
     for ((r, n), pos) in &pin_pos {
         let root = uf.find(&Key::Pin(r.clone(), n.clone()));
-        groups.entry(root).and_modify(|m| *m = (*m).min(*pos)).or_insert(*pos);
+        groups
+            .entry(root)
+            .and_modify(|m| *m = (*m).min(*pos))
+            .or_insert(*pos);
     }
-    let mut auto: Vec<(Point, Key)> = groups.iter().filter(|(r, _)| !root_label.contains_key(*r)).map(|(r, p)| (*p, r.clone())).collect();
+    let mut auto: Vec<(Point, Key)> = groups
+        .iter()
+        .filter(|(r, _)| !root_label.contains_key(*r))
+        .map(|(r, p)| (*p, r.clone()))
+        .collect();
     auto.sort();
     let mut names = root_label.clone();
     for (n, (_, r)) in auto.into_iter().enumerate() {
@@ -220,8 +241,15 @@ pub fn build_connectivity(sch: &Schematic, lib: &Library) -> Result<Connectivity
         let root = uf.find(&Key::Pin(r.clone(), n.clone()));
         pin_net.insert((r.clone(), n.clone()), names[&root].clone());
     }
-    let wire_net = (0..sch.wires.len()).map(|wi| names.get(&uf.find(&Key::Wire(wi))).cloned()).collect();
-    Ok(Connectivity { pin_net, wire_net, junctions, warnings })
+    let wire_net = (0..sch.wires.len())
+        .map(|wi| names.get(&uf.find(&Key::Wire(wi))).cloned())
+        .collect();
+    Ok(Connectivity {
+        pin_net,
+        wire_net,
+        junctions,
+        warnings,
+    })
 }
 
 pub fn build_netlist(sch: &Schematic, lib: &Library) -> Result<Netlist, String> {
@@ -236,14 +264,28 @@ pub fn build_netlist(sch: &Schematic, lib: &Library) -> Result<Netlist, String> 
         let pin_nets: HashMap<String, String> = cd
             .pins
             .iter()
-            .map(|p| (p.name.clone(), conn.pin_net[&(inst.ref_.clone(), p.name.clone())].clone()))
+            .map(|p| {
+                (
+                    p.name.clone(),
+                    conn.pin_net[&(inst.ref_.clone(), p.name.clone())].clone(),
+                )
+            })
             .collect();
         let mut prims_i = expand_instance(cd, &inst.ref_, &inst.params, &pin_nets)?;
         resolve_firmware(&mut prims_i, sch.base_dir.as_deref());
-        inst_prims.insert(inst.ref_.clone(), prims_i.iter().map(|p| p.name.clone()).collect());
+        inst_prims.insert(
+            inst.ref_.clone(),
+            prims_i.iter().map(|p| p.name.clone()).collect(),
+        );
         prims.extend(prims_i);
     }
-    let nets: Vec<String> = conn.pin_net.values().cloned().collect::<BTreeSet<_>>().into_iter().collect();
+    let nets: Vec<String> = conn
+        .pin_net
+        .values()
+        .cloned()
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect();
     let mut warnings = conn.warnings;
     if !prims.is_empty() && !nets.iter().any(|n| n == "0") {
         warnings.push("o circuito não tem terra (GND); a referência será arbitrária".into());
@@ -263,10 +305,17 @@ pub fn build_netlist(sch: &Schematic, lib: &Library) -> Result<Netlist, String> 
 pub fn resolve_firmware(prims: &mut [Prim], base_dir: Option<&Path>) {
     for p in prims {
         if let Some(Value::String(fw)) = p.params.get("firmware") {
-            if !fw.trim().is_empty() && !Path::new(fw).is_absolute() && !fw.starts_with('/') && !fw.starts_with('\\') {
-                let base = base_dir.map(Path::to_path_buf).unwrap_or_else(|| std::env::current_dir().unwrap_or_default());
+            if !fw.trim().is_empty()
+                && !Path::new(fw).is_absolute()
+                && !fw.starts_with('/')
+                && !fw.starts_with('\\')
+            {
+                let base = base_dir
+                    .map(Path::to_path_buf)
+                    .unwrap_or_else(|| std::env::current_dir().unwrap_or_default());
                 let full = crate::schematic::absolute(&base.join(fw.replace('\\', "/")));
-                p.params.insert("firmware".into(), Value::String(full.display().to_string()));
+                p.params
+                    .insert("firmware".into(), Value::String(full.display().to_string()));
             }
         }
     }
@@ -278,7 +327,9 @@ pub fn expand_instance(
     params: &BTreeMap<String, String>,
     pin_nets: &HashMap<String, String>,
 ) -> Result<Vec<Prim>, String> {
-    let numeric = cd.numeric_params(params).map_err(|e| format!("{ref_}: {e}"))?;
+    let numeric = cd
+        .numeric_params(params)
+        .map_err(|e| format!("{ref_}: {e}"))?;
     let text = cd.text_params(params);
     let mut out = Vec::new();
     for e in cd.model_elements() {
@@ -298,10 +349,18 @@ pub fn expand_instance(
                 }
             })
             .collect();
-        let p = eval_model_params(e.get("params").unwrap_or(&Value::Null), &numeric, &text).map_err(|err| format!("{ref_}: {err}"))?;
+        let p = eval_model_params(e.get("params").unwrap_or(&Value::Null), &numeric, &text)
+            .map_err(|err| format!("{ref_}: {err}"))?;
         out.push(Prim {
-            kind: e.get("kind").and_then(Value::as_str).unwrap_or("").to_string(),
-            name: format!("{ref_}.{}", e.get("name").and_then(Value::as_str).unwrap_or("")),
+            kind: e
+                .get("kind")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string(),
+            name: format!(
+                "{ref_}.{}",
+                e.get("name").and_then(Value::as_str).unwrap_or("")
+            ),
             nodes,
             params: p.as_object().cloned().unwrap_or_default(),
         });

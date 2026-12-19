@@ -17,7 +17,11 @@ pub struct Firmware {
 
 /// Caminho do xc8-cc (MPLAB XC8), procurando no PATH e na pasta padrão da Microchip.
 pub fn find_xc8() -> Option<PathBuf> {
-    let exe = if cfg!(windows) { "xc8-cc.exe" } else { "xc8-cc" };
+    let exe = if cfg!(windows) {
+        "xc8-cc.exe"
+    } else {
+        "xc8-cc"
+    };
     if let Some(path) = std::env::var_os("PATH") {
         for dir in std::env::split_paths(&path) {
             let p = dir.join(exe);
@@ -41,8 +45,16 @@ pub fn find_xc8() -> Option<PathBuf> {
         }
     }
     let version = |p: &PathBuf| -> Vec<u32> {
-        let name = p.parent().and_then(Path::parent).and_then(Path::file_name).map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
-        name.split(|c: char| !c.is_ascii_digit()).filter(|s| !s.is_empty()).filter_map(|s| s.parse().ok()).collect()
+        let name = p
+            .parent()
+            .and_then(Path::parent)
+            .and_then(Path::file_name)
+            .map(|s| s.to_string_lossy().to_string())
+            .unwrap_or_default();
+        name.split(|c: char| !c.is_ascii_digit())
+            .filter(|s| !s.is_empty())
+            .filter_map(|s| s.parse().ok())
+            .collect()
     };
     cands.sort_by_key(version);
     cands.pop()
@@ -53,13 +65,20 @@ pub fn xtal_from_source(src: &Path) -> Option<f64> {
     let text = String::from_utf8_lossy(&text);
     for line in text.lines() {
         let l = line.trim_start();
-        let Some(rest) = l.strip_prefix('#') else { continue };
+        let Some(rest) = l.strip_prefix('#') else {
+            continue;
+        };
         let rest = rest.trim_start();
-        let Some(rest) = rest.strip_prefix("define") else { continue };
+        let Some(rest) = rest.strip_prefix("define") else {
+            continue;
+        };
         let mut it = rest.split_whitespace();
         if it.next() == Some("_XTAL_FREQ") {
             let v = it.next()?;
-            let num: String = v.chars().take_while(|c| c.is_ascii_digit() || *c == '.').collect();
+            let num: String = v
+                .chars()
+                .take_while(|c| c.is_ascii_digit() || *c == '.')
+                .collect();
             return num.parse().ok();
         }
     }
@@ -67,7 +86,9 @@ pub fn xtal_from_source(src: &Path) -> Option<f64> {
 }
 
 fn mtime(p: &Path) -> SystemTime {
-    std::fs::metadata(p).and_then(|m| m.modified()).unwrap_or(SystemTime::UNIX_EPOCH)
+    std::fs::metadata(p)
+        .and_then(|m| m.modified())
+        .unwrap_or(SystemTime::UNIX_EPOCH)
 }
 
 fn newest_source(src: &Path) -> SystemTime {
@@ -89,8 +110,12 @@ fn newest_source(src: &Path) -> SystemTime {
 pub fn compile_c(src: &Path, mcu: &str) -> Result<PathBuf, String> {
     let dir = src.parent().unwrap_or(Path::new("."));
     let build = dir.join(".eletrosim_build");
-    std::fs::create_dir_all(&build).map_err(|e| format!("não foi possível criar {}: {e}", build.display()))?;
-    let stem = src.file_stem().map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| "firmware".into());
+    std::fs::create_dir_all(&build)
+        .map_err(|e| format!("não foi possível criar {}: {e}", build.display()))?;
+    let stem = src
+        .file_stem()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_else(|| "firmware".into());
     let hex_path = build.join(format!("{stem}.hex"));
     if hex_path.exists() && mtime(&hex_path) >= newest_source(src) {
         return Ok(hex_path);
@@ -99,22 +124,40 @@ pub fn compile_c(src: &Path, mcu: &str) -> Result<PathBuf, String> {
         "O compilador MPLAB XC8 não foi encontrado. Instale-o (gratuito, microchip.com) ou escolha um arquivo .hex já compilado.".to_string()
     })?;
     let mut cmd = std::process::Command::new(xc8);
-    cmd.arg(format!("-mcpu={mcu}")).arg("-O2").arg("-o").arg(&hex_path).arg(src).current_dir(&build);
+    cmd.arg(format!("-mcpu={mcu}"))
+        .arg("-O2")
+        .arg("-o")
+        .arg(&hex_path)
+        .arg(src)
+        .current_dir(&build);
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         cmd.creation_flags(0x0800_0000);
     }
-    let out = cmd.output().map_err(|e| format!("Falha ao executar o XC8: {e}"))?;
+    let out = cmd
+        .output()
+        .map_err(|e| format!("Falha ao executar o XC8: {e}"))?;
     if !out.status.success() || !hex_path.exists() {
-        let all = format!("{}\n{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
+        let all = format!(
+            "{}\n{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
         let lines: Vec<&str> = all.trim().lines().collect();
-        let mut errors: Vec<&str> = lines.iter().copied().filter(|l| l.to_lowercase().contains("error")).collect();
+        let mut errors: Vec<&str> = lines
+            .iter()
+            .copied()
+            .filter(|l| l.to_lowercase().contains("error"))
+            .collect();
         if errors.is_empty() {
             errors = lines[lines.len().saturating_sub(12)..].to_vec();
         }
         errors.truncate(12);
-        let name = src.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+        let name = src
+            .file_name()
+            .map(|s| s.to_string_lossy().to_string())
+            .unwrap_or_default();
         return Err(format!("Erro ao compilar {name}:\n{}", errors.join("\n")));
     }
     Ok(hex_path)
@@ -126,17 +169,40 @@ pub fn load_firmware(path: &str, mcu: &str) -> Result<Firmware, String> {
     }
     let p = PathBuf::from(path);
     if !p.exists() {
-        return Err(format!("arquivo de firmware não encontrado: {}", p.display()));
+        return Err(format!(
+            "arquivo de firmware não encontrado: {}",
+            p.display()
+        ));
     }
-    let is_c = p.extension().and_then(|s| s.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("c"));
+    let is_c = p
+        .extension()
+        .and_then(|s| s.to_str())
+        .is_some_and(|e| e.eq_ignore_ascii_case("c"));
     let (hex_path, xtal, compiled) = if is_c {
         (compile_c(&p, mcu)?, xtal_from_source(&p), true)
     } else {
         let src = p.with_extension("c");
-        (p.clone(), if src.exists() { xtal_from_source(&src) } else { None }, false)
+        (
+            p.clone(),
+            if src.exists() {
+                xtal_from_source(&src)
+            } else {
+                None
+            },
+            false,
+        )
     };
-    let name = hex_path.file_name().map(|s| s.to_string_lossy().to_string()).unwrap_or_default();
+    let name = hex_path
+        .file_name()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_default();
     let text = std::fs::read(&hex_path).map_err(|e| format!("{name}: {e}"))?;
     let data = parse_hex(&String::from_utf8_lossy(&text)).map_err(|e| format!("{name}: {e}"))?;
-    Ok(Firmware { data, path: p, hex_path, xtal, compiled })
+    Ok(Firmware {
+        data,
+        path: p,
+        hex_path,
+        xtal,
+        compiled,
+    })
 }

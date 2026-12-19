@@ -8,8 +8,9 @@
 //! Depois de cada passo aceito, as tensões dos pinos são lidas e a CPU executa o tempo do passo.
 use super::elements::{Ctx, Element, Mode, Params};
 use super::wave::num;
+use crate::mcu::Core;
 use crate::mcu::firmware::{Firmware, load_firmware};
-use crate::mcu::pic18::{self, Pic18, PinOut};
+use crate::mcu::pic18::PinOut;
 use serde_json::Value;
 use std::any::Any;
 
@@ -23,7 +24,7 @@ pub struct Mcu {
     pub vdd: f64,
     pub error: String,
     pub firmware: Option<Firmware>,
-    pub core: Pic18,
+    pub core: Core,
     pub pins: Vec<&'static str>,
     out: Vec<PinOut>,
     /// LCDs ligados direto às portas: (elemento, pino do LCD, porta, bit)
@@ -33,36 +34,70 @@ pub struct Mcu {
 
 impl Mcu {
     pub fn new(name: String, idx: Vec<i32>, params: Params) -> Result<Self, String> {
-        let core_id = params.get("core").and_then(Value::as_str).unwrap_or("").to_lowercase();
+        let core_id = params
+            .get("core")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_lowercase();
         if !crate::mcu::CORES.contains(&core_id.as_str()) {
             return Err(format!("{name}: microcontrolador desconhecido {core_id:?}"));
         }
         let vdd = num(params.get("VDD"), 5.0);
         let vdd = if vdd > 0.0 { vdd } else { 5.0 };
-        let fw_path = params.get("firmware").and_then(Value::as_str).unwrap_or("").to_string();
-        let (firmware, error) = match load_firmware(&fw_path, &Pic18::NAME[3..]) {
+        let fw_path = params
+            .get("firmware")
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .to_string();
+        let chip = if core_id == "pic16f877a" {
+            "16F877A"
+        } else {
+            "18F4550"
+        };
+        let (firmware, error) = match load_firmware(&fw_path, chip) {
             Ok(f) => (Some(f), String::new()),
             Err(e) => (None, e),
         };
         let fosc_txt = match params.get("fosc") {
-            Some(Value::String(s)) => s.trim().to_lowercase(),
+            // sem mudar a caixa: "20M" é mega e "20m" seria mili
+            Some(Value::String(s)) => s.trim().to_string(),
             Some(Value::Number(n)) => n.to_string(),
             _ => "auto".into(),
         };
-        let fosc = if fosc_txt.is_empty() || fosc_txt == "auto" {
-            firmware.as_ref().and_then(|f| f.xtal).unwrap_or(48e6)
+        let fosc = if fosc_txt.is_empty() || fosc_txt.eq_ignore_ascii_case("auto") {
+            firmware
+                .as_ref()
+                .and_then(|f| f.xtal)
+                .unwrap_or(if core_id == "pic16f877a" { 20e6 } else { 48e6 })
         } else {
             crate::units::parse_value(&fosc_txt).map_err(|e| format!("{name}: fosc: {e}"))?
         };
-        let mut core = Pic18::new(fosc, vdd);
+        let mut core = Core::new(&core_id, fosc, vdd)
+            .ok_or_else(|| format!("{name}: microcontrolador desconhecido {core_id:?}"))?;
         if let Some(f) = &firmware {
             core.load_bytes(&f.data);
         }
-        let pins = pic18::pins();
+        let pins = crate::mcu::core_pins(&core_id).unwrap_or_default();
         if pins.len() != idx.len() {
-            return Err(format!("{name}: esperados {} pinos, recebidos {}", pins.len(), idx.len()));
+            return Err(format!(
+                "{name}: esperados {} pinos, recebidos {}",
+                pins.len(),
+                idx.len()
+            ));
         }
-        let mut m = Mcu { name, idx, params, vdd, error, firmware, core, pins, out: Vec::new(), watchers: Vec::new(), deliveries: Vec::new() };
+        let mut m = Mcu {
+            name,
+            idx,
+            params,
+            vdd,
+            error,
+            firmware,
+            core,
+            pins,
+            out: Vec::new(),
+            watchers: Vec::new(),
+            deliveries: Vec::new(),
+        };
         m.out = m.core.pin_outputs();
         Ok(m)
     }
@@ -71,7 +106,7 @@ impl Mcu {
         match &self.firmware {
             None if self.error.contains("nenhum") => "SEM FIRMWARE".into(),
             None => "ERRO NO FIRMWARE".into(),
-            Some(_) => format!("{} MHz", crate::units::fmt_sig(self.core.fosc / 1e6, 6)),
+            Some(_) => format!("{} MHz", crate::units::fmt_sig(self.core.fosc() / 1e6, 6)),
         }
     }
 
@@ -83,10 +118,10 @@ impl Mcu {
                 continue;
             }
             if let Some(p) = self.idx.iter().position(|&m| m == n) {
-                let (port, bit) = pic18::pin_index(self.pins[p]).unwrap();
+                let (port, bit) = self.core.pin_index(self.pins[p]).unwrap();
                 self.watchers.push((element, first + k, port, bit));
-                if self.core.port_log.is_none() {
-                    self.core.port_log = Some(Vec::new());
+                if self.core.port_log().is_none() {
+                    *self.core.port_log() = Some(Vec::new());
                 }
             }
         }
@@ -136,15 +171,20 @@ impl Element for Mcu {
         }
     }
     fn accept(&mut self, x: &[f64], mode: Mode, h: f64) {
-        let volts: Vec<(&'static str, f64)> = self.pins.iter().zip(&self.idx).map(|(&p, &n)| (p, if n < 0 { 0.0 } else { x[n as usize] })).collect();
+        let volts: Vec<(&'static str, f64)> = self
+            .pins
+            .iter()
+            .zip(&self.idx)
+            .map(|(&p, &n)| (p, if n < 0 { 0.0 } else { x[n as usize] }))
+            .collect();
         self.core.set_inputs(&volts);
         if mode == Mode::Tran && h > 0.0 {
-            if let Some(log) = self.core.port_log.as_mut() {
+            if let Some(log) = self.core.port_log().as_mut() {
                 log.clear();
             }
             self.core.run_time(h);
-            if let Some(log) = self.core.port_log.as_ref() {
-                for &(port, lat, tris) in log {
+            if let Some(log) = self.core.port_log().clone() {
+                for (port, lat, tris) in log {
                     for &(el, pin, p, b) in &self.watchers {
                         if p == port as usize && tris >> b & 1 == 0 {
                             self.deliveries.push((el, pin, lat >> b & 1));

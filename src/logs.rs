@@ -41,9 +41,19 @@ pub fn level_name(level: Level) -> &'static str {
 
 impl Entry {
     pub fn line(&self) -> String {
-        let source = self.source.strip_prefix("eletrosim").unwrap_or(&self.source).trim_start_matches("::");
+        let source = self
+            .source
+            .strip_prefix("eletrosim")
+            .unwrap_or(&self.source)
+            .trim_start_matches("::");
         let source = if source.is_empty() { "app" } else { source };
-        format!("{}  {:<9} {:<12} {}", self.time.format("%H:%M:%S"), level_name(self.level), source, self.message)
+        format!(
+            "{}  {:<9} {:<12} {}",
+            self.time.format("%H:%M:%S"),
+            level_name(self.level),
+            source,
+            self.message
+        )
     }
 }
 
@@ -69,7 +79,9 @@ pub fn base_folder() -> PathBuf {
     if let Some(base) = std::env::var_os("LOCALAPPDATA").filter(|v| !v.is_empty()) {
         return PathBuf::from(base).join("EletroSim");
     }
-    let home = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE")).unwrap_or_default();
+    let home = std::env::var_os("HOME")
+        .or_else(|| std::env::var_os("USERPROFILE"))
+        .unwrap_or_default();
     PathBuf::from(home).join(".eletrosim")
 }
 
@@ -90,7 +102,11 @@ pub fn log_file() -> PathBuf {
 
 fn sanitize_source(target: &str) -> String {
     let t = target.replace("::", ".");
-    if t.starts_with("eletrosim") { t } else { format!("eletrosim.{t}") }
+    if t.starts_with("eletrosim") {
+        t
+    } else {
+        format!("eletrosim.{t}")
+    }
 }
 
 impl Logger {
@@ -120,14 +136,20 @@ impl Logger {
 
 impl Log for Logger {
     fn enabled(&self, m: &Metadata) -> bool {
-        if m.target().starts_with("eletrosim") { m.level() <= Level::Debug } else { m.level() <= Level::Warn }
+        if m.target().starts_with("eletrosim") {
+            m.level() <= Level::Debug
+        } else {
+            m.level() <= Level::Warn
+        }
     }
 
     fn log(&self, r: &Record) {
         if !self.enabled(r.metadata()) {
             return;
         }
-        let Ok(mut st) = self.state.lock() else { return };
+        let Ok(mut st) = self.state.lock() else {
+            return;
+        };
         st.total += 1;
         let entry = Entry {
             index: st.total,
@@ -160,7 +182,11 @@ impl Log for Logger {
                 self.rotate(&mut st);
             }
             self.open(&mut st);
-            let written = st.file.as_mut().map(|f| f.write_all(line.as_bytes()).is_ok()).unwrap_or(false);
+            let written = st
+                .file
+                .as_mut()
+                .map(|f| f.write_all(line.as_bytes()).is_ok())
+                .unwrap_or(false);
             if written {
                 st.size += line.len() as u64;
             }
@@ -181,7 +207,10 @@ impl Log for Logger {
 }
 
 fn init_with(dir: Option<PathBuf>) {
-    let file_level = if std::env::var("ELETROSIM_LOG").map(|v| v.eq_ignore_ascii_case("DEBUG")).unwrap_or(false) {
+    let file_level = if std::env::var("ELETROSIM_LOG")
+        .map(|v| v.eq_ignore_ascii_case("DEBUG"))
+        .unwrap_or(false)
+    {
         Level::Debug
     } else {
         Level::Info
@@ -223,25 +252,46 @@ pub fn environment() -> Vec<String> {
     vec![
         format!("EletroSim {} (Rust)", env!("CARGO_PKG_VERSION")),
         format!("egui {}", "0.38"),
-        format!("Sistema {} {}", std::env::consts::OS, std::env::consts::ARCH),
+        format!(
+            "Sistema {} {}",
+            std::env::consts::OS,
+            std::env::consts::ARCH
+        ),
     ]
 }
 
 /// Cópia dos eventos com índice maior que `after`.
 pub fn snapshot(after: u64) -> Vec<Entry> {
     let Some(l) = LOGGER.get() else { return vec![] };
-    let Ok(st) = l.state.lock() else { return vec![] };
-    st.entries.iter().filter(|e| e.index > after).cloned().collect()
+    let Ok(st) = l.state.lock() else {
+        return vec![];
+    };
+    st.entries
+        .iter()
+        .filter(|e| e.index > after)
+        .cloned()
+        .collect()
 }
 
 /// (total de eventos, erros) desde o início.
 pub fn counts() -> (u64, u64) {
-    LOGGER.get().and_then(|l| l.state.lock().ok().map(|s| (s.total, s.errors))).unwrap_or((0, 0))
+    LOGGER
+        .get()
+        .and_then(|l| l.state.lock().ok().map(|s| (s.total, s.errors)))
+        .unwrap_or((0, 0))
 }
 
 /// Erros novos para o aviso no canto da tela.
 pub fn take_toasts() -> Vec<Entry> {
-    LOGGER.get().and_then(|l| l.state.lock().ok().map(|mut s| std::mem::take(&mut s.toasts))).unwrap_or_default()
+    LOGGER
+        .get()
+        .and_then(|l| {
+            l.state
+                .lock()
+                .ok()
+                .map(|mut s| std::mem::take(&mut s.toasts))
+        })
+        .unwrap_or_default()
 }
 
 /// Eventos do nível mínimo para cima que contêm o texto.
@@ -260,24 +310,44 @@ pub fn select(entries: &[Entry], minimum: Level, text: &str) -> Vec<Entry> {
 }
 
 pub fn as_text(entries: &[Entry]) -> String {
-    entries.iter().map(Entry::line).collect::<Vec<_>>().join("\n")
+    entries
+        .iter()
+        .map(Entry::line)
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 /// Grava o relatório de falha e devolve o caminho.
 pub fn report_crash(message: &str, where_: &str) -> Option<PathBuf> {
     log::error!(target: "eletrosim", "Erro inesperado{}: {message}", if where_.is_empty() { String::new() } else { format!(" em {where_}") });
     let now = chrono::Local::now();
-    let mut lines = vec![format!("Relatório de falha do EletroSim — {}", now.format("%d/%m/%Y %H:%M:%S"))];
+    let mut lines = vec![format!(
+        "Relatório de falha do EletroSim — {}",
+        now.format("%d/%m/%Y %H:%M:%S")
+    )];
     lines.extend(environment());
     if !where_.is_empty() {
         lines.push(format!("Onde: {where_}"));
     }
-    lines.extend(["".into(), "Erro".into(), "----".into(), message.trim_end().to_string(), String::new()]);
-    lines.extend(["Eventos anteriores".to_string(), "------------------".to_string()]);
+    lines.extend([
+        "".into(),
+        "Erro".into(),
+        "----".into(),
+        message.trim_end().to_string(),
+        String::new(),
+    ]);
+    lines.extend([
+        "Eventos anteriores".to_string(),
+        "------------------".to_string(),
+    ]);
     let entries = snapshot(0);
     let start = entries.len().saturating_sub(120);
     lines.extend(entries[start..].iter().map(Entry::line));
-    write_report(&crash_folder(), &now.format("%Y%m%d-%H%M%S").to_string(), &(lines.join("\n") + "\n"))
+    write_report(
+        &crash_folder(),
+        &now.format("%Y%m%d-%H%M%S").to_string(),
+        &(lines.join("\n") + "\n"),
+    )
 }
 
 fn write_report(dir: &Path, stamp: &str, text: &str) -> Option<PathBuf> {
@@ -293,7 +363,11 @@ fn write_report(dir: &Path, stamp: &str, text: &str) -> Option<PathBuf> {
         .ok()?
         .flatten()
         .map(|e| e.path())
-        .filter(|p| p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with("falha-") && n.ends_with(".txt")))
+        .filter(|p| {
+            p.file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| n.starts_with("falha-") && n.ends_with(".txt"))
+        })
         .collect();
     old.sort();
     while old.len() > MAX_REPORTS {
@@ -311,10 +385,16 @@ fn install_panic_hook() {
             .map(|s| s.to_string())
             .or_else(|| info.payload().downcast_ref::<String>().cloned())
             .unwrap_or_else(|| "pânico sem mensagem".into());
-        let place = info.location().map(|l| format!("{}:{}", l.file(), l.line())).unwrap_or_default();
+        let place = info
+            .location()
+            .map(|l| format!("{}:{}", l.file(), l.line()))
+            .unwrap_or_default();
         let trace = std::backtrace::Backtrace::force_capture();
         let thread = std::thread::current().name().unwrap_or("?").to_string();
-        let path = report_crash(&format!("{msg}\n{place}\n\n{trace}"), &format!("tarefa {thread}"));
+        let path = report_crash(
+            &format!("{msg}\n{place}\n\n{trace}"),
+            &format!("tarefa {thread}"),
+        );
         if let Some(l) = LOGGER.get() {
             l.flush();
         }

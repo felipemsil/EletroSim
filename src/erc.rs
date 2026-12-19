@@ -31,12 +31,24 @@ pub struct Issue {
     pub point: Option<Point>,
 }
 
-fn issue(level: Level, message: impl Into<String>, refs: Vec<String>, point: Option<Point>) -> Issue {
-    Issue { level, message: message.into(), refs, point }
+fn issue(
+    level: Level,
+    message: impl Into<String>,
+    refs: Vec<String>,
+    point: Option<Point>,
+) -> Issue {
+    Issue {
+        level,
+        message: message.into(),
+        refs,
+        point,
+    }
 }
 
 pub fn is_mcu(cd: &ComponentDef) -> bool {
-    cd.model_elements().iter().any(|e| e.get("kind").and_then(Value::as_str) == Some("MCU"))
+    cd.model_elements()
+        .iter()
+        .any(|e| e.get("kind").and_then(Value::as_str) == Some("MCU"))
 }
 
 fn capitalize(s: &str) -> String {
@@ -51,8 +63,18 @@ pub fn check(sch: &Schematic, lib: &Library, simulate: bool) -> Vec<Issue> {
     let mut issues = Vec::new();
     let missing = sch.missing_parts(lib);
     for m in &missing {
-        let refs = sch.instances.iter().filter(|i| &i.part == m).map(|i| i.ref_.clone()).collect();
-        issues.push(issue(Level::Error, format!("Componente '{m}' não existe na biblioteca"), refs, None));
+        let refs = sch
+            .instances
+            .iter()
+            .filter(|i| &i.part == m)
+            .map(|i| i.ref_.clone())
+            .collect();
+        issues.push(issue(
+            Level::Error,
+            format!("Componente '{m}' não existe na biblioteca"),
+            refs,
+            None,
+        ));
     }
     if !missing.is_empty() {
         return issues;
@@ -66,7 +88,12 @@ pub fn check(sch: &Schematic, lib: &Library, simulate: bool) -> Vec<Issue> {
     }
     if !dup.is_empty() {
         for r in dup {
-            issues.push(issue(Level::Error, format!("Referência duplicada: {r}"), vec![r], None));
+            issues.push(issue(
+                Level::Error,
+                format!("Referência duplicada: {r}"),
+                vec![r],
+                None,
+            ));
         }
         return issues;
     }
@@ -86,7 +113,12 @@ pub fn check(sch: &Schematic, lib: &Library, simulate: bool) -> Vec<Issue> {
         !(cd.is_ground() || cd.net_label_param().is_some())
     });
     if active && !conn.pin_net.values().any(|n| n == "0") {
-        issues.push(issue(Level::Warning, "O circuito não tem terra (GND): coloque o símbolo de terra", vec![], None));
+        issues.push(issue(
+            Level::Warning,
+            "O circuito não tem terra (GND): coloque o símbolo de terra",
+            vec![],
+            None,
+        ));
     }
 
     // pinos soltos
@@ -109,18 +141,35 @@ pub fn check(sch: &Schematic, lib: &Library, simulate: bool) -> Vec<Issue> {
             }
             if alone && !wired.contains(n) {
                 let msg = if let Some(lp) = cd.net_label_param() {
-                    let shown = inst.params.get(lp).filter(|s| !s.is_empty()).cloned().unwrap_or_else(|| inst.ref_.clone());
+                    let shown = inst
+                        .params
+                        .get(lp)
+                        .filter(|s| !s.is_empty())
+                        .cloned()
+                        .unwrap_or_else(|| inst.ref_.clone());
                     format!("Rótulo {shown} sem ligação")
                 } else if cd.is_ground() {
                     format!("Terra {} sem ligação", inst.ref_)
                 } else {
                     format!("Pino {} de {} não está ligado a nada", p.name, inst.ref_)
                 };
-                issues.push(issue(Level::Warning, msg, vec![inst.ref_.clone()], pos.get(&p.name).copied()));
-            } else if alone && wired.contains(n) && cd.net_label_param().is_none() && !cd.is_ground() {
                 issues.push(issue(
                     Level::Warning,
-                    format!("Pino {} de {} ligado a um fio que não leva a nenhum outro componente", p.name, inst.ref_),
+                    msg,
+                    vec![inst.ref_.clone()],
+                    pos.get(&p.name).copied(),
+                ));
+            } else if alone
+                && wired.contains(n)
+                && cd.net_label_param().is_none()
+                && !cd.is_ground()
+            {
+                issues.push(issue(
+                    Level::Warning,
+                    format!(
+                        "Pino {} de {} ligado a um fio que não leva a nenhum outro componente",
+                        p.name, inst.ref_
+                    ),
                     vec![inst.ref_.clone()],
                     pos.get(&p.name).copied(),
                 ));
@@ -129,20 +178,29 @@ pub fn check(sch: &Schematic, lib: &Library, simulate: bool) -> Vec<Issue> {
     }
 
     // pontas de fio soltas
-    let pins_at: HashSet<Point> = sch.instances.iter().flat_map(|i| i.pin_positions(def(&i.part)).into_iter().map(|(_, p)| p)).collect();
+    let pins_at: HashSet<Point> = sch
+        .instances
+        .iter()
+        .flat_map(|i| i.pin_positions(def(&i.part)).into_iter().map(|(_, p)| p))
+        .collect();
     for (wi, w) in sch.wires.iter().enumerate() {
-        let (Some(first), Some(last)) = (w.points.first(), w.points.last()) else { continue };
+        let (Some(first), Some(last)) = (w.points.first(), w.points.last()) else {
+            continue;
+        };
         for end in [*first, *last] {
             if pins_at.contains(&end) {
                 continue;
             }
-            let touches = sch
-                .wires
-                .iter()
-                .enumerate()
-                .any(|(wj, other)| wj != wi && other.segments().any(|(a, b)| on_segment(end, a, b)));
+            let touches = sch.wires.iter().enumerate().any(|(wj, other)| {
+                wj != wi && other.segments().any(|(a, b)| on_segment(end, a, b))
+            });
             if !touches {
-                issues.push(issue(Level::Warning, "Fio com ponta solta", vec![], Some(end)));
+                issues.push(issue(
+                    Level::Warning,
+                    "Fio com ponta solta",
+                    vec![],
+                    Some(end),
+                ));
             }
         }
     }
@@ -152,11 +210,21 @@ pub fn check(sch: &Schematic, lib: &Library, simulate: bool) -> Vec<Issue> {
             .and_then(|net| Simulator::new(net.prims))
             .and_then(|mut sim| sim.operating_point(0.0).map(|_| ()).map_err(|e| e.0));
         if let Err(e) = result {
-            issues.push(issue(Level::Error, format!("O circuito não tem solução DC: {e}"), vec![], None));
+            issues.push(issue(
+                Level::Error,
+                format!("O circuito não tem solução DC: {e}"),
+                vec![],
+                None,
+            ));
         }
     }
     if issues.is_empty() {
-        issues.push(issue(Level::Info, "Nenhum problema encontrado", vec![], None));
+        issues.push(issue(
+            Level::Info,
+            "Nenhum problema encontrado",
+            vec![],
+            None,
+        ));
     }
     issues
 }

@@ -4,7 +4,9 @@
 use std::path::{Path, PathBuf};
 
 fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
-    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return;
+    };
     let mut entries: Vec<PathBuf> = rd.flatten().map(|e| e.path()).collect();
     entries.sort();
     for p in entries {
@@ -29,14 +31,24 @@ fn main() {
     let mut code = String::from("pub static BUILTIN_PARTS: &[(&str, &str)] = &[\n");
     for f in &files {
         println!("cargo:rerun-if-changed={}", f.display());
-        let rel = f.strip_prefix(&lib).unwrap().to_string_lossy().replace('\\', "/");
-        code += &format!("    ({:?}, include_str!({:?})),\n", rel, f.display().to_string());
+        let rel = f
+            .strip_prefix(&lib)
+            .unwrap()
+            .to_string_lossy()
+            .replace('\\', "/");
+        code += &format!(
+            "    ({:?}, include_str!({:?})),\n",
+            rel,
+            f.display().to_string()
+        );
     }
     code += "];\n";
     let out = PathBuf::from(std::env::var("OUT_DIR").unwrap()).join("biblioteca.rs");
     std::fs::write(out, code).unwrap();
 
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
-        embed_resource::compile("assets/eletrosim.rc", embed_resource::NONE).manifest_optional().unwrap();
+        embed_resource::compile("assets/eletrosim.rc", embed_resource::NONE)
+            .manifest_optional()
+            .unwrap();
     }
 }

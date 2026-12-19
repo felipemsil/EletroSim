@@ -37,7 +37,10 @@ pub enum State {
     Checking,
     UpToDate,
     Available(Release),
-    Downloading { done: u64, total: u64 },
+    Downloading {
+        done: u64,
+        total: u64,
+    },
     /// Instalador baixado e conferido, pronto para executar.
     Ready(PathBuf),
     Failed(String),
@@ -54,7 +57,11 @@ pub struct Updater {
 
 impl Default for Updater {
     fn default() -> Self {
-        Updater { state: Arc::new(Mutex::new(State::Idle)), manual: false, dismissed: false }
+        Updater {
+            state: Arc::new(Mutex::new(State::Idle)),
+            manual: false,
+            dismissed: false,
+        }
     }
 }
 
@@ -108,14 +115,22 @@ impl Updater {
         if self.busy() {
             return;
         }
-        self.set(State::Downloading { done: 0, total: release.size });
+        self.set(State::Downloading {
+            done: 0,
+            total: release.size,
+        });
         let me = self.clone();
         std::thread::spawn(move || {
             let progress = {
                 let me = me.clone();
                 move |done: u64, total: u64| me.set(State::Downloading { done, total })
             };
-            let state = match download_to(&release, &std::env::temp_dir().join("EletroSim-atualizacao"), &progress, &repaint) {
+            let state = match download_to(
+                &release,
+                &std::env::temp_dir().join("EletroSim-atualizacao"),
+                &progress,
+                &repaint,
+            ) {
                 Ok(path) => {
                     log::info!(target: "eletrosim::atualizacao", "Instalador {} baixado e conferido", release.version);
                     State::Ready(path)
@@ -145,7 +160,10 @@ impl Updater {
 
 /// Esta cópia foi instalada pelo instalador (há o desinstalador ao lado)?
 pub fn is_installed() -> bool {
-    std::env::current_exe().ok().and_then(|p| p.parent().map(|d| d.join(UNINSTALLER).is_file())).unwrap_or(false)
+    std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(|d| d.join(UNINSTALLER).is_file()))
+        .unwrap_or(false)
 }
 
 /// Página da versão mais nova, para baixar o instalador à mão.
@@ -162,14 +180,25 @@ pub fn installer_version(path: &Path) -> Option<String> {
 
 /// Apaga os "EletroSim.exe.old*" que o instalador deixa quando troca o programa ainda aberto.
 pub fn remove_leftovers() {
-    let Some(dir) = std::env::current_exe().ok().and_then(|p| p.parent().map(Path::to_path_buf)) else { return };
-    let Ok(entries) = std::fs::read_dir(&dir) else { return };
+    let Some(dir) = std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(Path::to_path_buf))
+    else {
+        return;
+    };
+    let Ok(entries) = std::fs::read_dir(&dir) else {
+        return;
+    };
     for e in entries.flatten() {
         let name = e.file_name().to_string_lossy().to_ascii_lowercase();
         if name.starts_with("eletrosim.exe.old") {
             match std::fs::remove_file(e.path()) {
-                Ok(()) => log::info!(target: "eletrosim::atualizacao", "Apagado o resto da atualização anterior: {name}"),
-                Err(err) => log::debug!(target: "eletrosim::atualizacao", "Não deu para apagar {name}: {err}"),
+                Ok(()) => {
+                    log::info!(target: "eletrosim::atualizacao", "Apagado o resto da atualização anterior: {name}")
+                }
+                Err(err) => {
+                    log::debug!(target: "eletrosim::atualizacao", "Não deu para apagar {name}: {err}")
+                }
             }
         }
     }
@@ -192,7 +221,11 @@ pub fn parse_version(text: &str) -> Option<(u64, u64, u64)> {
     let t = text.trim_start_matches('v');
     let core = t.split(['-', '+']).next()?;
     let mut parts = core.split('.').map(|p| p.parse::<u64>().ok());
-    let v = (parts.next()??, parts.next().unwrap_or(Some(0))?, parts.next().unwrap_or(Some(0))?);
+    let v = (
+        parts.next()??,
+        parts.next().unwrap_or(Some(0))?,
+        parts.next().unwrap_or(Some(0))?,
+    );
     parts.next().is_none().then_some(v)
 }
 
@@ -207,13 +240,27 @@ pub fn pick_release(list: &Value, current: &str) -> Option<Release> {
         if r["draft"].as_bool().unwrap_or(true) || r["prerelease"].as_bool().unwrap_or(true) {
             continue;
         }
-        let Some(tag) = r["tag_name"].as_str().filter(|t| t.starts_with(TAG_PREFIX)) else { continue };
-        let Some(v) = parse_version(tag) else { continue };
+        let Some(tag) = r["tag_name"].as_str().filter(|t| t.starts_with(TAG_PREFIX)) else {
+            continue;
+        };
+        let Some(v) = parse_version(tag) else {
+            continue;
+        };
         if v <= now || best.as_ref().is_some_and(|(b, _)| v <= *b) {
             continue;
         }
-        let Some(asset) = r["assets"].as_array().and_then(|a| a.iter().find(|x| x["name"] == ASSET)) else { continue };
-        let Some(url) = asset["browser_download_url"].as_str().filter(|u| u.to_ascii_lowercase().starts_with(&prefix)) else { continue };
+        let Some(asset) = r["assets"]
+            .as_array()
+            .and_then(|a| a.iter().find(|x| x["name"] == ASSET))
+        else {
+            continue;
+        };
+        let Some(url) = asset["browser_download_url"]
+            .as_str()
+            .filter(|u| u.to_ascii_lowercase().starts_with(&prefix))
+        else {
+            continue;
+        };
         let size = asset["size"].as_u64().unwrap_or(0);
         if size == 0 || size > MAX_ASSET_BYTES {
             continue;
@@ -223,8 +270,21 @@ pub fn pick_release(list: &Value, current: &str) -> Option<Release> {
             .and_then(|d| d.strip_prefix("sha256:"))
             .filter(|h| h.len() == 64 && h.chars().all(|c| c.is_ascii_hexdigit()))
             .map(|h| h.to_ascii_lowercase());
-        let page = r["html_url"].as_str().filter(|u| u.to_ascii_lowercase().starts_with(&page_prefix)).unwrap_or("").to_string();
-        best = Some((v, Release { version: format!("{}.{}.{}", v.0, v.1, v.2), page, asset_url: url.to_string(), size, sha256 }));
+        let page = r["html_url"]
+            .as_str()
+            .filter(|u| u.to_ascii_lowercase().starts_with(&page_prefix))
+            .unwrap_or("")
+            .to_string();
+        best = Some((
+            v,
+            Release {
+                version: format!("{}.{}.{}", v.0, v.1, v.2),
+                page,
+                asset_url: url.to_string(),
+                size,
+                sha256,
+            },
+        ));
     }
     best.map(|(_, r)| r)
 }
@@ -251,17 +311,34 @@ fn fetch_latest() -> Result<Option<Release>, String> {
         .header("X-GitHub-Api-Version", "2022-11-28")
         .call()
         .map_err(|e| match e {
-            ureq::Error::StatusCode(404) => "o repositório é privado ou não foi encontrado; as versões não são públicas.".to_string(),
-            ureq::Error::StatusCode(403) | ureq::Error::StatusCode(429) => "o GitHub limitou as consultas; tente mais tarde.".to_string(),
+            ureq::Error::StatusCode(404) => {
+                "o repositório é privado ou não foi encontrado; as versões não são públicas."
+                    .to_string()
+            }
+            ureq::Error::StatusCode(403) | ureq::Error::StatusCode(429) => {
+                "o GitHub limitou as consultas; tente mais tarde.".to_string()
+            }
             other => format!("sem conexão com o GitHub ({other})."),
         })?;
-    let text = resp.body_mut().with_config().limit(5_000_000).read_to_string().map_err(|e| format!("resposta inválida do GitHub ({e})."))?;
-    let list: Value = serde_json::from_str(&text).map_err(|_| "resposta inválida do GitHub.".to_string())?;
+    let text = resp
+        .body_mut()
+        .with_config()
+        .limit(5_000_000)
+        .read_to_string()
+        .map_err(|e| format!("resposta inválida do GitHub ({e})."))?;
+    let list: Value =
+        serde_json::from_str(&text).map_err(|_| "resposta inválida do GitHub.".to_string())?;
     Ok(pick_release(&list, env!("CARGO_PKG_VERSION")))
 }
 
-fn download_to(release: &Release, dir: &Path, progress: &dyn Fn(u64, u64), repaint: &dyn Fn()) -> Result<PathBuf, String> {
-    std::fs::create_dir_all(dir).map_err(|e| format!("não foi possível criar a pasta temporária ({e})."))?;
+fn download_to(
+    release: &Release,
+    dir: &Path,
+    progress: &dyn Fn(u64, u64),
+    repaint: &dyn Fn(),
+) -> Result<PathBuf, String> {
+    std::fs::create_dir_all(dir)
+        .map_err(|e| format!("não foi possível criar a pasta temporária ({e})."))?;
     let target = dir.join(format!("EletroSim-setup-{}.exe", release.version));
     let partial = dir.join(format!("EletroSim-setup-{}.part", release.version));
     let mut resp = agent()
@@ -272,19 +349,27 @@ fn download_to(release: &Release, dir: &Path, progress: &dyn Fn(u64, u64), repai
         .build()
         .call()
         .map_err(|e| format!("falha ao baixar o instalador ({e})."))?;
-    let mut reader = resp.body_mut().with_config().limit(MAX_ASSET_BYTES).reader();
-    let mut file = std::fs::File::create(&partial).map_err(|e| format!("não foi possível gravar o instalador ({e})."))?;
+    let mut reader = resp
+        .body_mut()
+        .with_config()
+        .limit(MAX_ASSET_BYTES)
+        .reader();
+    let mut file = std::fs::File::create(&partial)
+        .map_err(|e| format!("não foi possível gravar o instalador ({e})."))?;
     let mut hasher = Sha256::new();
     let mut buf = vec![0u8; 64 * 1024];
     let mut done = 0u64;
     let mut last_report = 0u64;
     loop {
-        let n = reader.read(&mut buf).map_err(|e| format!("a conexão caiu durante o download ({e})."))?;
+        let n = reader
+            .read(&mut buf)
+            .map_err(|e| format!("a conexão caiu durante o download ({e})."))?;
         if n == 0 {
             break;
         }
         hasher.update(&buf[..n]);
-        file.write_all(&buf[..n]).map_err(|e| format!("não foi possível gravar o instalador ({e})."))?;
+        file.write_all(&buf[..n])
+            .map_err(|e| format!("não foi possível gravar o instalador ({e})."))?;
         done += n as u64;
         if done - last_report > 256 * 1024 {
             last_report = done;
@@ -298,15 +383,25 @@ fn download_to(release: &Release, dir: &Path, progress: &dyn Fn(u64, u64), repai
         Err(msg)
     };
     if done != release.size {
-        return fail(format!("o instalador veio incompleto ({done} de {} bytes).", release.size));
+        return fail(format!(
+            "o instalador veio incompleto ({done} de {} bytes).",
+            release.size
+        ));
     }
-    let hash: String = hasher.finalize().iter().map(|b| format!("{b:02x}")).collect();
+    let hash: String = hasher
+        .finalize()
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
     if let Some(expected) = &release.sha256 {
         if &hash != expected {
-            return fail("o instalador baixado não confere com o publicado (SHA-256 diferente).".into());
+            return fail(
+                "o instalador baixado não confere com o publicado (SHA-256 diferente).".into(),
+            );
         }
     }
-    std::fs::rename(&partial, &target).map_err(|e| format!("não foi possível preparar o instalador ({e})."))?;
+    std::fs::rename(&partial, &target)
+        .map_err(|e| format!("não foi possível preparar o instalador ({e})."))?;
     log::info!(target: "eletrosim::atualizacao", "SHA-256 do instalador: {hash}");
     Ok(target)
 }
@@ -323,7 +418,10 @@ mod tests {
         assert_eq!(parse_version("v2.0.0-beta"), Some((2, 0, 0)));
         assert_eq!(parse_version("abc"), None);
         assert_eq!(parse_version("1.2.3.4"), None);
-        assert_eq!(installer_version(Path::new("/tmp/x/EletroSim-setup-0.2.1.exe")).as_deref(), Some("0.2.1"));
+        assert_eq!(
+            installer_version(Path::new("/tmp/x/EletroSim-setup-0.2.1.exe")).as_deref(),
+            Some("0.2.1")
+        );
         assert_eq!(installer_version(Path::new("/tmp/x/outro.exe")), None);
     }
 
@@ -333,9 +431,7 @@ mod tests {
             json!({"name": ASSET, "size": 1000, "digest": format!("sha256:{}", "a".repeat(64)),
                    "browser_download_url": format!("https://github.com/felipemsil/eletrosim/releases/download/{tag}/{ASSET}")})
         };
-        let rel = |tag: &str, pre: bool, assets: Value| {
-            json!({"tag_name": tag, "draft": false, "prerelease": pre, "html_url": format!("https://github.com/{REPO}/releases/tag/{tag}"), "assets": assets})
-        };
+        let rel = |tag: &str, pre: bool, assets: Value| json!({"tag_name": tag, "draft": false, "prerelease": pre, "html_url": format!("https://github.com/{REPO}/releases/tag/{tag}"), "assets": assets});
         let list = json!([
             rel("v9.0.0", true, json!([asset("v9.0.0")])),
             rel("rust-v5.0.0", false, json!([asset("rust-v5.0.0")])),

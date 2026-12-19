@@ -20,7 +20,9 @@ const FOLD_TOP: [(f32, f32); 3] = [(42.0, 85.0), (98.0, 85.0), (98.0, 97.0)];
 const FOLD_BOTTOM: [(f32, f32); 3] = [(98.0, 224.0), (116.0, 224.0), (98.0, 280.0)];
 
 fn in_triangle(p: (f32, f32), t: &[(f32, f32); 3]) -> bool {
-    let s = |a: (f32, f32), b: (f32, f32), c: (f32, f32)| (a.0 - c.0) * (b.1 - c.1) - (b.0 - c.0) * (a.1 - c.1);
+    let s = |a: (f32, f32), b: (f32, f32), c: (f32, f32)| {
+        (a.0 - c.0) * (b.1 - c.1) - (b.0 - c.0) * (a.1 - c.1)
+    };
     let (d1, d2, d3) = (s(p, t[0], t[1]), s(p, t[1], t[2]), s(p, t[2], t[0]));
     !((d1 < 0.0 || d2 < 0.0 || d3 < 0.0) && (d1 > 0.0 || d2 > 0.0 || d3 > 0.0))
 }
@@ -28,13 +30,17 @@ fn in_triangle(p: (f32, f32), t: &[(f32, f32); 3]) -> bool {
 /// Contorno do E em coordenadas da referência.
 fn letter(x: f32, y: f32) -> bool {
     // barra de cima: paralelogramo com a esquerda a 45° e a direita mais íngreme
-    let top = (28.0..=85.0).contains(&y) && x >= 128.0 - y && x <= 259.0 - 0.70 * (y - 28.0) && x >= 42.0;
+    let top =
+        (28.0..=85.0).contains(&y) && x >= 128.0 - y && x <= 259.0 - 0.70 * (y - 28.0) && x >= 42.0;
     // haste, com a faixa diagonal que a separa da barra do meio
-    let stem = (42.0..=98.0).contains(&x) && (85.0..=224.0).contains(&y) && !(192.0 < x + y && x + y < 225.0);
+    let stem = (42.0..=98.0).contains(&x)
+        && (85.0..=224.0).contains(&y)
+        && !(192.0 < x + y && x + y < 225.0);
     // barra do meio: a ponta esquerda desce pela faixa diagonal até a haste
     let middle = (126.0..=182.0).contains(&y) && x >= 225.0 - y && x <= 216.0;
     // barra de baixo: canto de baixo à esquerda chanfrado e direita inclinada para fora
-    let bottom = (224.0..=280.0).contains(&y) && x >= 42.0 + (y - 224.0) && x <= 221.0 + 0.73 * (y - 224.0);
+    let bottom =
+        (224.0..=280.0).contains(&y) && x >= 42.0 + (y - 224.0) && x <= 221.0 + 0.73 * (y - 224.0);
     top || stem || middle || bottom
 }
 
@@ -54,14 +60,17 @@ pub fn sample(x: f32, y: f32) -> Option<[u8; 3]> {
 
 /// Letra na caixa de 100, com `k` de escala em torno de (cx, cy): branca, com dobras laranja-claras.
 fn white_letter(x: f32, y: f32, k: f32, cx: f32, cy: f32) -> Option<[u8; 3]> {
-    sample((x - cx) / k + 50.0, (y - cy) / k + 50.0).map(|c| if c == FOLD { LIGHT_FOLD } else { WHITE })
+    sample((x - cx) / k + 50.0, (y - cy) / k + 50.0)
+        .map(|c| if c == FOLD { LIGHT_FOLD } else { WHITE })
 }
 
 /// Quadrado laranja de cantos arredondados que ocupa a caixa de 100 × 100.
 fn rounded_square(x: f32, y: f32) -> bool {
     let r = 22.0;
     let (cx, cy) = (x.clamp(r, 100.0 - r), y.clamp(r, 100.0 - r));
-    (0.0..=100.0).contains(&x) && (0.0..=100.0).contains(&y) && (x - cx).powi(2) + (y - cy).powi(2) <= r * r
+    (0.0..=100.0).contains(&x)
+        && (0.0..=100.0).contains(&y)
+        && (x - cx).powi(2) + (y - cy).powi(2) <= r * r
 }
 
 /// Letras "SIM" em traço reto, com o canto de cima à esquerda chanfrado como o "CAD" do PneumaCAD.
@@ -191,7 +200,12 @@ pub fn render(size: u32, f: impl Fn(f32, f32) -> Option<[u8; 3]>) -> Vec<u8> {
                 }
             }
             if a > 0.0 {
-                out.extend([(r / a) as u8, (g / a) as u8, (b / a) as u8, (a / (n * n) as f32 * 255.0).round() as u8]);
+                out.extend([
+                    (r / a) as u8,
+                    (g / a) as u8,
+                    (b / a) as u8,
+                    (a / (n * n) as f32 * 255.0).round() as u8,
+                ]);
             } else {
                 out.extend([0, 0, 0, 0]);
             }
@@ -202,7 +216,11 @@ pub fn render(size: u32, f: impl Fn(f32, f32) -> Option<[u8; 3]>) -> Vec<u8> {
 
 /// Logo do app em RGBA (sem "SIM" abaixo de 32 px).
 pub fn rgba(size: u32) -> Vec<u8> {
-    if size < 32 { render(size, badge_small) } else { render(size, badge) }
+    if size < 32 {
+        render(size, badge_small)
+    } else {
+        render(size, badge)
+    }
 }
 
 /// Só o E laranja (sem o quadrado), em RGBA: para a tela de carregamento e a página inicial.
@@ -217,7 +235,11 @@ pub fn document_rgba(size: u32) -> Vec<u8> {
 
 /// Ícone da janela (barra de tarefas e Alt+Tab).
 pub fn window_icon() -> eframe::egui::IconData {
-    eframe::egui::IconData { rgba: rgba(128), width: 128, height: 128 }
+    eframe::egui::IconData {
+        rgba: rgba(128),
+        width: 128,
+        height: 128,
+    }
 }
 
 #[cfg(test)]

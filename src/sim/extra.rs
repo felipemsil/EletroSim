@@ -55,12 +55,27 @@ pub struct Transformer {
 
 impl Transformer {
     pub fn new(name: String, idx: Vec<i32>, params: Params) -> Result<Self, String> {
-        let mut e = Transformer { name, idx, params: Params::new(), l1: 1.0, l2: 1.0, m: 0.0, rw: [1e-3; 2], br: [-1, -1], i_prev: [0.0; 2], v_prev: [0.0; 2] };
+        let mut e = Transformer {
+            name,
+            idx,
+            params: Params::new(),
+            l1: 1.0,
+            l2: 1.0,
+            m: 0.0,
+            rw: [1e-3; 2],
+            br: [-1, -1],
+            i_prev: [0.0; 2],
+            v_prev: [0.0; 2],
+        };
         e.set_params(params)?;
         Ok(e)
     }
     fn scale(ctx: &Ctx) -> f64 {
-        if ctx.method == Method::Trap { 2.0 / ctx.h } else { 1.0 / ctx.h }
+        if ctx.method == Method::Trap {
+            2.0 / ctx.h
+        } else {
+            1.0 / ctx.h
+        }
     }
 }
 
@@ -100,7 +115,12 @@ impl Element for Transformer {
         let ls = [[self.l1, self.m], [self.m, self.l2]];
         for w in 0..2 {
             let flux = ls[w][0] * self.i_prev[0] + ls[w][1] * self.i_prev[1];
-            let veq = -s * flux - if ctx.method == Method::Trap { self.v_prev[w] } else { 0.0 };
+            let veq = -s * flux
+                - if ctx.method == Method::Trap {
+                    self.v_prev[w]
+                } else {
+                    0.0
+                };
             ctx.rhs(self.br[w], veq);
         }
     }
@@ -108,7 +128,8 @@ impl Element for Transformer {
         for w in 0..2 {
             self.i_prev[w] = x[self.br[w] as usize];
             // tensão na parte indutiva (sem a queda na resistência do fio)
-            self.v_prev[w] = vx(x, self.idx[2 * w]) - vx(x, self.idx[2 * w + 1]) - self.rw[w] * self.i_prev[w];
+            self.v_prev[w] =
+                vx(x, self.idx[2 * w]) - vx(x, self.idx[2 * w + 1]) - self.rw[w] * self.i_prev[w];
         }
     }
     fn current(&self, x: &[f64]) -> f64 {
@@ -119,12 +140,20 @@ impl Element for Transformer {
         self.l2 = num(params.get("L2"), 1.0).max(1e-12);
         let k = num(params.get("k"), 0.999).clamp(0.0, 0.999_999);
         self.m = k * (self.l1 * self.l2).sqrt();
-        self.rw = [num(params.get("R1"), 1e-3).max(1e-6), num(params.get("R2"), 1e-3).max(1e-6)];
+        self.rw = [
+            num(params.get("R1"), 1e-3).max(1e-6),
+            num(params.get("R2"), 1e-3).max(1e-6),
+        ];
         self.params = params;
         Ok(())
     }
     fn state(&self) -> Vec<f64> {
-        vec![self.v_prev[0], self.v_prev[1], self.i_prev[0], self.i_prev[1]]
+        vec![
+            self.v_prev[0],
+            self.v_prev[1],
+            self.i_prev[0],
+            self.i_prev[1],
+        ]
     }
     fn set_state(&mut self, s: &[f64]) {
         if s.len() == 4 {
@@ -151,9 +180,19 @@ pub struct Timer555 {
 impl Timer555 {
     pub fn new(name: String, idx: Vec<i32>, params: Params) -> Result<Self, String> {
         if idx.len() != 8 {
-            return Err(format!("{name}: o 555 tem 8 nós [GND, TRIG, OUT, RST, CV, THR, DIS, VCC]"));
+            return Err(format!(
+                "{name}: o 555 tem 8 nós [GND, TRIG, OUT, RST, CV, THR, DIS, VCC]"
+            ));
         }
-        let mut e = Timer555 { name, idx, params: Params::new(), rout: 10.0, q: false, vcc: 0.0, changed: false };
+        let mut e = Timer555 {
+            name,
+            idx,
+            params: Params::new(),
+            rout: 10.0,
+            q: false,
+            vcc: 0.0,
+            changed: false,
+        };
         e.set_params(params)?;
         Ok(e)
     }
@@ -185,7 +224,11 @@ impl Element for Timer555 {
         ctx.g(dis, gnd, if self.q { 1e-9 } else { 1.0 / 10.0 });
     }
     fn stamp_rhs(&mut self, ctx: &mut Ctx) {
-        let level = if self.q { (self.vcc - 1.5).max(0.0) } else { 0.1 };
+        let level = if self.q {
+            (self.vcc - 1.5).max(0.0)
+        } else {
+            0.1
+        };
         ctx.i(self.n(0), self.n(2), level / self.rout);
     }
     fn accept(&mut self, x: &[f64], _mode: Mode, _h: f64) {
@@ -212,7 +255,11 @@ impl Element for Timer555 {
     }
     fn current(&self, x: &[f64]) -> f64 {
         let g = vx(x, self.n(0));
-        let level = if self.q { (self.vcc - 1.5).max(0.0) } else { 0.1 };
+        let level = if self.q {
+            (self.vcc - 1.5).max(0.0)
+        } else {
+            0.1
+        };
         (level - (vx(x, self.n(2)) - g)) / self.rout
     }
     fn set_params(&mut self, params: Params) -> Result<(), String> {
@@ -248,7 +295,17 @@ pub struct Servo {
 
 impl Servo {
     pub fn new(name: String, idx: Vec<i32>, params: Params) -> Result<Self, String> {
-        let mut e = Servo { name, idx, params: Params::new(), high: false, t: 0.0, rise: 0.0, angle: 90.0, vth: 1.5, rsup: 500.0 };
+        let mut e = Servo {
+            name,
+            idx,
+            params: Params::new(),
+            high: false,
+            t: 0.0,
+            rise: 0.0,
+            angle: 90.0,
+            vth: 1.5,
+            rsup: 500.0,
+        };
         e.set_params(params)?;
         Ok(e)
     }

@@ -7,7 +7,9 @@ use super::elements::{Ctx, Element, Mode, Params};
 use super::wave::num;
 use std::any::Any;
 
-pub const PIN_ORDER: [&str; 13] = ["VSS", "VDD", "RS", "RW", "E", "D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7"];
+pub const PIN_ORDER: [&str; 13] = [
+    "VSS", "VDD", "RS", "RW", "E", "D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7",
+];
 const RS: usize = 2;
 const RW: usize = 3;
 const E: usize = 4;
@@ -125,7 +127,11 @@ impl Lcd {
                 Some(hi) => hi << 4 | half,
             }
         };
-        if lv[RS] != 0 { self.write_data(byte) } else { self.command(byte) }
+        if lv[RS] != 0 {
+            self.write_data(byte)
+        } else {
+            self.command(byte)
+        }
     }
 
     pub fn command(&mut self, c: u8) {
@@ -172,7 +178,11 @@ impl Lcd {
     pub fn write_data(&mut self, b: u8) {
         if self.cg_mode {
             self.cgram[(self.ac & 0x3F) as usize] = b & 0x1F;
-            self.ac = if self.inc { self.ac.wrapping_add(1) } else { self.ac.wrapping_sub(1) } & 0x3F;
+            self.ac = if self.inc {
+                self.ac.wrapping_add(1)
+            } else {
+                self.ac.wrapping_sub(1)
+            } & 0x3F;
             return;
         }
         let i = self.ram_index(self.ac);
@@ -186,7 +196,11 @@ impl Lcd {
     fn ram_index(&self, addr: u8) -> usize {
         let addr = addr as usize;
         if self.two_lines {
-            let (line, off) = if addr >= 0x40 { (1, addr - 0x40) } else { (0, addr) };
+            let (line, off) = if addr >= 0x40 {
+                (1, addr - 0x40)
+            } else {
+                (0, addr)
+            };
             line * 40 + off.min(39)
         } else {
             addr.min(79)
@@ -197,7 +211,13 @@ impl Lcd {
         let a = self.ac;
         self.ac = if self.two_lines {
             if forward {
-                if a == 0x27 { 0x40 } else if a >= 0x67 { 0 } else { a + 1 }
+                if a == 0x27 {
+                    0x40
+                } else if a >= 0x67 {
+                    0
+                } else {
+                    a + 1
+                }
             } else if a == 0 {
                 0x67
             } else if a == 0x40 {
@@ -216,7 +236,13 @@ impl Lcd {
         let mut rows = Vec::new();
         let mut cursor = None;
         for r in 0..self.rows {
-            let line = if self.two_lines { Some(r % 2) } else if r == 0 { Some(0) } else { None };
+            let line = if self.two_lines {
+                Some(r % 2)
+            } else if r == 0 {
+                Some(0)
+            } else {
+                None
+            };
             let Some(line) = line.filter(|_| self.powered) else {
                 rows.push(vec![0x20; self.cols]);
                 continue;
@@ -226,9 +252,17 @@ impl Lcd {
             let mut codes = Vec::with_capacity(self.cols);
             for c in 0..self.cols {
                 let off = (first as i64 + c as i64 + self.shift as i64).rem_euclid(size) as usize;
-                codes.push(if self.two_lines { self.ddram[line * 40 + off] } else { self.ddram[off] });
+                codes.push(if self.two_lines {
+                    self.ddram[line * 40 + off]
+                } else {
+                    self.ddram[off]
+                });
                 if !self.cg_mode && (self.cursor_on || self.blink_on) {
-                    let addr = if self.two_lines { 0x40 * line + off } else { off };
+                    let addr = if self.two_lines {
+                        0x40 * line + off
+                    } else {
+                        off
+                    };
                     if addr == self.ac as usize {
                         cursor = Some((r, c));
                     }
@@ -236,12 +270,23 @@ impl Lcd {
             }
             rows.push(codes);
         }
-        Screen { on: self.powered && self.display_on, rows, cgram: self.cgram, cursor, underline: self.cursor_on, blink: self.blink_on }
+        Screen {
+            on: self.powered && self.display_on,
+            rows,
+            cgram: self.cgram,
+            cursor,
+            underline: self.cursor_on,
+            blink: self.blink_on,
+        }
     }
 
     /// Linhas visíveis como texto (para testes e linha de comando).
     pub fn text(&self) -> Vec<String> {
-        self.screen().rows.iter().map(|row| row.iter().map(|&c| char_for(c)).collect()).collect()
+        self.screen()
+            .rows
+            .iter()
+            .map(|row| row.iter().map(|&c| char_for(c)).collect())
+            .collect()
     }
 
     pub fn pin_nodes(&self) -> &[i32] {
@@ -285,7 +330,11 @@ impl Element for Lcd {
     }
     fn stamp(&mut self, _ctx: &mut Ctx) {}
     fn accept(&mut self, x: &[f64], mode: Mode, _h: f64) {
-        let v: Vec<f64> = self.idx.iter().map(|&n| if n < 0 { 0.0 } else { x[n as usize] }).collect();
+        let v: Vec<f64> = self
+            .idx
+            .iter()
+            .map(|&n| if n < 0 { 0.0 } else { x[n as usize] })
+            .collect();
         let (vss, vdd) = (v[0], v[1]);
         let supply = vdd - vss;
         let powered = supply > 2.7;

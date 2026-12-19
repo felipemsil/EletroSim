@@ -60,21 +60,33 @@ pub fn start_server(wake: impl Fn() + Send + Sync + 'static) -> Option<Receiver<
     Some(rx)
 }
 
-fn serve(stream: TcpStream, tx: &Sender<Request>, wake: &(dyn Fn() + Send + Sync)) -> Result<(), String> {
+fn serve(
+    stream: TcpStream,
+    tx: &Sender<Request>,
+    wake: &(dyn Fn() + Send + Sync),
+) -> Result<(), String> {
     // só aceita conexões da própria máquina
-    if !stream.peer_addr().map(|a| a.ip().is_loopback()).unwrap_or(false) {
+    if !stream
+        .peer_addr()
+        .map(|a| a.ip().is_loopback())
+        .unwrap_or(false)
+    {
         return Err("conexão de fora da máquina".into());
     }
     stream.set_read_timeout(Some(Duration::from_secs(5))).ok();
-    let mut reader = BufReader::new(stream.try_clone().map_err(|e| e.to_string())?).take(MAX_LINE as u64);
+    let mut reader =
+        BufReader::new(stream.try_clone().map_err(|e| e.to_string())?).take(MAX_LINE as u64);
     let mut line = String::new();
     reader.read_line(&mut line).map_err(|e| e.to_string())?;
     let answer = match serde_json::from_str::<Value>(line.trim()) {
         Ok(body) if body.is_object() => {
             let (rtx, rrx) = channel();
-            tx.send(Request { body, reply: rtx }).map_err(|_| "o EletroSim está fechando".to_string())?;
+            tx.send(Request { body, reply: rtx })
+                .map_err(|_| "o EletroSim está fechando".to_string())?;
             wake();
-            rrx.recv_timeout(Duration::from_secs(20)).unwrap_or_else(|_| json!({"ok": false, "erro": "o EletroSim não respondeu a tempo"}))
+            rrx.recv_timeout(Duration::from_secs(20)).unwrap_or_else(
+                |_| json!({"ok": false, "erro": "o EletroSim não respondeu a tempo"}),
+            )
         }
         _ => json!({"ok": false, "erro": "esperava uma linha com um objeto JSON"}),
     };
@@ -90,7 +102,8 @@ pub fn send(body: &Value, timeout: Duration) -> Result<Value, std::io::Error> {
     writeln!(s, "{body}")?;
     let mut line = String::new();
     BufReader::new(s).read_line(&mut line)?;
-    serde_json::from_str(line.trim()).map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))
+    serde_json::from_str(line.trim())
+        .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))
 }
 
 #[cfg(test)]

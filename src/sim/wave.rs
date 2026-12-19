@@ -4,8 +4,23 @@ use serde_json::Value;
 #[derive(Clone, Debug, PartialEq)]
 pub enum Wave {
     Dc(f64),
-    Sine { amplitude: f64, freq: f64, offset: f64, phase: f64, delay: f64, damping: f64 },
-    Pulse { v1: f64, v2: f64, delay: f64, rise: f64, fall: f64, width: f64, period: f64 },
+    Sine {
+        amplitude: f64,
+        freq: f64,
+        offset: f64,
+        phase: f64,
+        delay: f64,
+        damping: f64,
+    },
+    Pulse {
+        v1: f64,
+        v2: f64,
+        delay: f64,
+        rise: f64,
+        fall: f64,
+        width: f64,
+        period: f64,
+    },
     Pwl(Vec<(f64, f64)>),
 }
 
@@ -43,7 +58,11 @@ impl Wave {
                 period: g("period", 0.0),
             },
             "pwl" => {
-                let pts = w.get("points").and_then(Value::as_array).cloned().unwrap_or_default();
+                let pts = w
+                    .get("points")
+                    .and_then(Value::as_array)
+                    .cloned()
+                    .unwrap_or_default();
                 let mut out = Vec::new();
                 for p in pts {
                     let a = p.as_array().ok_or("pwl: ponto inválido")?;
@@ -61,15 +80,33 @@ impl Wave {
     pub fn value(&self, t: f64) -> f64 {
         match self {
             Wave::Dc(v) => *v,
-            Wave::Sine { amplitude, freq, offset, phase, delay, damping } => {
+            Wave::Sine {
+                amplitude,
+                freq,
+                offset,
+                phase,
+                delay,
+                damping,
+            } => {
                 let ph = phase.to_radians();
                 if t < *delay {
                     return offset + amplitude * ph.sin();
                 }
                 let tt = t - delay;
-                offset + amplitude * (-damping * tt).exp() * (2.0 * std::f64::consts::PI * freq * tt + ph).sin()
+                offset
+                    + amplitude
+                        * (-damping * tt).exp()
+                        * (2.0 * std::f64::consts::PI * freq * tt + ph).sin()
             }
-            Wave::Pulse { v1, v2, delay, rise, fall, width, period } => {
+            Wave::Pulse {
+                v1,
+                v2,
+                delay,
+                rise,
+                fall,
+                width,
+                period,
+            } => {
                 let tr = rise.max(1e-15);
                 let tf = fall.max(1e-15);
                 if t < *delay {
@@ -96,7 +133,11 @@ impl Wave {
                 for w in pts.windows(2) {
                     let ((t0, v0), (t1, v1)) = (w[0], w[1]);
                     if t <= t1 {
-                        return if t1 == t0 { v1 } else { v0 + (v1 - v0) * (t - t0) / (t1 - t0) };
+                        return if t1 == t0 {
+                            v1
+                        } else {
+                            v0 + (v1 - v0) * (t - t0) / (t1 - t0)
+                        };
                     }
                 }
                 pts[pts.len() - 1].1
@@ -118,7 +159,14 @@ impl Wave {
         use crate::units::fmt_sig as g;
         match self {
             Wave::Dc(v) => format!("DC {}", g(*v, 6)),
-            Wave::Sine { amplitude, freq, offset, phase, delay, damping } => format!(
+            Wave::Sine {
+                amplitude,
+                freq,
+                offset,
+                phase,
+                delay,
+                damping,
+            } => format!(
                 "SIN({} {} {} {} {} {})",
                 g(*offset, 6),
                 g(*amplitude, 6),
@@ -127,7 +175,15 @@ impl Wave {
                 g(*damping, 6),
                 g(*phase, 6)
             ),
-            Wave::Pulse { v1, v2, delay, rise, fall, width, period } => format!(
+            Wave::Pulse {
+                v1,
+                v2,
+                delay,
+                rise,
+                fall,
+                width,
+                period,
+            } => format!(
                 "PULSE({} {} {} {} {} {} {})",
                 g(*v1, 6),
                 g(*v2, 6),
@@ -137,7 +193,13 @@ impl Wave {
                 g(*width, 6),
                 g(*period, 6)
             ),
-            Wave::Pwl(p) => format!("PWL({})", p.iter().map(|(a, b)| format!("{} {}", g(*a, 6), g(*b, 6))).collect::<Vec<_>>().join(" ")),
+            Wave::Pwl(p) => format!(
+                "PWL({})",
+                p.iter()
+                    .map(|(a, b)| format!("{} {}", g(*a, 6), g(*b, 6)))
+                    .collect::<Vec<_>>()
+                    .join(" ")
+            ),
         }
     }
 }

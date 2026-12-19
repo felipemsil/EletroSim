@@ -17,7 +17,10 @@ fn main() -> std::io::Result<()> {
         ];
         for (name, pixels) in images {
             let mut f = std::fs::File::create(dir.join(format!("{name}-{side}.pam")))?;
-            write!(f, "P7\nWIDTH {side}\nHEIGHT {side}\nDEPTH 4\nMAXVAL 255\nTUPLTYPE RGB_ALPHA\nENDHDR\n")?;
+            write!(
+                f,
+                "P7\nWIDTH {side}\nHEIGHT {side}\nDEPTH 4\nMAXVAL 255\nTUPLTYPE RGB_ALPHA\nENDHDR\n"
+            )?;
             f.write_all(&pixels)?;
         }
     }

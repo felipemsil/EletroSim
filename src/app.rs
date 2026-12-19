@@ -11,8 +11,9 @@ use crate::symbol::{self, Placement, View};
 use crate::units::format_value;
 use crate::{export, logs, plot, splash, theme, update};
 use eframe::egui::{
-    self, Align, Align2, Color32, CornerRadius, FontId, Key, KeyboardShortcut, Layout, Margin, Modifiers, PointerButton, Pos2, Rect, RichText,
-    Sense, Shape, Stroke, TextEdit, Vec2, pos2, vec2,
+    self, Align, Align2, Color32, CornerRadius, FontId, Key, KeyboardShortcut, Layout, Margin,
+    Modifiers, PointerButton, Pos2, Rect, RichText, Sense, Shape, Stroke, TextEdit, Vec2, pos2,
+    vec2,
 };
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -78,7 +79,11 @@ impl Doc {
     }
 
     fn title(&self) -> String {
-        self.path.as_ref().and_then(|p| p.file_stem()).map(|s| s.to_string_lossy().into_owned()).unwrap_or_else(|| "Sem título".into())
+        self.path
+            .as_ref()
+            .and_then(|p| p.file_stem())
+            .map(|s| s.to_string_lossy().into_owned())
+            .unwrap_or_else(|| "Sem título".into())
     }
 
     fn touched(&mut self) {
@@ -106,15 +111,24 @@ impl Doc {
 
     fn connectivity(&mut self, lib: &Library) -> Option<&Connectivity> {
         if self.conn.as_ref().is_none_or(|(v, _)| *v != self.version) {
-            self.conn = Some((self.version, netlist::build_connectivity(&self.sch, lib).ok()));
+            self.conn = Some((
+                self.version,
+                netlist::build_connectivity(&self.sch, lib).ok(),
+            ));
         }
         self.conn.as_ref().and_then(|(_, c)| c.as_ref())
     }
 }
 
 enum Drag {
-    Move { start: Point, before: Schematic, moved: bool },
-    Box { start: Pos2 },
+    Move {
+        start: Point,
+        before: Schematic,
+        moved: bool,
+    },
+    Box {
+        start: Pos2,
+    },
     Pan,
 }
 
@@ -220,22 +234,34 @@ struct SplashState {
 
 /// Pasta dos exemplos: ao lado do programa (instalado) ou a do código-fonte.
 fn examples_dir() -> Option<PathBuf> {
-    let exe = std::env::current_exe().ok().and_then(|e| e.parent().map(|p| p.join("exemplos")));
+    let exe = std::env::current_exe()
+        .ok()
+        .and_then(|e| e.parent().map(|p| p.join("exemplos")));
     let dev = Path::new(env!("CARGO_MANIFEST_DIR")).join("exemplos");
     [exe, Some(dev)].into_iter().flatten().find(|d| d.is_dir())
 }
 
 fn list_examples() -> Vec<PathBuf> {
-    let Some(dir) = examples_dir() else { return vec![] };
+    let Some(dir) = examples_dir() else {
+        return vec![];
+    };
     let mut v: Vec<PathBuf> = std::fs::read_dir(dir)
-        .map(|r| r.flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e == "esim")).collect())
+        .map(|r| {
+            r.flatten()
+                .map(|e| e.path())
+                .filter(|p| p.extension().is_some_and(|e| e == "esim"))
+                .collect()
+        })
         .unwrap_or_default();
     v.sort();
     v
 }
 
 fn snap(w: (f32, f32)) -> Point {
-    (((w.0 / GRID as f32).round() as i32) * GRID, ((w.1 / GRID as f32).round() as i32) * GRID)
+    (
+        ((w.0 / GRID as f32).round() as i32) * GRID,
+        ((w.1 / GRID as f32).round() as i32) * GRID,
+    )
 }
 
 /// Remove pontos repetidos e vértices colineares.
@@ -268,7 +294,11 @@ pub fn route(a: Point, b: Point, horizontal_first: bool) -> Vec<Point> {
     if a.0 == b.0 || a.1 == b.1 {
         return vec![a, b];
     }
-    let corner = if horizontal_first { (b.0, a.1) } else { (a.0, b.1) };
+    let corner = if horizontal_first {
+        (b.0, a.1)
+    } else {
+        (a.0, b.1)
+    };
     vec![a, corner, b]
 }
 
@@ -277,7 +307,11 @@ fn stretch_end(points: &mut Vec<Point>, first: bool, new: Point) {
     if points.len() < 2 {
         return;
     }
-    let (end, next) = if first { (points[0], points[1]) } else { (points[points.len() - 1], points[points.len() - 2]) };
+    let (end, next) = if first {
+        (points[0], points[1])
+    } else {
+        (points[points.len() - 1], points[points.len() - 2])
+    };
     let horizontal = end.1 == next.1;
     // O trecho preso à ponta fixa mantém a direção; o canto fica do lado que se moveu.
     let mut path = route(new, next, !horizontal);
@@ -296,13 +330,22 @@ fn dist_to_segment(p: (f32, f32), a: Point, b: Point) -> f32 {
     let (ax, ay, bx, by) = (a.0 as f32, a.1 as f32, b.0 as f32, b.1 as f32);
     let (dx, dy) = (bx - ax, by - ay);
     let l2 = dx * dx + dy * dy;
-    let t = if l2 > 0.0 { (((p.0 - ax) * dx + (p.1 - ay) * dy) / l2).clamp(0.0, 1.0) } else { 0.0 };
+    let t = if l2 > 0.0 {
+        (((p.0 - ax) * dx + (p.1 - ay) * dy) / l2).clamp(0.0, 1.0)
+    } else {
+        0.0
+    };
     let (cx, cy) = (ax + t * dx, ay + t * dy);
     ((p.0 - cx).powi(2) + (p.1 - cy).powi(2)).sqrt()
 }
 
 fn placement(inst: &Instance) -> Placement {
-    Placement { x: inst.x as f32, y: inst.y as f32, rotation: inst.rotation, mirror: inst.mirror }
+    Placement {
+        x: inst.x as f32,
+        y: inst.y as f32,
+        rotation: inst.rotation,
+        mirror: inst.mirror,
+    }
 }
 
 /// Caixa (em coordenadas do esquema) do símbolo de uma peça.
@@ -324,9 +367,14 @@ fn label_lines(cd: &ComponentDef, inst: &Instance) -> Vec<(String, Color32)> {
         if !p.show {
             continue;
         }
-        let Some(v) = inst.params.get(&p.name) else { continue };
+        let Some(v) = inst.params.get(&p.name) else {
+            continue;
+        };
         let txt = symbol::format_param(cd, &p.name, v);
-        let in_symbol = cd.symbol.iter().any(|s| s.get("text").is_some_and(|t| crate::library::value_text(t).contains(&format!("{{{}}}", p.name))));
+        let in_symbol = cd.symbol.iter().any(|s| {
+            s.get("text")
+                .is_some_and(|t| crate::library::value_text(t).contains(&format!("{{{}}}", p.name)))
+        });
         if !txt.is_empty() && !in_symbol {
             lines.push((txt, theme::VALUE_TEXT));
         }
@@ -349,27 +397,48 @@ impl App {
             .into_iter()
             .map(PathBuf::from)
             .collect();
-        let last_exit: i64 = cc.storage.and_then(|s| s.get_string(LAST_EXIT_KEY)).and_then(|t| t.parse().ok()).unwrap_or(0);
+        let last_exit: i64 = cc
+            .storage
+            .and_then(|s| s.get_string(LAST_EXIT_KEY))
+            .and_then(|t| t.parse().ok())
+            .unwrap_or(0);
         let crash_notice = newest_crash_after(last_exit);
-        let auto_update = cc.storage.and_then(|s| s.get_string(AUTO_UPDATE_KEY)).is_none_or(|t| t != "0");
-        let mut last_update_check: i64 = cc.storage.and_then(|s| s.get_string(LAST_CHECK_KEY)).and_then(|t| t.parse().ok()).unwrap_or(0);
+        let auto_update = cc
+            .storage
+            .and_then(|s| s.get_string(AUTO_UPDATE_KEY))
+            .is_none_or(|t| t != "0");
+        let mut last_update_check: i64 = cc
+            .storage
+            .and_then(|s| s.get_string(LAST_CHECK_KEY))
+            .and_then(|t| t.parse().ok())
+            .unwrap_or(0);
         let mut updater = update::Updater::default();
         if cfg!(windows) && update::is_installed() {
             update::remove_leftovers();
         }
         // A última atualização entrou? Se o app abriu ainda na versão antiga, avisa.
-        if let Some(v) = cc.storage.and_then(|s| s.get_string(PENDING_UPDATE_KEY)).filter(|v| !v.is_empty()) {
+        if let Some(v) = cc
+            .storage
+            .and_then(|s| s.get_string(PENDING_UPDATE_KEY))
+            .filter(|v| !v.is_empty())
+        {
             let now_v = update::parse_version(env!("CARGO_PKG_VERSION"));
             if update::parse_version(&v) > now_v {
                 log::error!(target: "eletrosim::atualizacao", "A atualização para a {v} não foi instalada; ainda na {}", env!("CARGO_PKG_VERSION"));
-                updater.notify_failure(format!("a versão {v} não foi instalada. Baixe o instalador e rode à mão."));
+                updater.notify_failure(format!(
+                    "a versão {v} não foi instalada. Baixe o instalador e rode à mão."
+                ));
             } else {
                 log::info!(target: "eletrosim::atualizacao", "Atualização para a {v} instalada");
             }
         }
         let now = chrono::Local::now().timestamp();
         // Só a cópia instalada no Windows procura sozinha (a portátil fica como está).
-        if cfg!(windows) && auto_update && update::is_installed() && now - last_update_check > update::CHECK_INTERVAL_S {
+        if cfg!(windows)
+            && auto_update
+            && update::is_installed()
+            && now - last_update_check > update::CHECK_INTERVAL_S
+        {
             let ctx = cc.egui_ctx.clone();
             updater.check(false, move || ctx.request_repaint());
             last_update_check = now;
@@ -381,8 +450,12 @@ impl App {
         }
         let small_logo = {
             let side = 64;
-            let image = egui::ColorImage::from_rgba_unmultiplied([side, side], &crate::logo::rgba(side as u32));
-            cc.egui_ctx.load_texture("logo-pequeno", image, egui::TextureOptions::LINEAR)
+            let image = egui::ColorImage::from_rgba_unmultiplied(
+                [side, side],
+                &crate::logo::rgba(side as u32),
+            );
+            cc.egui_ctx
+                .load_texture("logo-pequeno", image, egui::TextureOptions::LINEAR)
         };
         App {
             lib,
@@ -430,7 +503,10 @@ impl App {
             edit_before: None,
             ref_edit: String::new(),
             startup_file: args.into_iter().find(|p| p.is_file()),
-            splash: Some(SplashState { start: Instant::now(), logo: splash::logo_texture(&cc.egui_ctx) }),
+            splash: Some(SplashState {
+                start: Instant::now(),
+                logo: splash::logo_texture(&cc.egui_ctx),
+            }),
             tran_dialog: None,
             tran_win: None,
             op_win: None,
@@ -450,15 +526,22 @@ impl App {
         let progress = state.start.elapsed().as_secs_f32() / splash::MIN_SECONDS;
         let last = splash::STEPS[splash::STEPS.len() - 1];
         let step = match (&self.startup_file, splash::step_name(progress.min(1.0))) {
-            (Some(p), s) if s == last => format!("Abrindo {}", p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()),
+            (Some(p), s) if s == last => format!(
+                "Abrindo {}",
+                p.file_name()
+                    .map(|n| n.to_string_lossy().into_owned())
+                    .unwrap_or_default()
+            ),
             (None, s) if s == last => "Pronto".to_owned(),
             (_, name) => name.to_owned(),
         };
         let skip = ctx.input(|i| i.pointer.any_click() || i.key_pressed(Key::Escape));
-        egui::CentralPanel::default().frame(egui::Frame::new()).show(ui, |ui| {
-            let rect = ui.max_rect();
-            splash::paint(ui.painter(), rect, progress, &step, &state.logo, &self.lib);
-        });
+        egui::CentralPanel::default()
+            .frame(egui::Frame::new())
+            .show(ui, |ui| {
+                let rect = ui.max_rect();
+                splash::paint(ui.painter(), rect, progress, &step, &state.logo, &self.lib);
+            });
         if progress < 1.15 && !skip {
             ctx.request_repaint();
             return;
@@ -467,10 +550,16 @@ impl App {
         ctx.send_viewport_cmd(egui::ViewportCommand::Decorations(true));
         ctx.send_viewport_cmd(egui::ViewportCommand::Resizable(true));
         ctx.send_viewport_cmd(egui::ViewportCommand::MinInnerSize(vec2(900.0, 560.0)));
-        let monitor = ctx.input(|i| i.viewport().monitor_size).filter(|m| m.x > 0.0 && m.y > 0.0);
-        let size = monitor.map_or(vec2(1280.0, 800.0), |m| vec2(1280.0f32.min(m.x * 0.9), 800.0f32.min(m.y * 0.85)).max(vec2(900.0, 560.0)));
+        let monitor = ctx
+            .input(|i| i.viewport().monitor_size)
+            .filter(|m| m.x > 0.0 && m.y > 0.0);
+        let size = monitor.map_or(vec2(1280.0, 800.0), |m| {
+            vec2(1280.0f32.min(m.x * 0.9), 800.0f32.min(m.y * 0.85)).max(vec2(900.0, 560.0))
+        });
         if let Some(m) = monitor {
-            ctx.send_viewport_cmd(egui::ViewportCommand::OuterPosition((((m - size) / 2.0).max(vec2(0.0, 0.0))).to_pos2()));
+            ctx.send_viewport_cmd(egui::ViewportCommand::OuterPosition(
+                (((m - size) / 2.0).max(vec2(0.0, 0.0))).to_pos2(),
+            ));
         }
         ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(size));
         ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(true));
@@ -516,7 +605,10 @@ impl App {
                 self.set_message("Esquema novo. Escolha uma peça na biblioteca à esquerda; clique num pino para puxar um fio.");
             }
             Pending::Open => {
-                let mut dlg = rfd::FileDialog::new().set_title("Abrir esquema").add_filter("Esquema EletroSim", &["esim"]).add_filter("Todos os arquivos", &["*"]);
+                let mut dlg = rfd::FileDialog::new()
+                    .set_title("Abrir esquema")
+                    .add_filter("Esquema EletroSim", &["esim"])
+                    .add_filter("Todos os arquivos", &["*"]);
                 if let Some(dir) = self.recents.first().and_then(|p| p.parent()) {
                     dlg = dlg.set_directory(dir);
                 }
@@ -558,9 +650,17 @@ impl App {
                 self.remember(path);
                 log::info!(target: "eletrosim::arquivo", "Aberto {} ({n} peças)", path.display());
                 if missing.is_empty() {
-                    self.set_message(format!("{} aberto. F5 inicia a simulação.", path.file_name().map(|n| n.to_string_lossy()).unwrap_or_default()));
+                    self.set_message(format!(
+                        "{} aberto. F5 inicia a simulação.",
+                        path.file_name()
+                            .map(|n| n.to_string_lossy())
+                            .unwrap_or_default()
+                    ));
                 } else {
-                    let m = format!("Componentes que não estão na biblioteca: {}", missing.join(", "));
+                    let m = format!(
+                        "Componentes que não estão na biblioteca: {}",
+                        missing.join(", ")
+                    );
                     log::warn!(target: "eletrosim::arquivo", "{m}");
                     self.set_message(m);
                 }
@@ -573,12 +673,22 @@ impl App {
     }
 
     fn save(&mut self, save_as: bool) -> bool {
-        let Some(d) = self.doc.as_mut() else { return false };
+        let Some(d) = self.doc.as_mut() else {
+            return false;
+        };
         let path = match (&d.path, save_as) {
             (Some(p), false) => p.clone(),
             _ => {
-                let mut dlg = rfd::FileDialog::new().set_title("Salvar esquema").add_filter("Esquema EletroSim", &["esim"]).set_file_name(format!("{}.esim", sanitize_name(&d.title())));
-                if let Some(dir) = d.path.as_ref().and_then(|p| p.parent()).or_else(|| self.recents.first().and_then(|p| p.parent())) {
+                let mut dlg = rfd::FileDialog::new()
+                    .set_title("Salvar esquema")
+                    .add_filter("Esquema EletroSim", &["esim"])
+                    .set_file_name(format!("{}.esim", sanitize_name(&d.title())));
+                if let Some(dir) = d
+                    .path
+                    .as_ref()
+                    .and_then(|p| p.parent())
+                    .or_else(|| self.recents.first().and_then(|p| p.parent()))
+                {
                     dlg = dlg.set_directory(dir);
                 }
                 match dlg.save_file() {
@@ -624,7 +734,10 @@ impl App {
         self.drag = None;
         if let Tool::Place(id) = &tool {
             if let Ok(cd) = self.lib.get(id) {
-                self.message = format!("{}: clique para colocar · R gira · M espelha · Esc termina", cd.name);
+                self.message = format!(
+                    "{}: clique para colocar · R gira · M espelha · Esc termina",
+                    cd.name
+                );
             }
         } else if tool == Tool::Wire {
             self.message = "Fio: clique nos pontos; termina num pino ou noutro fio (ou com duplo clique / Enter). Esc cancela.".into();
@@ -699,7 +812,12 @@ impl App {
             return;
         }
         let before = d.sch.clone();
-        for inst in d.sch.instances.iter_mut().filter(|i| d.sel_insts.contains(&i.ref_)) {
+        for inst in d
+            .sch
+            .instances
+            .iter_mut()
+            .filter(|i| d.sel_insts.contains(&i.ref_))
+        {
             if mirror {
                 inst.mirror = !inst.mirror;
             } else {
@@ -717,12 +835,27 @@ impl App {
     }
 
     fn copy_selection(&mut self) -> bool {
-        let Some(d) = self.doc.as_ref() else { return false };
+        let Some(d) = self.doc.as_ref() else {
+            return false;
+        };
         if !d.has_selection() {
             return false;
         }
-        let insts: Vec<Instance> = d.sch.instances.iter().filter(|i| d.sel_insts.contains(&i.ref_)).cloned().collect();
-        let wires: Vec<Wire> = d.sch.wires.iter().enumerate().filter(|(k, _)| d.sel_wires.contains(k)).map(|(_, w)| w.clone()).collect();
+        let insts: Vec<Instance> = d
+            .sch
+            .instances
+            .iter()
+            .filter(|i| d.sel_insts.contains(&i.ref_))
+            .cloned()
+            .collect();
+        let wires: Vec<Wire> = d
+            .sch
+            .wires
+            .iter()
+            .enumerate()
+            .filter(|(k, _)| d.sel_wires.contains(k))
+            .map(|(_, w)| w.clone())
+            .collect();
         self.clipboard = Some((insts, wires));
         true
     }
@@ -732,18 +865,32 @@ impl App {
         if self.editing_locked() {
             return;
         }
-        let Some((insts, wires)) = self.clipboard.clone() else { return };
+        let Some((insts, wires)) = self.clipboard.clone() else {
+            return;
+        };
         let Some(d) = self.doc.as_mut() else { return };
         let before = d.sch.clone();
         d.clear_selection();
         for inst in insts {
-            let Ok(cd) = self.lib.get(&inst.part) else { continue };
-            let new = d.sch.add_full(cd, inst.x + dx, inst.y + dy, inst.rotation, inst.mirror, inst.params.clone(), None);
+            let Ok(cd) = self.lib.get(&inst.part) else {
+                continue;
+            };
+            let new = d.sch.add_full(
+                cd,
+                inst.x + dx,
+                inst.y + dy,
+                inst.rotation,
+                inst.mirror,
+                inst.params.clone(),
+                None,
+            );
             let r = new.ref_.clone();
             d.sel_insts.insert(r);
         }
         for w in wires {
-            d.sch.wires.push(Wire { points: w.points.iter().map(|p| (p.0 + dx, p.1 + dy)).collect() });
+            d.sch.wires.push(Wire {
+                points: w.points.iter().map(|p| (p.0 + dx, p.1 + dy)).collect(),
+            });
             d.sel_wires.insert(d.sch.wires.len() - 1);
         }
         d.commit("Colar", before);
@@ -759,14 +906,23 @@ impl App {
 
     /// Microcontroladores do esquema aberto: (referência, peça, firmware como está no esquema).
     fn mcus(&self) -> Vec<(String, String, String)> {
-        let Some(d) = self.doc.as_ref() else { return vec![] };
+        let Some(d) = self.doc.as_ref() else {
+            return vec![];
+        };
         d.sch
             .instances
             .iter()
             .filter_map(|i| {
                 let cd = self.lib.get(&i.part).ok()?;
                 let fw = cd.param("firmware")?;
-                Some((i.ref_.clone(), i.part.clone(), i.params.get("firmware").cloned().unwrap_or_else(|| fw.default.clone())))
+                Some((
+                    i.ref_.clone(),
+                    i.part.clone(),
+                    i.params
+                        .get("firmware")
+                        .cloned()
+                        .unwrap_or_else(|| fw.default.clone()),
+                ))
             })
             .collect()
     }
@@ -780,8 +936,14 @@ impl App {
         if p.is_absolute() {
             return Some(p.to_path_buf());
         }
-        let base = self.doc.as_ref().and_then(|d| d.sch.base_dir.clone()).or_else(|| std::env::current_dir().ok())?;
-        Some(crate::schematic::absolute(&base.join(fw.replace('\\', "/"))))
+        let base = self
+            .doc
+            .as_ref()
+            .and_then(|d| d.sch.base_dir.clone())
+            .or_else(|| std::env::current_dir().ok())?;
+        Some(crate::schematic::absolute(
+            &base.join(fw.replace('\\', "/")),
+        ))
     }
 
     fn restart_sim(&mut self) {
@@ -790,7 +952,9 @@ impl App {
     }
 
     fn poll_bridge(&mut self, ctx: &egui::Context) {
-        let Some(rx) = self.bridge.as_ref() else { return };
+        let Some(rx) = self.bridge.as_ref() else {
+            return;
+        };
         let reqs: Vec<crate::bridge::Request> = rx.try_iter().collect();
         for req in reqs {
             let answer = self.handle_bridge(ctx, &req.body);
@@ -807,7 +971,11 @@ impl App {
         let err = |m: String| json!({"ok": false, "erro": m});
         match body.get("cmd").and_then(Value::as_str).unwrap_or("") {
             "status" => {
-                let mcus: Vec<Value> = self.mcus().into_iter().map(|(r, p, f)| json!({"ref": r, "peca": p, "firmware": f})).collect();
+                let mcus: Vec<Value> = self
+                    .mcus()
+                    .into_iter()
+                    .map(|(r, p, f)| json!({"ref": r, "peca": p, "firmware": f}))
+                    .collect();
                 json!({"ok": true, "versao": env!("CARGO_PKG_VERSION"),
                        "esquema": self.doc.as_ref().and_then(|d| d.path.as_ref()).map(|p| p.display().to_string()),
                        "simulando": self.live.is_some(), "microcontroladores": mcus})
@@ -817,24 +985,48 @@ impl App {
                 json!({"ok": true, "mensagem": "Simulação parada."})
             }
             "carregar" => {
-                let Some(fw) = body.get("firmware").and_then(Value::as_str).map(PathBuf::from) else { return err("falta o campo firmware".into()) };
+                let Some(fw) = body
+                    .get("firmware")
+                    .and_then(Value::as_str)
+                    .map(PathBuf::from)
+                else {
+                    return err("falta o campo firmware".into());
+                };
                 let fw = crate::schematic::absolute(&fw);
                 if !fw.is_file() {
                     return err(format!("o arquivo {} não existe", fw.display()));
                 }
-                let ext = fw.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+                let ext = fw
+                    .extension()
+                    .map(|e| e.to_string_lossy().to_lowercase())
+                    .unwrap_or_default();
                 if !["hex", "c"].contains(&ext.as_str()) {
-                    return err(format!("o EletroSim ainda não simula arquivos .{ext}; mande um .hex (ou .c para o PIC)"));
+                    return err(format!(
+                        "o EletroSim ainda não simula arquivos .{ext}; mande um .hex (ou .c para o PIC)"
+                    ));
                 }
-                if let Some(esq) = body.get("esquema").and_then(Value::as_str).filter(|s| !s.is_empty()) {
+                if let Some(esq) = body
+                    .get("esquema")
+                    .and_then(Value::as_str)
+                    .filter(|s| !s.is_empty())
+                {
                     let esq = crate::schematic::absolute(Path::new(esq));
-                    let same = self.doc.as_ref().and_then(|d| d.path.as_ref()).is_some_and(|p| crate::schematic::absolute(p) == esq);
+                    let same = self
+                        .doc
+                        .as_ref()
+                        .and_then(|d| d.path.as_ref())
+                        .is_some_and(|p| crate::schematic::absolute(p) == esq);
                     if !same {
                         if self.is_dirty() {
                             return err("o esquema aberto tem alterações não salvas; salve antes de abrir outro".into());
                         }
                         self.open_path(&esq);
-                        if self.doc.as_ref().and_then(|d| d.path.as_ref()).is_none_or(|p| crate::schematic::absolute(p) != esq) {
+                        if self
+                            .doc
+                            .as_ref()
+                            .and_then(|d| d.path.as_ref())
+                            .is_none_or(|p| crate::schematic::absolute(p) != esq)
+                        {
                             return err(format!("não foi possível abrir {}", esq.display()));
                         }
                     }
@@ -843,7 +1035,10 @@ impl App {
                     return err("nenhum esquema aberto; abra o esquema com o microcontrolador ou mande o campo esquema".into());
                 }
                 let mcus = self.mcus();
-                let want = body.get("ref").and_then(Value::as_str).filter(|s| !s.is_empty());
+                let want = body
+                    .get("ref")
+                    .and_then(Value::as_str)
+                    .filter(|s| !s.is_empty());
                 let target = match want {
                     Some(r) => match mcus.iter().find(|(m, _, _)| m.eq_ignore_ascii_case(r)) {
                         Some(m) => m.0.clone(),
@@ -852,32 +1047,56 @@ impl App {
                     None => match mcus.as_slice() {
                         [one] => one.0.clone(),
                         [] => return err("o esquema não tem microcontrolador".into()),
-                        _ => return err(format!("o esquema tem {} microcontroladores; diga qual com ref", mcus.len())),
+                        _ => {
+                            return err(format!(
+                                "o esquema tem {} microcontroladores; diga qual com ref",
+                                mcus.len()
+                            ));
+                        }
                     },
                 };
                 let d = self.doc.as_mut().unwrap();
                 let before = d.sch.clone();
                 if let Some(inst) = d.sch.find_mut(&target) {
-                    inst.params.insert("firmware".into(), fw.display().to_string());
+                    inst.params
+                        .insert("firmware".into(), fw.display().to_string());
                 }
                 if d.sch != before {
                     d.commit("Firmware", before);
                 }
-                self.fw_watch.insert(fw.clone(), std::fs::metadata(&fw).and_then(|m| m.modified()).ok());
+                self.fw_watch.insert(
+                    fw.clone(),
+                    std::fs::metadata(&fw).and_then(|m| m.modified()).ok(),
+                );
                 self.page = Page::Editor;
                 ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
-                let name = fw.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+                let name = fw
+                    .file_name()
+                    .map(|n| n.to_string_lossy().to_string())
+                    .unwrap_or_default();
                 let simulate = body.get("simular").and_then(Value::as_bool).unwrap_or(true);
                 if simulate {
                     self.restart_sim();
                     if self.live.is_none() {
-                        return err(format!("firmware carregado em {target}, mas a simulação não começou: {}", self.message));
+                        return err(format!(
+                            "firmware carregado em {target}, mas a simulação não começou: {}",
+                            self.message
+                        ));
                     }
                 }
-                self.message = format!("Firmware {name} recebido em {target}{}.", if simulate { "; simulação iniciada" } else { "" });
+                self.message = format!(
+                    "Firmware {name} recebido em {target}{}.",
+                    if simulate {
+                        "; simulação iniciada"
+                    } else {
+                        ""
+                    }
+                );
                 json!({"ok": true, "ref": target, "mensagem": self.message})
             }
-            other => err(format!("comando desconhecido: {other:?} (use carregar, status ou parar)")),
+            other => err(format!(
+                "comando desconhecido: {other:?} (use carregar, status ou parar)"
+            )),
         }
     }
 
@@ -887,7 +1106,11 @@ impl App {
             return;
         }
         self.fw_checked = Instant::now();
-        let paths: Vec<PathBuf> = self.mcus().iter().filter_map(|(_, _, f)| self.firmware_path(f)).collect();
+        let paths: Vec<PathBuf> = self
+            .mcus()
+            .iter()
+            .filter_map(|(_, _, f)| self.firmware_path(f))
+            .collect();
         if paths.is_empty() {
             return;
         }
@@ -900,7 +1123,10 @@ impl App {
             }
         }
         if let Some(p) = changed {
-            let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+            let name = p
+                .file_name()
+                .map(|n| n.to_string_lossy().to_string())
+                .unwrap_or_default();
             if self.live.is_some() {
                 log::info!(target: "eletrosim::ponte", "Firmware {name} mudou; reiniciando a simulação");
                 self.restart_sim();
@@ -918,7 +1144,11 @@ impl App {
         if let Some(l) = self.live.as_mut() {
             l.paused = !l.paused;
             self.last_tick = Instant::now();
-            self.message = if l.paused { "Simulação pausada (F5 continua).".into() } else { "Simulação em andamento.".into() };
+            self.message = if l.paused {
+                "Simulação pausada (F5 continua).".into()
+            } else {
+                "Simulação em andamento.".into()
+            };
             return;
         }
         let Some(d) = self.doc.as_mut() else { return };
@@ -935,7 +1165,10 @@ impl App {
                     }
                 }
                 log::info!(target: "eletrosim::simulacao", "Simulação iniciada (passo {})", format_value(l.dt, "s", 3));
-                self.message = format!("Simulação iniciada (passo {}). Clique nas chaves, botões e potenciômetros.", format_value(l.dt, "s", 3));
+                self.message = format!(
+                    "Simulação iniciada (passo {}). Clique nas chaves, botões e potenciômetros.",
+                    format_value(l.dt, "s", 3)
+                );
                 self.live = Some(l);
                 self.last_tick = Instant::now();
             }
@@ -973,19 +1206,38 @@ impl App {
 
     /// Clique numa peça interativa durante a simulação.
     fn interact(&mut self, ref_: &str, button: u8, pressed: bool, at: Option<(f32, f32)>) {
-        let (Some(d), Some(l)) = (self.doc.as_mut(), self.live.as_mut()) else { return };
+        let (Some(d), Some(l)) = (self.doc.as_mut(), self.live.as_mut()) else {
+            return;
+        };
         let Some(inst) = d.sch.find(ref_) else { return };
-        let Ok(cd) = self.lib.get(&inst.part) else { return };
+        let Ok(cd) = self.lib.get(&inst.part) else {
+            return;
+        };
         // teclado matricial: cada tecla é um parâmetro, achado pelo ponto do clique
-        if cd.interactive.as_ref().and_then(|i| i.get("type")).and_then(Value::as_str) == Some("keypad") {
+        if cd
+            .interactive
+            .as_ref()
+            .and_then(|i| i.get("type"))
+            .and_then(Value::as_str)
+            == Some("keypad")
+        {
             let (param, value) = if pressed && button == 0 {
                 let Some((wx, wy)) = at else { return };
-                let (lx, ly) = crate::schematic::untransform_point(wx - inst.x as f32, wy - inst.y as f32, inst.rotation, inst.mirror);
-                let Some(p) = live::keypad_key(cd, lx, ly) else { return };
+                let (lx, ly) = crate::schematic::untransform_point(
+                    wx - inst.x as f32,
+                    wy - inst.y as f32,
+                    inst.rotation,
+                    inst.mirror,
+                );
+                let Some(p) = live::keypad_key(cd, lx, ly) else {
+                    return;
+                };
                 self.held_key = Some((ref_.to_string(), p.clone()));
                 (p, "1")
             } else if !pressed {
-                let Some((r, p)) = self.held_key.take() else { return };
+                let Some((r, p)) = self.held_key.take() else {
+                    return;
+                };
                 if r != ref_ {
                     return;
                 }
@@ -1002,9 +1254,24 @@ impl App {
             }
             return;
         }
-        let Some(param) = cd.interactive.as_ref().and_then(|i| i.get("param")).and_then(Value::as_str).map(String::from) else { return };
-        let cur = inst.params.get(&param).cloned().or_else(|| cd.param(&param).map(|p| p.default.clone())).unwrap_or_default();
-        let Some(new) = live::interact_value(cd, &cur, button, pressed) else { return };
+        let Some(param) = cd
+            .interactive
+            .as_ref()
+            .and_then(|i| i.get("param"))
+            .and_then(Value::as_str)
+            .map(String::from)
+        else {
+            return;
+        };
+        let cur = inst
+            .params
+            .get(&param)
+            .cloned()
+            .or_else(|| cd.param(&param).map(|p| p.default.clone()))
+            .unwrap_or_default();
+        let Some(new) = live::interact_value(cd, &cur, button, pressed) else {
+            return;
+        };
         if new == cur {
             return;
         }
@@ -1055,7 +1322,12 @@ impl App {
             }
         };
         let title = d.title();
-        let Some(path) = rfd::FileDialog::new().set_title("Exportar netlist SPICE").add_filter("Netlist SPICE", &["cir", "sp", "net"]).set_file_name(format!("{}.cir", sanitize_name(&title))).save_file() else {
+        let Some(path) = rfd::FileDialog::new()
+            .set_title("Exportar netlist SPICE")
+            .add_filter("Netlist SPICE", &["cir", "sp", "net"])
+            .set_file_name(format!("{}.cir", sanitize_name(&title)))
+            .save_file()
+        else {
             return;
         };
         match std::fs::write(&path, export::to_spice(&net, &title, None)) {
@@ -1074,7 +1346,9 @@ impl App {
 
     fn shortcuts(&mut self, ctx: &egui::Context) {
         let typing = ctx.egui_wants_keyboard_input();
-        let sc = |m: Modifiers, k: Key| ctx.input_mut(|i| i.consume_shortcut(&KeyboardShortcut::new(m, k)));
+        let sc = |m: Modifiers, k: Key| {
+            ctx.input_mut(|i| i.consume_shortcut(&KeyboardShortcut::new(m, k)))
+        };
         if sc(Modifiers::COMMAND, Key::N) {
             self.request(ctx, Pending::New);
         }
@@ -1166,8 +1440,17 @@ impl App {
 
     fn tran_defaults(&self) -> TranDialog {
         let s = self.doc.as_ref().map(|d| &d.sch.settings);
-        let get = |k: &str, def: &str| s.and_then(|s| s.get(k)).map(crate::library::value_text).filter(|v| !v.is_empty()).unwrap_or_else(|| def.into());
-        TranDialog { tstop: get("tran_tstop", "10m"), step: get("tran_step", "auto"), uic: false }
+        let get = |k: &str, def: &str| {
+            s.and_then(|s| s.get(k))
+                .map(crate::library::value_text)
+                .filter(|v| !v.is_empty())
+                .unwrap_or_else(|| def.into())
+        };
+        TranDialog {
+            tstop: get("tran_tstop", "10m"),
+            step: get("tran_step", "auto"),
+            uic: false,
+        }
     }
 
     // ------------------------------------------------------------------ fios
@@ -1315,38 +1598,120 @@ impl App {
             ui.spacing_mut().item_spacing.x = 2.0;
             ui.add_space(6.0);
             let running = self.live.is_some();
-            if strip_button(ui, Glyph::Select, "Selecionar", "Selecionar e mover (V)", self.tool == Tool::Select, true).clicked() {
+            if strip_button(
+                ui,
+                Glyph::Select,
+                "Selecionar",
+                "Selecionar e mover (V)",
+                self.tool == Tool::Select,
+                true,
+            )
+            .clicked()
+            {
                 self.set_tool(Tool::Select);
             }
-            if strip_button(ui, Glyph::Wire, "Fio", "Desenhar fio (W)", self.tool == Tool::Wire, !running).clicked() {
+            if strip_button(
+                ui,
+                Glyph::Wire,
+                "Fio",
+                "Desenhar fio (W)",
+                self.tool == Tool::Wire,
+                !running,
+            )
+            .clicked()
+            {
                 self.set_tool(Tool::Wire);
             }
-            if strip_button(ui, Glyph::Rotate, "Girar", "Girar 90° (R)", false, !running).clicked() {
+            if strip_button(ui, Glyph::Rotate, "Girar", "Girar 90° (R)", false, !running).clicked()
+            {
                 self.rotate_selection(false);
             }
-            if strip_button(ui, Glyph::Mirror, "Espelhar", "Espelhar (M)", false, !running).clicked() {
+            if strip_button(
+                ui,
+                Glyph::Mirror,
+                "Espelhar",
+                "Espelhar (M)",
+                false,
+                !running,
+            )
+            .clicked()
+            {
                 self.rotate_selection(true);
             }
-            if strip_button(ui, Glyph::Delete, "Apagar", "Apagar a seleção (Delete)", false, !running).clicked() {
+            if strip_button(
+                ui,
+                Glyph::Delete,
+                "Apagar",
+                "Apagar a seleção (Delete)",
+                false,
+                !running,
+            )
+            .clicked()
+            {
                 self.delete_selection();
             }
             strip_separator(ui);
-            if strip_button(ui, Glyph::Dc, "Ponto de operação", "Tensões e correntes em regime (F8)", false, true).clicked() {
+            if strip_button(
+                ui,
+                Glyph::Dc,
+                "Ponto de operação",
+                "Tensões e correntes em regime (F8)",
+                false,
+                true,
+            )
+            .clicked()
+            {
                 self.run_op();
             }
-            if strip_button(ui, Glyph::Wave, "Transiente", "Formas de onda no tempo (F9)", false, true).clicked() {
+            if strip_button(
+                ui,
+                Glyph::Wave,
+                "Transiente",
+                "Formas de onda no tempo (F9)",
+                false,
+                true,
+            )
+            .clicked()
+            {
                 self.tran_dialog = Some(self.tran_defaults());
             }
-            if strip_button(ui, Glyph::Check, "Verificar", "Verificação elétrica: terra, pinos soltos, curtos (F7)", false, true).clicked() {
+            if strip_button(
+                ui,
+                Glyph::Check,
+                "Verificar",
+                "Verificação elétrica: terra, pinos soltos, curtos (F7)",
+                false,
+                true,
+            )
+            .clicked()
+            {
                 self.run_erc();
             }
-            if strip_button(ui, Glyph::List, "Materiais", "Lista de materiais", false, true).clicked() {
+            if strip_button(
+                ui,
+                Glyph::List,
+                "Materiais",
+                "Lista de materiais",
+                false,
+                true,
+            )
+            .clicked()
+            {
                 if let Some(d) = &self.doc {
                     self.bom_win = Some(analysis::bom(&d.sch, &self.lib));
                 }
             }
             strip_separator(ui);
-            if strip_button(ui, Glyph::Fit, "", "Enquadrar: mostrar o esquema inteiro (F)", false, true).clicked() {
+            if strip_button(
+                ui,
+                Glyph::Fit,
+                "",
+                "Enquadrar: mostrar o esquema inteiro (F)",
+                false,
+                true,
+            )
+            .clicked()
+            {
                 self.fit();
             }
             // Controles da simulação à direita. A ordem é invertida (direita para a esquerda)
@@ -1354,14 +1719,30 @@ impl App {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 ui.spacing_mut().item_spacing.x = 2.0;
                 ui.add_space(6.0);
-                let settings = strip_button(ui, Glyph::Gear, "Ajustes", "Passo e velocidade da simulação", self.settings_open, !running);
+                let settings = strip_button(
+                    ui,
+                    Glyph::Gear,
+                    "Ajustes",
+                    "Passo e velocidade da simulação",
+                    self.settings_open,
+                    !running,
+                );
                 if settings.clicked() {
                     self.settings_open = !self.settings_open;
                 }
                 ui.add_space(4.0);
                 self.sim_clock(ui);
                 ui.add_space(4.0);
-                if strip_button(ui, Glyph::Stop, "Parar", "Parar a simulação (Shift+F5)", false, running).clicked() {
+                if strip_button(
+                    ui,
+                    Glyph::Stop,
+                    "Parar",
+                    "Parar a simulação (Shift+F5)",
+                    false,
+                    running,
+                )
+                .clicked()
+                {
                     self.stop_sim();
                 }
                 let paused = self.live.as_ref().is_some_and(|l| l.paused);
@@ -1370,7 +1751,11 @@ impl App {
                 } else if paused {
                     (Glyph::Play, "Continuar", "Continuar a simulação (F5)")
                 } else {
-                    (Glyph::Play, "Simular", "Simulação interativa em tempo real (F5)")
+                    (
+                        Glyph::Play,
+                        "Simular",
+                        "Simulação interativa em tempo real (F5)",
+                    )
                 };
                 if strip_button(ui, g, label, tip, running && !paused, true).clicked() {
                     self.start_sim();
@@ -1385,13 +1770,34 @@ impl App {
         let (rect, resp) = ui.allocate_exact_size(vec2(112.0, 26.0), Sense::hover());
         let p = ui.painter();
         p.rect_filled(rect, 5.0, theme::FIELD);
-        p.rect_stroke(rect, 5.0, egui::Stroke::new(1.0, theme::RIBBON_LINE), egui::StrokeKind::Inside);
+        p.rect_stroke(
+            rect,
+            5.0,
+            egui::Stroke::new(1.0, theme::RIBBON_LINE),
+            egui::StrokeKind::Inside,
+        );
         let font = FontId::monospace(12.5);
-        p.text(rect.left_center() + vec2(8.0, 0.0), egui::Align2::LEFT_CENTER, "t", font.clone(), theme::TEXT_MUTED);
+        p.text(
+            rect.left_center() + vec2(8.0, 0.0),
+            egui::Align2::LEFT_CENTER,
+            "t",
+            font.clone(),
+            theme::TEXT_MUTED,
+        );
         match &self.live {
             Some(l) => {
-                let color = if l.paused { theme::WARNING } else { theme::LIVE_TEXT };
-                p.text(rect.right_center() - vec2(8.0, 0.0), egui::Align2::RIGHT_CENTER, clock_text(l.sim.t), font, color);
+                let color = if l.paused {
+                    theme::WARNING
+                } else {
+                    theme::LIVE_TEXT
+                };
+                p.text(
+                    rect.right_center() - vec2(8.0, 0.0),
+                    egui::Align2::RIGHT_CENTER,
+                    clock_text(l.sim.t),
+                    font,
+                    color,
+                );
                 let pct = (l.ratio * 100.0).round();
                 resp.on_hover_text(format!(
                     "Tempo simulado. Passo {} · velocidade {}× · {pct:.0}% do tempo real no último quadro",
@@ -1400,7 +1806,13 @@ impl App {
                 ));
             }
             None => {
-                p.text(rect.right_center() - vec2(8.0, 0.0), egui::Align2::RIGHT_CENTER, "parado", font, theme::DISABLED);
+                p.text(
+                    rect.right_center() - vec2(8.0, 0.0),
+                    egui::Align2::RIGHT_CENTER,
+                    "parado",
+                    font,
+                    theme::DISABLED,
+                );
                 resp.on_hover_text("Tempo simulado (aparece ao simular, F5)");
             }
         }
@@ -1412,18 +1824,28 @@ impl App {
         }
         let mut open = true;
         let mut pick = None;
-        egui::Window::new("Exemplos").open(&mut open).collapsible(false).default_size([460.0, 420.0]).anchor(Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
-            if self.examples.is_empty() {
-                ui.label(RichText::new("A pasta de exemplos não foi encontrada.").color(theme::TEXT_MUTED));
-            }
-            egui::ScrollArea::vertical().auto_shrink([false, true]).show(ui, |ui| {
-                for p in &self.examples {
-                    if file_row(ui, &example_title(p), &example_subtitle(p)).clicked() {
-                        pick = Some(p.clone());
-                    }
+        egui::Window::new("Exemplos")
+            .open(&mut open)
+            .collapsible(false)
+            .default_size([460.0, 420.0])
+            .anchor(Align2::CENTER_CENTER, [0.0, 0.0])
+            .show(ctx, |ui| {
+                if self.examples.is_empty() {
+                    ui.label(
+                        RichText::new("A pasta de exemplos não foi encontrada.")
+                            .color(theme::TEXT_MUTED),
+                    );
                 }
+                egui::ScrollArea::vertical()
+                    .auto_shrink([false, true])
+                    .show(ui, |ui| {
+                        for p in &self.examples {
+                            if file_row(ui, &example_title(p), &example_subtitle(p)).clicked() {
+                                pick = Some(p.clone());
+                            }
+                        }
+                    });
             });
-        });
         if let Some(p) = pick {
             self.examples_open = false;
             self.request(ctx, Pending::OpenPath(p));
@@ -1434,10 +1856,20 @@ impl App {
 
     /// Escolhe um .json de peça, lê, valida e roda as bancadas antes de oferecer a importação.
     fn pick_import(&mut self) {
-        let Some(path) = rfd::FileDialog::new().set_title("Importar componente").add_filter("Componente EletroSim", &["json"]).pick_file() else {
+        let Some(path) = rfd::FileDialog::new()
+            .set_title("Importar componente")
+            .add_filter("Componente EletroSim", &["json"])
+            .pick_file()
+        else {
             return;
         };
-        let mut win = ImportWin { path: path.clone(), def: None, errors: Vec::new(), tests: Vec::new(), replaces: None };
+        let mut win = ImportWin {
+            path: path.clone(),
+            def: None,
+            errors: Vec::new(),
+            tests: Vec::new(),
+            replaces: None,
+        };
         match crate::library::load_definition(&path) {
             Ok(d) => {
                 win.tests = crate::testbench::run_tests(&d);
@@ -1446,16 +1878,28 @@ impl App {
                 }
                 win.def = Some(d);
             }
-            Err(e) => win.errors = e.lines().map(|l| l.trim_start_matches(['-', ' ']).to_string()).filter(|l| !l.is_empty()).collect(),
+            Err(e) => {
+                win.errors = e
+                    .lines()
+                    .map(|l| l.trim_start_matches(['-', ' ']).to_string())
+                    .filter(|l| !l.is_empty())
+                    .collect()
+            }
         }
         self.import_win = Some(win);
     }
 
     fn import_window(&mut self, ctx: &egui::Context) {
-        let Some(win) = self.import_win.as_ref() else { return };
+        let Some(win) = self.import_win.as_ref() else {
+            return;
+        };
         let mut open = true;
         let mut accept = false;
-        let file = win.path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+        let file = win
+            .path
+            .file_name()
+            .map(|n| n.to_string_lossy().to_string())
+            .unwrap_or_default();
         egui::Window::new("Importar componente").open(&mut open).collapsible(false).resizable(true).default_width(520.0).anchor(Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
             ui.label(RichText::new(&file).monospace().color(theme::TEXT_MUTED));
             ui.add_space(4.0);
@@ -1514,19 +1958,27 @@ impl App {
             let d = win.def.unwrap();
             match crate::library::user_dir() {
                 Some(dir) => {
-                    let dest = dir.join("importados").join(format!("{}.json", sanitize_name(&d.id)));
-                    let res = std::fs::create_dir_all(dest.parent().unwrap()).and_then(|_| std::fs::copy(&win.path, &dest));
+                    let dest = dir
+                        .join("importados")
+                        .join(format!("{}.json", sanitize_name(&d.id)));
+                    let res = std::fs::create_dir_all(dest.parent().unwrap())
+                        .and_then(|_| std::fs::copy(&win.path, &dest));
                     match res {
                         Ok(_) => {
                             self.lib.reload();
                             self.palette_filter = d.id.clone();
-                            self.message = format!("{} adicionado à biblioteca ({}).", d.name, dest.display());
+                            self.message =
+                                format!("{} adicionado à biblioteca ({}).", d.name, dest.display());
                             log::info!(target: "eletrosim::biblioteca", "componente importado: {} -> {}", d.id, dest.display());
                         }
-                        Err(e) => log::error!(target: "eletrosim::biblioteca", "não foi possível copiar {}: {e}", win.path.display()),
+                        Err(e) => {
+                            log::error!(target: "eletrosim::biblioteca", "não foi possível copiar {}: {e}", win.path.display())
+                        }
                     }
                 }
-                None => log::error!(target: "eletrosim::biblioteca", "pasta de componentes do usuário não encontrada"),
+                None => {
+                    log::error!(target: "eletrosim::biblioteca", "pasta de componentes do usuário não encontrada")
+                }
             }
         } else if !open {
             self.import_win = None;
@@ -1539,24 +1991,54 @@ impl App {
         }
         let Some(d) = self.doc.as_mut() else { return };
         let mut open = true;
-        egui::Window::new("Ajustes da simulação").open(&mut open).resizable(false).collapsible(false).default_pos([300.0, 120.0]).show(ctx, |ui| {
-            let mut dt = d.sch.settings.get("dt").map(crate::library::value_text).unwrap_or_else(|| "auto".into());
-            let mut speed = d.sch.settings.get("speed").map(crate::library::value_text).unwrap_or_else(|| "1".into());
-            egui::Grid::new("ajustes").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
-                ui.label("Passo de tempo");
-                let a = ui.add(TextEdit::singleline(&mut dt).desired_width(90.0)).on_hover_text("auto, ou um valor como 10u (10 µs)");
-                ui.end_row();
-                ui.label("Velocidade");
-                let b = ui.add(TextEdit::singleline(&mut speed).desired_width(90.0)).on_hover_text("1 = tempo real; 0.1 = dez vezes mais devagar");
-                ui.end_row();
-                if a.changed() || b.changed() {
-                    d.sch.settings.insert("dt".into(), Value::String(dt.clone()));
-                    d.sch.settings.insert("speed".into(), Value::String(speed.clone()));
-                    d.touched();
-                }
+        egui::Window::new("Ajustes da simulação")
+            .open(&mut open)
+            .resizable(false)
+            .collapsible(false)
+            .default_pos([300.0, 120.0])
+            .show(ctx, |ui| {
+                let mut dt = d
+                    .sch
+                    .settings
+                    .get("dt")
+                    .map(crate::library::value_text)
+                    .unwrap_or_else(|| "auto".into());
+                let mut speed = d
+                    .sch
+                    .settings
+                    .get("speed")
+                    .map(crate::library::value_text)
+                    .unwrap_or_else(|| "1".into());
+                egui::Grid::new("ajustes")
+                    .num_columns(2)
+                    .spacing([12.0, 6.0])
+                    .show(ui, |ui| {
+                        ui.label("Passo de tempo");
+                        let a = ui
+                            .add(TextEdit::singleline(&mut dt).desired_width(90.0))
+                            .on_hover_text("auto, ou um valor como 10u (10 µs)");
+                        ui.end_row();
+                        ui.label("Velocidade");
+                        let b = ui
+                            .add(TextEdit::singleline(&mut speed).desired_width(90.0))
+                            .on_hover_text("1 = tempo real; 0.1 = dez vezes mais devagar");
+                        ui.end_row();
+                        if a.changed() || b.changed() {
+                            d.sch
+                                .settings
+                                .insert("dt".into(), Value::String(dt.clone()));
+                            d.sch
+                                .settings
+                                .insert("speed".into(), Value::String(speed.clone()));
+                            d.touched();
+                        }
+                    });
+                ui.label(
+                    RichText::new("Valem a partir da próxima simulação (F5).")
+                        .size(11.5)
+                        .color(theme::TEXT_MUTED),
+                );
             });
-            ui.label(RichText::new("Valem a partir da próxima simulação (F5).").size(11.5).color(theme::TEXT_MUTED));
-        });
         self.settings_open = open;
     }
 
@@ -1566,33 +2048,51 @@ impl App {
         ui.add_space(6.0);
         ui.horizontal(|ui| {
             ui.label(RichText::new("Componentes").strong());
-            ui.label(RichText::new(format!("{}", self.lib.parts.len())).color(theme::TEXT_MUTED).size(11.0));
+            ui.label(
+                RichText::new(format!("{}", self.lib.parts.len()))
+                    .color(theme::TEXT_MUTED)
+                    .size(11.0),
+            );
         });
-        ui.add(TextEdit::singleline(&mut self.palette_filter).hint_text("Procurar (nome, palavra-chave)…").desired_width(f32::INFINITY));
+        ui.add(
+            TextEdit::singleline(&mut self.palette_filter)
+                .hint_text("Procurar (nome, palavra-chave)…")
+                .desired_width(f32::INFINITY),
+        );
         ui.add_space(4.0);
         let filter = self.palette_filter.trim().to_lowercase();
         let running = self.live.is_some();
         let mut pick: Option<String> = None;
-        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-            let groups: Vec<(String, Vec<&ComponentDef>)> = if filter.is_empty() {
-                self.lib.categories().into_iter().collect()
-            } else {
-                vec![("Resultados".to_string(), self.lib.search(&filter))]
-            };
-            for (cat, parts) in groups {
-                let header = egui::CollapsingHeader::new(RichText::new(&cat).strong().size(12.5)).id_salt(&cat).default_open(true).open(if filter.is_empty() { None } else { Some(true) });
-                header.show(ui, |ui| {
-                    for cd in parts {
-                        let active = matches!(&self.tool, Tool::Place(id) if id == &cd.id);
-                        let resp = palette_row(ui, cd, active, !running);
-                        let resp = resp.on_hover_text(if cd.description.is_empty() { cd.name.clone() } else { format!("{}\n\n{}", cd.name, cd.description) });
-                        if resp.clicked() && !running {
-                            pick = Some(cd.id.clone());
+        egui::ScrollArea::vertical()
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                let groups: Vec<(String, Vec<&ComponentDef>)> = if filter.is_empty() {
+                    self.lib.categories().into_iter().collect()
+                } else {
+                    vec![("Resultados".to_string(), self.lib.search(&filter))]
+                };
+                for (cat, parts) in groups {
+                    let header =
+                        egui::CollapsingHeader::new(RichText::new(&cat).strong().size(12.5))
+                            .id_salt(&cat)
+                            .default_open(true)
+                            .open(if filter.is_empty() { None } else { Some(true) });
+                    header.show(ui, |ui| {
+                        for cd in parts {
+                            let active = matches!(&self.tool, Tool::Place(id) if id == &cd.id);
+                            let resp = palette_row(ui, cd, active, !running);
+                            let resp = resp.on_hover_text(if cd.description.is_empty() {
+                                cd.name.clone()
+                            } else {
+                                format!("{}\n\n{}", cd.name, cd.description)
+                            });
+                            if resp.clicked() && !running {
+                                pick = Some(cd.id.clone());
+                            }
                         }
-                    }
-                });
-            }
-        });
+                    });
+                }
+            });
         if let Some(id) = pick {
             self.place_rotation = 0;
             self.place_mirror = false;
@@ -1609,22 +2109,36 @@ impl App {
         if !d.has_selection() {
             ui.add_space(6.0);
             ui.label(RichText::new("Propriedades").strong().size(15.0));
-            ui.label(RichText::new("Clique numa peça ou num fio para ver e mudar os valores.").color(theme::TEXT_MUTED).size(12.0));
+            ui.label(
+                RichText::new("Clique numa peça ou num fio para ver e mudar os valores.")
+                    .color(theme::TEXT_MUTED)
+                    .size(12.0),
+            );
             ui.add_space(10.0);
             ui.label(RichText::new("Esquema").strong());
-            egui::Grid::new("resumo").num_columns(2).spacing([12.0, 4.0]).show(ui, |ui| {
-                ui.label(RichText::new("Peças").color(theme::TEXT_MUTED));
-                ui.label(d.sch.instances.len().to_string());
-                ui.end_row();
-                ui.label(RichText::new("Fios").color(theme::TEXT_MUTED));
-                ui.label(d.sch.wires.len().to_string());
-                ui.end_row();
-                if let Some(p) = &d.path {
-                    ui.label(RichText::new("Arquivo").color(theme::TEXT_MUTED));
-                    ui.label(RichText::new(p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default()).size(12.0));
+            egui::Grid::new("resumo")
+                .num_columns(2)
+                .spacing([12.0, 4.0])
+                .show(ui, |ui| {
+                    ui.label(RichText::new("Peças").color(theme::TEXT_MUTED));
+                    ui.label(d.sch.instances.len().to_string());
                     ui.end_row();
-                }
-            });
+                    ui.label(RichText::new("Fios").color(theme::TEXT_MUTED));
+                    ui.label(d.sch.wires.len().to_string());
+                    ui.end_row();
+                    if let Some(p) = &d.path {
+                        ui.label(RichText::new("Arquivo").color(theme::TEXT_MUTED));
+                        ui.label(
+                            RichText::new(
+                                p.file_name()
+                                    .map(|n| n.to_string_lossy().into_owned())
+                                    .unwrap_or_default(),
+                            )
+                            .size(12.0),
+                        );
+                        ui.end_row();
+                    }
+                });
             if let Some(desc) = d.sch.settings.get("description").and_then(Value::as_str) {
                 ui.add_space(8.0);
                 ui.label(RichText::new(desc).color(theme::TEXT_MUTED).size(12.0));
@@ -1632,122 +2146,185 @@ impl App {
             if let Some(l) = &self.live {
                 ui.add_space(10.0);
                 ui.label(RichText::new("Simulação").strong());
-                egui::Grid::new("sim_resumo").num_columns(2).spacing([12.0, 4.0]).show(ui, |ui| {
-                    ui.label(RichText::new("Tempo").color(theme::TEXT_MUTED));
-                    ui.label(RichText::new(format_value(l.sim.t, "s", 4)).monospace().color(theme::LIVE_TEXT));
-                    ui.end_row();
-                    ui.label(RichText::new("Passo").color(theme::TEXT_MUTED));
-                    ui.label(RichText::new(format_value(l.dt, "s", 3)).monospace());
-                    ui.end_row();
-                    ui.label(RichText::new("Ritmo").color(theme::TEXT_MUTED));
-                    ui.label(RichText::new(format!("{:.0}% do tempo real", l.ratio * 100.0)).monospace());
-                    ui.end_row();
-                });
-                ui.label(RichText::new("Passe o mouse num fio para ver a tensão.").color(theme::TEXT_MUTED).size(11.5));
+                egui::Grid::new("sim_resumo")
+                    .num_columns(2)
+                    .spacing([12.0, 4.0])
+                    .show(ui, |ui| {
+                        ui.label(RichText::new("Tempo").color(theme::TEXT_MUTED));
+                        ui.label(
+                            RichText::new(format_value(l.sim.t, "s", 4))
+                                .monospace()
+                                .color(theme::LIVE_TEXT),
+                        );
+                        ui.end_row();
+                        ui.label(RichText::new("Passo").color(theme::TEXT_MUTED));
+                        ui.label(RichText::new(format_value(l.dt, "s", 3)).monospace());
+                        ui.end_row();
+                        ui.label(RichText::new("Ritmo").color(theme::TEXT_MUTED));
+                        ui.label(
+                            RichText::new(format!("{:.0}% do tempo real", l.ratio * 100.0))
+                                .monospace(),
+                        );
+                        ui.end_row();
+                    });
+                ui.label(
+                    RichText::new("Passe o mouse num fio para ver a tensão.")
+                        .color(theme::TEXT_MUTED)
+                        .size(11.5),
+                );
             }
             return;
         }
         if d.sel_insts.len() == 1 && d.sel_wires.is_empty() {
             let r = d.sel_insts.iter().next().unwrap().clone();
-            let Some(idx) = d.sch.instances.iter().position(|i| i.ref_ == r) else { return };
+            let Some(idx) = d.sch.instances.iter().position(|i| i.ref_ == r) else {
+                return;
+            };
             let Ok(cd) = self.lib.get(&d.sch.instances[idx].part) else {
-                ui.label(format!("{r}: componente {} fora da biblioteca", d.sch.instances[idx].part));
+                ui.label(format!(
+                    "{r}: componente {} fora da biblioteca",
+                    d.sch.instances[idx].part
+                ));
                 return;
             };
             let cd = cd.clone();
             ui.add_space(6.0);
             ui.label(RichText::new(&cd.name).strong().size(15.0));
-            ui.label(RichText::new(&cd.category).color(theme::TEXT_MUTED).size(11.5));
+            ui.label(
+                RichText::new(&cd.category)
+                    .color(theme::TEXT_MUTED)
+                    .size(11.5),
+            );
             if !cd.description.is_empty() {
                 ui.add_space(2.0);
-                ui.label(RichText::new(&cd.description).size(11.5).color(theme::TEXT_MUTED));
+                ui.label(
+                    RichText::new(&cd.description)
+                        .size(11.5)
+                        .color(theme::TEXT_MUTED),
+                );
             }
             if !cd.datasheet.is_empty() {
                 ui.hyperlink_to("Folha de dados", &cd.datasheet);
             }
             ui.separator();
             let mut changed = false;
-            egui::Grid::new("props").num_columns(2).spacing([8.0, 6.0]).show(ui, |ui| {
-                ui.label("Referência");
-                if self.ref_edit.is_empty() || !ui.memory(|m| m.has_focus(egui::Id::unique("ref_edit"))) {
-                    self.ref_edit = r.clone();
-                }
-                let resp = ui.add_enabled(!running, TextEdit::singleline(&mut self.ref_edit).id(egui::Id::unique("ref_edit")).desired_width(120.0));
-                if resp.lost_focus() {
-                    let new = self.ref_edit.trim().to_string();
-                    if !new.is_empty() && new != r {
-                        if d.sch.find(&new).is_some() {
-                            self.message = format!("Já existe uma peça {new}.");
-                        } else {
-                            let before = d.sch.clone();
-                            d.sch.instances[idx].ref_ = new.clone();
-                            d.sel_insts = [new.clone()].into();
-                            d.commit("Renomear", before);
-                        }
+            egui::Grid::new("props")
+                .num_columns(2)
+                .spacing([8.0, 6.0])
+                .show(ui, |ui| {
+                    ui.label("Referência");
+                    if self.ref_edit.is_empty()
+                        || !ui.memory(|m| m.has_focus(egui::Id::unique("ref_edit")))
+                    {
+                        self.ref_edit = r.clone();
                     }
-                }
-                ui.end_row();
-                for p in &cd.parameters {
-                    let label = if p.label.is_empty() { p.name.clone() } else { p.label.clone() };
-                    let lr = ui.label(&label);
-                    if !p.description.is_empty() {
-                        lr.on_hover_text(&p.description);
-                    }
-                    let inst = &mut d.sch.instances[idx];
-                    let mut v = inst.params.get(&p.name).cloned().unwrap_or_else(|| p.default.clone());
-                    let before_v = v.clone();
-                    let editable = !running || p.kind != "file";
-                    ui.add_enabled_ui(editable, |ui| match p.kind.as_str() {
-                        "choice" => {
-                            egui::ComboBox::from_id_salt(("param", &p.name)).selected_text(&v).width(130.0).show_ui(ui, |ui| {
-                                for o in &p.options {
-                                    ui.selectable_value(&mut v, o.clone(), o);
-                                }
-                            });
-                        }
-                        "bool" => {
-                            let mut b = ["1", "1.0", "true", "sim"].contains(&v.trim().to_lowercase().as_str());
-                            if ui.checkbox(&mut b, "").changed() {
-                                v = if b { "1".into() } else { "0".into() };
+                    let resp = ui.add_enabled(
+                        !running,
+                        TextEdit::singleline(&mut self.ref_edit)
+                            .id(egui::Id::unique("ref_edit"))
+                            .desired_width(120.0),
+                    );
+                    if resp.lost_focus() {
+                        let new = self.ref_edit.trim().to_string();
+                        if !new.is_empty() && new != r {
+                            if d.sch.find(&new).is_some() {
+                                self.message = format!("Já existe uma peça {new}.");
+                            } else {
+                                let before = d.sch.clone();
+                                d.sch.instances[idx].ref_ = new.clone();
+                                d.sel_insts = [new.clone()].into();
+                                d.commit("Renomear", before);
                             }
                         }
-                        "file" => {
-                            ui.horizontal(|ui| {
-                                ui.add(TextEdit::singleline(&mut v).desired_width(110.0).hint_text("(nenhum)"));
-                                if ui.small_button("…").on_hover_text("Escolher o firmware (.hex ou .c)").clicked() {
-                                    let mut dlg = rfd::FileDialog::new().set_title("Escolher firmware").add_filter("Firmware", &["hex", "c"]).add_filter("Todos os arquivos", &["*"]);
-                                    if let Some(dir) = &d.sch.base_dir {
-                                        dlg = dlg.set_directory(dir);
-                                    }
-                                    if let Some(f) = dlg.pick_file() {
-                                        v = relative_to(&f, d.sch.base_dir.as_deref());
-                                    }
-                                }
-                            });
-                        }
-                        _ => {
-                            ui.horizontal(|ui| {
-                                let te = ui.add(TextEdit::singleline(&mut v).desired_width(100.0));
-                                if !p.unit.is_empty() {
-                                    ui.label(RichText::new(&p.unit).color(theme::TEXT_MUTED));
-                                }
-                                if p.kind == "number" && te.has_focus() {
-                                    te.on_hover_text("Aceita prefixos: 4k7, 10u, 2.2n, 1M (mega), 1m (mili)");
-                                }
-                            });
-                        }
-                    });
-                    if v != before_v {
-                        if self.edit_before.is_none() {
-                            self.edit_before = Some(d.sch.clone());
-                        }
-                        d.sch.instances[idx].params.insert(p.name.clone(), v);
-                        d.touched();
-                        changed = true;
                     }
                     ui.end_row();
-                }
-            });
+                    for p in &cd.parameters {
+                        let label = if p.label.is_empty() {
+                            p.name.clone()
+                        } else {
+                            p.label.clone()
+                        };
+                        let lr = ui.label(&label);
+                        if !p.description.is_empty() {
+                            lr.on_hover_text(&p.description);
+                        }
+                        let inst = &mut d.sch.instances[idx];
+                        let mut v = inst
+                            .params
+                            .get(&p.name)
+                            .cloned()
+                            .unwrap_or_else(|| p.default.clone());
+                        let before_v = v.clone();
+                        let editable = !running || p.kind != "file";
+                        ui.add_enabled_ui(editable, |ui| match p.kind.as_str() {
+                            "choice" => {
+                                egui::ComboBox::from_id_salt(("param", &p.name))
+                                    .selected_text(&v)
+                                    .width(130.0)
+                                    .show_ui(ui, |ui| {
+                                        for o in &p.options {
+                                            ui.selectable_value(&mut v, o.clone(), o);
+                                        }
+                                    });
+                            }
+                            "bool" => {
+                                let mut b = ["1", "1.0", "true", "sim"]
+                                    .contains(&v.trim().to_lowercase().as_str());
+                                if ui.checkbox(&mut b, "").changed() {
+                                    v = if b { "1".into() } else { "0".into() };
+                                }
+                            }
+                            "file" => {
+                                ui.horizontal(|ui| {
+                                    ui.add(
+                                        TextEdit::singleline(&mut v)
+                                            .desired_width(110.0)
+                                            .hint_text("(nenhum)"),
+                                    );
+                                    if ui
+                                        .small_button("…")
+                                        .on_hover_text("Escolher o firmware (.hex ou .c)")
+                                        .clicked()
+                                    {
+                                        let mut dlg = rfd::FileDialog::new()
+                                            .set_title("Escolher firmware")
+                                            .add_filter("Firmware", &["hex", "c"])
+                                            .add_filter("Todos os arquivos", &["*"]);
+                                        if let Some(dir) = &d.sch.base_dir {
+                                            dlg = dlg.set_directory(dir);
+                                        }
+                                        if let Some(f) = dlg.pick_file() {
+                                            v = relative_to(&f, d.sch.base_dir.as_deref());
+                                        }
+                                    }
+                                });
+                            }
+                            _ => {
+                                ui.horizontal(|ui| {
+                                    let te =
+                                        ui.add(TextEdit::singleline(&mut v).desired_width(100.0));
+                                    if !p.unit.is_empty() {
+                                        ui.label(RichText::new(&p.unit).color(theme::TEXT_MUTED));
+                                    }
+                                    if p.kind == "number" && te.has_focus() {
+                                        te.on_hover_text(
+                                            "Aceita prefixos: 4k7, 10u, 2.2n, 1M (mega), 1m (mili)",
+                                        );
+                                    }
+                                });
+                            }
+                        });
+                        if v != before_v {
+                            if self.edit_before.is_none() {
+                                self.edit_before = Some(d.sch.clone());
+                            }
+                            d.sch.instances[idx].params.insert(p.name.clone(), v);
+                            d.touched();
+                            changed = true;
+                        }
+                        ui.end_row();
+                    }
+                });
             if changed {
                 if let Some(l) = self.live.as_mut() {
                     if let Err(e) = l.apply_params(&d.sch, &self.lib, &r) {
@@ -1772,7 +2349,10 @@ impl App {
                         d.sch.instances[idx].mirror = !d.sch.instances[idx].mirror;
                         d.commit("Espelhar", before);
                     }
-                    if ui.button(RichText::new("Apagar").color(theme::ERROR)).clicked() {
+                    if ui
+                        .button(RichText::new("Apagar").color(theme::ERROR))
+                        .clicked()
+                    {
                         let before = d.sch.clone();
                         d.sch.instances.remove(idx);
                         d.clear_selection();
@@ -1786,17 +2366,33 @@ impl App {
                 ui.label(RichText::new("Ao vivo").strong());
                 egui::Grid::new("ao_vivo").num_columns(2).show(ui, |ui| {
                     for pin in &cd.pins {
-                        let Some(net) = l.net.net(&inst.ref_, &pin.name) else { continue };
+                        let Some(net) = l.net.net(&inst.ref_, &pin.name) else {
+                            continue;
+                        };
                         let v = l.sim.voltage(net).unwrap_or(0.0);
                         ui.label(RichText::new(format!("V({})", pin.name)).monospace());
-                        ui.label(RichText::new(format_value(v, "V", 4)).monospace().color(theme::LIVE_TEXT));
+                        ui.label(
+                            RichText::new(format_value(v, "V", 4))
+                                .monospace()
+                                .color(theme::LIVE_TEXT),
+                        );
                         ui.end_row();
                     }
                     if let Some(prims) = l.net.instance_prims.get(&inst.ref_) {
                         for name in prims.iter().take(6) {
                             if let Some(i) = l.sim.current(name) {
-                                ui.label(RichText::new(format!("I({})", name.split('.').nth(1).unwrap_or(name))).monospace());
-                                ui.label(RichText::new(format_value(i, "A", 4)).monospace().color(theme::LIVE_TEXT));
+                                ui.label(
+                                    RichText::new(format!(
+                                        "I({})",
+                                        name.split('.').nth(1).unwrap_or(name)
+                                    ))
+                                    .monospace(),
+                                );
+                                ui.label(
+                                    RichText::new(format_value(i, "A", 4))
+                                        .monospace()
+                                        .color(theme::LIVE_TEXT),
+                                );
                                 ui.end_row();
                             }
                         }
@@ -1806,22 +2402,49 @@ impl App {
         } else {
             ui.add_space(6.0);
             let (ni, nw) = (d.sel_insts.len(), d.sel_wires.len());
-            ui.label(RichText::new(if ni + nw == 1 { "Fio".to_string() } else { format!("{ni} peça(s), {nw} fio(s)") }).strong().size(15.0));
+            ui.label(
+                RichText::new(if ni + nw == 1 {
+                    "Fio".to_string()
+                } else {
+                    format!("{ni} peça(s), {nw} fio(s)")
+                })
+                .strong()
+                .size(15.0),
+            );
             if nw == 1 && ni == 0 {
                 let k = *d.sel_wires.iter().next().unwrap();
                 if let Some(w) = d.sch.wires.get(k) {
-                    let len: i32 = w.segments().map(|(a, b)| (a.0 - b.0).abs() + (a.1 - b.1).abs()).sum();
-                    ui.label(RichText::new(format!("{} trecho(s), {} unidades de grade", w.points.len().saturating_sub(1), len / GRID)).color(theme::TEXT_MUTED));
+                    let len: i32 = w
+                        .segments()
+                        .map(|(a, b)| (a.0 - b.0).abs() + (a.1 - b.1).abs())
+                        .sum();
+                    ui.label(
+                        RichText::new(format!(
+                            "{} trecho(s), {} unidades de grade",
+                            w.points.len().saturating_sub(1),
+                            len / GRID
+                        ))
+                        .color(theme::TEXT_MUTED),
+                    );
                     if let Some(l) = &self.live {
                         if let Some(Some(net)) = l.net.wire_net.get(k) {
-                            ui.label(RichText::new(format!("Rede {net}: {}", format_value(l.sim.voltage(net).unwrap_or(0.0), "V", 4))).color(theme::LIVE_TEXT));
+                            ui.label(
+                                RichText::new(format!(
+                                    "Rede {net}: {}",
+                                    format_value(l.sim.voltage(net).unwrap_or(0.0), "V", 4)
+                                ))
+                                .color(theme::LIVE_TEXT),
+                            );
                         }
                     }
                 }
             }
             ui.add_space(6.0);
             ui.add_enabled_ui(!running, |ui| {
-                if ui.button(RichText::new("Apagar seleção").color(theme::ERROR)).clicked() {
+                if ui
+                    .button(RichText::new("Apagar seleção").color(theme::ERROR))
+                    .clicked()
+                {
                     self.delete_selection();
                 }
             });
@@ -1841,8 +2464,15 @@ impl App {
             fit_view(d, lib, rect);
         }
         // zoom na roda (no cursor) e arraste da vista
-        let (hover, scroll, zoom_delta, middle_down, space) =
-            ctx.input(|i| (i.pointer.hover_pos(), i.smooth_scroll_delta.y, i.zoom_delta(), i.pointer.middle_down(), i.key_down(Key::Space)));
+        let (hover, scroll, zoom_delta, middle_down, space) = ctx.input(|i| {
+            (
+                i.pointer.hover_pos(),
+                i.smooth_scroll_delta.y,
+                i.zoom_delta(),
+                i.pointer.middle_down(),
+                i.key_down(Key::Space),
+            )
+        });
         if let Some(m) = hover.filter(|m| rect.contains(*m)) {
             let factor = zoom_delta * (scroll * 0.0018).exp();
             if (factor - 1.0).abs() > 1e-4 {
@@ -1853,7 +2483,10 @@ impl App {
                 d.zoom = new_zoom;
             }
         }
-        let view = View { origin: rect.min + d.pan, zoom: d.zoom };
+        let view = View {
+            origin: rect.min + d.pan,
+            zoom: d.zoom,
+        };
         // grade
         painter.rect_filled(rect, 0.0, theme::CANVAS);
         draw_grid(&painter, rect, &view);
@@ -1870,11 +2503,15 @@ impl App {
                 for n in c.pin_net.values() {
                     *count.entry(n.as_str()).or_default() += 1;
                 }
-                let wired: BTreeSet<&str> = c.wire_net.iter().flatten().map(String::as_str).collect();
+                let wired: BTreeSet<&str> =
+                    c.wire_net.iter().flatten().map(String::as_str).collect();
                 let open: BTreeSet<(String, String)> = c
                     .pin_net
                     .iter()
-                    .filter(|(_, n)| count.get(n.as_str()).copied().unwrap_or(0) <= 1 && !wired.contains(n.as_str()))
+                    .filter(|(_, n)| {
+                        count.get(n.as_str()).copied().unwrap_or(0) <= 1
+                            && !wired.contains(n.as_str())
+                    })
                     .map(|(k, _)| k.clone())
                     .collect();
                 (c.junctions.clone(), open)
@@ -1887,20 +2524,49 @@ impl App {
             let color = if d.sel_wires.contains(&k) {
                 theme::SELECTED
             } else {
-                self.live.as_ref().and_then(|l| l.wire_colors.get(k).copied().flatten()).unwrap_or(theme::WIRE)
+                self.live
+                    .as_ref()
+                    .and_then(|l| l.wire_colors.get(k).copied().flatten())
+                    .unwrap_or(theme::WIRE)
             };
-            let pts: Vec<Pos2> = w.points.iter().map(|p| view.to_screen(p.0 as f32, p.1 as f32)).collect();
+            let pts: Vec<Pos2> = w
+                .points
+                .iter()
+                .map(|p| view.to_screen(p.0 as f32, p.1 as f32))
+                .collect();
             if pts.len() >= 2 {
-                painter.add(Shape::line(pts, Stroke::new(if d.sel_wires.contains(&k) { wire_w + 1.0 } else { wire_w }, color)));
+                painter.add(Shape::line(
+                    pts,
+                    Stroke::new(
+                        if d.sel_wires.contains(&k) {
+                            wire_w + 1.0
+                        } else {
+                            wire_w
+                        },
+                        color,
+                    ),
+                ));
             }
         }
         for j in &junctions {
             let c = self
                 .live
                 .as_ref()
-                .and_then(|l| d.sch.wires.iter().position(|w| w.points.contains(j) || w.segments().any(|(a, b)| on_segment(*j, a, b))).and_then(|k| l.wire_colors.get(k).copied().flatten()))
+                .and_then(|l| {
+                    d.sch
+                        .wires
+                        .iter()
+                        .position(|w| {
+                            w.points.contains(j) || w.segments().any(|(a, b)| on_segment(*j, a, b))
+                        })
+                        .and_then(|k| l.wire_colors.get(k).copied().flatten())
+                })
                 .unwrap_or(theme::WIRE);
-            painter.circle_filled(view.to_screen(j.0 as f32, j.1 as f32), (3.2 * view.zoom).clamp(2.5, 7.0), c);
+            painter.circle_filled(
+                view.to_screen(j.0 as f32, j.1 as f32),
+                (3.2 * view.zoom).clamp(2.5, 7.0),
+                c,
+            );
         }
         // peças
         let mut hover_inst: Option<String> = None;
@@ -1909,7 +2575,9 @@ impl App {
         if let Some(w) = world {
             let tol = PIN_PX / view.zoom;
             'pins: for inst in d.sch.instances.iter().rev() {
-                let Ok(cd) = lib.get(&inst.part) else { continue };
+                let Ok(cd) = lib.get(&inst.part) else {
+                    continue;
+                };
                 for (name, p) in inst.pin_positions(cd) {
                     if ((p.0 as f32 - w.0).powi(2) + (p.1 as f32 - w.1).powi(2)).sqrt() <= tol {
                         hover_pin = Some((inst.ref_.clone(), name, p));
@@ -1918,7 +2586,9 @@ impl App {
                 }
             }
             for inst in d.sch.instances.iter().rev() {
-                let Ok(cd) = lib.get(&inst.part) else { continue };
+                let Ok(cd) = lib.get(&inst.part) else {
+                    continue;
+                };
                 let (x0, y0, x1, y1) = world_box(cd, inst);
                 if w.0 >= x0 - 3.0 && w.0 <= x1 + 3.0 && w.1 >= y0 - 3.0 && w.1 <= y1 + 3.0 {
                     hover_inst = Some(inst.ref_.clone());
@@ -1926,35 +2596,78 @@ impl App {
                 }
             }
             let wt = WIRE_PX / view.zoom;
-            hover_wire = d.sch.wires.iter().position(|wire| wire.segments().any(|(a, b)| dist_to_segment(w, a, b) <= wt));
+            hover_wire = d
+                .sch
+                .wires
+                .iter()
+                .position(|wire| wire.segments().any(|(a, b)| dist_to_segment(w, a, b) <= wt));
         }
         let label_font = FontId::proportional((symbol::LABEL_SIZE * view.zoom).max(1.0));
         for inst in &d.sch.instances {
             let Ok(cd) = lib.get(&inst.part) else {
                 let p = view.to_screen(inst.x as f32, inst.y as f32);
-                painter.text(p, Align2::CENTER_CENTER, format!("? {}", inst.part), FontId::proportional(11.0), theme::ERROR);
+                painter.text(
+                    p,
+                    Align2::CENTER_CENTER,
+                    format!("? {}", inst.part),
+                    FontId::proportional(11.0),
+                    theme::ERROR,
+                );
                 continue;
             };
             let at = placement(inst);
             let sel = d.sel_insts.contains(&inst.ref_);
             let srect = symbol::symbol_rect(&view, cd, &at);
-            let interactive_hover = running && cd.interactive.is_some() && hover_inst.as_deref() == Some(&inst.ref_);
-            if sel || (hover_inst.as_deref() == Some(&inst.ref_) && (self.tool == Tool::Select) && hover_pin.is_none() && (!running || interactive_hover)) {
+            let interactive_hover =
+                running && cd.interactive.is_some() && hover_inst.as_deref() == Some(&inst.ref_);
+            if sel
+                || (hover_inst.as_deref() == Some(&inst.ref_)
+                    && (self.tool == Tool::Select)
+                    && hover_pin.is_none()
+                    && (!running || interactive_hover))
+            {
                 let c = if sel { theme::SELECTED } else { theme::ACCENT };
                 let b = srect.expand(5.0 * view.zoom);
-                painter.rect_filled(b, 4.0 * view.zoom, c.gamma_multiply(if sel { 0.13 } else { 0.07 }));
-                painter.rect_stroke(b, 4.0 * view.zoom, Stroke::new(0.9, c.gamma_multiply(if sel { 1.0 } else { 0.6 })), egui::StrokeKind::Middle);
+                painter.rect_filled(
+                    b,
+                    4.0 * view.zoom,
+                    c.gamma_multiply(if sel { 0.13 } else { 0.07 }),
+                );
+                painter.rect_stroke(
+                    b,
+                    4.0 * view.zoom,
+                    Stroke::new(0.9, c.gamma_multiply(if sel { 1.0 } else { 0.6 })),
+                    egui::StrokeKind::Middle,
+                );
             }
             let live_state = self.live.as_ref().and_then(|l| l.lives.get(&inst.ref_));
             let params = cd.text_params(&inst.params);
-            symbol::draw_symbol(&painter, &view, cd, &params, &at, sel.then_some(theme::SELECTED), live_state, live::closed_state(cd, &inst.params), 1.0);
+            symbol::draw_symbol(
+                &painter,
+                &view,
+                cd,
+                &params,
+                &at,
+                sel.then_some(theme::SELECTED),
+                live_state,
+                live::closed_state(cd, &inst.params),
+                1.0,
+            );
             if live_state.is_none() {
                 for disp in &cd.display {
                     if disp.get("type").and_then(Value::as_str) == Some("value") {
                         let x = disp.get("x").and_then(Value::as_f64).unwrap_or(0.0) as f32;
                         let y = disp.get("y").and_then(Value::as_f64).unwrap_or(0.0) as f32;
                         let (wx, wy) = at.map(x, y);
-                        symbol::draw_lcd(&painter, "– – –", view.to_screen(wx, wy), view.zoom, disp.get("align").and_then(Value::as_str).unwrap_or("center"));
+                        symbol::draw_lcd(
+                            &painter,
+                            "– – –",
+                            view.to_screen(wx, wy),
+                            view.zoom,
+                            disp.get("align")
+                                .and_then(Value::as_str)
+                                .unwrap_or("center"),
+                        );
                     }
                 }
             }
@@ -1962,21 +2675,42 @@ impl App {
             if view.zoom * symbol::LABEL_SIZE >= 4.0 {
                 let lines = label_lines(cd, inst);
                 let h = symbol::LABEL_SIZE * 1.3 * view.zoom;
-                let pins_right = inst.pin_positions(cd).iter().any(|(_, p)| view.to_screen(p.0 as f32, p.1 as f32).x >= srect.max.x - 1.0);
+                let pins_right = inst
+                    .pin_positions(cd)
+                    .iter()
+                    .any(|(_, p)| view.to_screen(p.0 as f32, p.1 as f32).x >= srect.max.x - 1.0);
                 let vertical = srect.height() > srect.width() * 1.2 && !pins_right;
                 if vertical {
                     let mut y = srect.center().y - h * lines.len() as f32 / 2.0 + h / 2.0;
                     for (t, c) in &lines {
-                        painter.text(pos2(srect.max.x + 7.0 * view.zoom, y), Align2::LEFT_CENTER, t, label_font.clone(), *c);
+                        painter.text(
+                            pos2(srect.max.x + 7.0 * view.zoom, y),
+                            Align2::LEFT_CENTER,
+                            t,
+                            label_font.clone(),
+                            *c,
+                        );
                         y += h;
                     }
                 } else {
                     if let Some((t, c)) = lines.first() {
-                        painter.text(pos2(srect.center().x, srect.min.y - 2.0 * view.zoom), Align2::CENTER_BOTTOM, t, label_font.clone(), *c);
+                        painter.text(
+                            pos2(srect.center().x, srect.min.y - 2.0 * view.zoom),
+                            Align2::CENTER_BOTTOM,
+                            t,
+                            label_font.clone(),
+                            *c,
+                        );
                     }
                     let mut y = srect.max.y + 2.0 * view.zoom;
                     for (t, c) in lines.iter().skip(1) {
-                        painter.text(pos2(srect.center().x, y), Align2::CENTER_TOP, t, label_font.clone(), *c);
+                        painter.text(
+                            pos2(srect.center().x, y),
+                            Align2::CENTER_TOP,
+                            t,
+                            label_font.clone(),
+                            *c,
+                        );
                         y += h;
                     }
                 }
@@ -1986,7 +2720,11 @@ impl App {
             if !running && show_open {
                 for (name, p) in inst.pin_positions(cd) {
                     if open_pins.contains(&(inst.ref_.clone(), name)) {
-                        painter.circle_stroke(view.to_screen(p.0 as f32, p.1 as f32), (2.4 * view.zoom).clamp(1.5, 5.0), Stroke::new(1.0, theme::OPEN_END));
+                        painter.circle_stroke(
+                            view.to_screen(p.0 as f32, p.1 as f32),
+                            (2.4 * view.zoom).clamp(1.5, 5.0),
+                            Stroke::new(1.0, theme::OPEN_END),
+                        );
                     }
                 }
             }
@@ -2015,7 +2753,9 @@ impl App {
         let in_canvas = pointer.is_some() && resp.hovered();
         let mut cursor_icon = None;
         // vista: botão do meio, ou espaço + botão principal
-        if (middle_down || (space && primary_down)) && (in_canvas || matches!(self.drag, Some(Drag::Pan))) {
+        if (middle_down || (space && primary_down))
+            && (in_canvas || matches!(self.drag, Some(Drag::Pan)))
+        {
             if !matches!(self.drag, Some(Drag::Box { .. }) | Some(Drag::Move { .. })) {
                 self.drag = Some(Drag::Pan);
                 let delta = ctx.input(|i| i.pointer.delta());
@@ -2032,7 +2772,11 @@ impl App {
             // simulação: clicar nas peças interativas
             if in_canvas && pressed && !space {
                 if let Some(r) = hover_inst.clone() {
-                    let interactive = d.sch.find(&r).and_then(|i| lib.get(&i.part).ok()).is_some_and(|cd| cd.interactive.is_some());
+                    let interactive = d
+                        .sch
+                        .find(&r)
+                        .and_then(|i| lib.get(&i.part).ok())
+                        .is_some_and(|cd| cd.interactive.is_some());
                     d.sel_insts = [r.clone()].into();
                     d.sel_wires.clear();
                     if interactive {
@@ -2054,7 +2798,11 @@ impl App {
                 }
             }
             if let Some(r) = &hover_inst {
-                if d.sch.find(r).and_then(|i| lib.get(&i.part).ok()).is_some_and(|cd| cd.interactive.is_some()) {
+                if d.sch
+                    .find(r)
+                    .and_then(|i| lib.get(&i.part).ok())
+                    .is_some_and(|cd| cd.interactive.is_some())
+                {
                     cursor_icon = Some(egui::CursorIcon::PointingHand);
                 }
             }
@@ -2069,18 +2817,39 @@ impl App {
             match self.tool.clone() {
                 Tool::Place(id) => {
                     if let (Ok(cd), Some(p)) = (lib.get(&id), snapped) {
-                        let at = Placement { x: p.0 as f32, y: p.1 as f32, rotation: self.place_rotation, mirror: self.place_mirror };
+                        let at = Placement {
+                            x: p.0 as f32,
+                            y: p.1 as f32,
+                            rotation: self.place_rotation,
+                            mirror: self.place_mirror,
+                        };
                         let params = cd.text_params(&cd.default_params());
-                        symbol::draw_symbol(&painter, &view, cd, &params, &at, Some(theme::ACCENT), None, live::closed_state(cd, &cd.default_params()), 0.75);
+                        symbol::draw_symbol(
+                            &painter,
+                            &view,
+                            cd,
+                            &params,
+                            &at,
+                            Some(theme::ACCENT),
+                            None,
+                            live::closed_state(cd, &cd.default_params()),
+                            0.75,
+                        );
                         if in_canvas && pressed && !space {
                             let before = d.sch.clone();
                             let rot = self.place_rotation;
                             let mir = self.place_mirror;
-                            let r = d.sch.add_full(cd, p.0, p.1, rot, mir, BTreeMap::new(), None).ref_.clone();
+                            let r = d
+                                .sch
+                                .add_full(cd, p.0, p.1, rot, mir, BTreeMap::new(), None)
+                                .ref_
+                                .clone();
                             d.sel_insts = [r.clone()].into();
                             d.sel_wires.clear();
                             d.commit("Colocar", before);
-                            action_msg = Some(format!("{r} colocado. Clique de novo para outro, Esc termina."));
+                            action_msg = Some(format!(
+                                "{r} colocado. Clique de novo para outro, Esc termina."
+                            ));
                         }
                     }
                     if in_canvas && secondary {
@@ -2096,20 +2865,37 @@ impl App {
                         if let Some(p) = pin_or_grid {
                             let last = *dr.points.last().unwrap();
                             if dr.horizontal_first.is_none() && p != last {
-                                dr.horizontal_first = Some((p.0 - last.0).abs() >= (p.1 - last.1).abs());
+                                dr.horizontal_first =
+                                    Some((p.0 - last.0).abs() >= (p.1 - last.1).abs());
                             }
                             let path = route(last, p, dr.horizontal_first.unwrap_or(true));
-                            let mut pts: Vec<Pos2> = dr.points.iter().map(|q| view.to_screen(q.0 as f32, q.1 as f32)).collect();
-                            pts.extend(path.iter().skip(1).map(|q| view.to_screen(q.0 as f32, q.1 as f32)));
+                            let mut pts: Vec<Pos2> = dr
+                                .points
+                                .iter()
+                                .map(|q| view.to_screen(q.0 as f32, q.1 as f32))
+                                .collect();
+                            pts.extend(
+                                path.iter()
+                                    .skip(1)
+                                    .map(|q| view.to_screen(q.0 as f32, q.1 as f32)),
+                            );
                             if pts.len() >= 2 {
-                                painter.extend(Shape::dashed_line(&pts, Stroke::new(wire_w, theme::WIRE), 6.0, 4.0));
+                                painter.extend(Shape::dashed_line(
+                                    &pts,
+                                    Stroke::new(wire_w, theme::WIRE),
+                                    6.0,
+                                    4.0,
+                                ));
                             }
                             if in_canvas && (pressed || double) && !space {
                                 let start = dr.points[0];
                                 dr.points.extend(path.into_iter().skip(1));
                                 dr.horizontal_first = None;
                                 let on_pin = hover_pin.as_ref().is_some_and(|h| h.2 != start);
-                                let on_wire = d.sch.wires.iter().any(|w| w.points.contains(&p) || w.segments().any(|(a, b)| on_segment(p, a, b)));
+                                let on_wire = d.sch.wires.iter().any(|w| {
+                                    w.points.contains(&p)
+                                        || w.segments().any(|(a, b)| on_segment(p, a, b))
+                                });
                                 if on_pin || on_wire || double {
                                     let pts = simplify(&dr.points);
                                     self.draft = None;
@@ -2130,7 +2916,10 @@ impl App {
                         let start_wire = tool == Tool::Wire || hover_pin.is_some();
                         if start_wire {
                             if let Some(p) = pin_or_grid {
-                                self.draft = Some(WireDraft { points: vec![p], horizontal_first: None });
+                                self.draft = Some(WireDraft {
+                                    points: vec![p],
+                                    horizontal_first: None,
+                                });
                                 d.clear_selection();
                             }
                         } else if let Some(r) = hover_inst.clone() {
@@ -2143,7 +2932,11 @@ impl App {
                                 d.sel_wires.clear();
                             }
                             if let Some(p) = snapped {
-                                self.drag = Some(Drag::Move { start: p, before: d.sch.clone(), moved: false });
+                                self.drag = Some(Drag::Move {
+                                    start: p,
+                                    before: d.sch.clone(),
+                                    moved: false,
+                                });
                             }
                         } else if let Some(k) = hover_wire {
                             if shift || cmd {
@@ -2155,7 +2948,11 @@ impl App {
                                 d.sel_insts.clear();
                             }
                             if let Some(p) = snapped {
-                                self.drag = Some(Drag::Move { start: p, before: d.sch.clone(), moved: false });
+                                self.drag = Some(Drag::Move {
+                                    start: p,
+                                    before: d.sch.clone(),
+                                    moved: false,
+                                });
                             }
                         } else if let Some(m) = pointer {
                             if !(shift || cmd) {
@@ -2192,7 +2989,11 @@ impl App {
         }
         // arrastes
         match self.drag.take() {
-            Some(Drag::Move { start, before, moved }) => {
+            Some(Drag::Move {
+                start,
+                before,
+                moved,
+            }) => {
                 if primary_down {
                     let p = snapped.unwrap_or(start);
                     let (dx, dy) = (p.0 - start.0, p.1 - start.1);
@@ -2200,7 +3001,11 @@ impl App {
                         move_selection(d, lib, &before, dx, dy);
                         d.version += 1;
                     }
-                    self.drag = Some(Drag::Move { start, before, moved: moved || dx != 0 || dy != 0 });
+                    self.drag = Some(Drag::Move {
+                        start,
+                        before,
+                        moved: moved || dx != 0 || dy != 0,
+                    });
                     cursor_icon = Some(egui::CursorIcon::Grabbing);
                 } else if moved && d.sch != before {
                     d.commit("Mover", before);
@@ -2211,19 +3016,31 @@ impl App {
                     let r = Rect::from_two_pos(start, m);
                     if primary_down {
                         painter.rect_filled(r, 0.0, theme::ACCENT.gamma_multiply(0.08));
-                        painter.rect_stroke(r, 0.0, Stroke::new(1.0, theme::ACCENT), egui::StrokeKind::Middle);
+                        painter.rect_stroke(
+                            r,
+                            0.0,
+                            Stroke::new(1.0, theme::ACCENT),
+                            egui::StrokeKind::Middle,
+                        );
                         self.drag = Some(Drag::Box { start });
                     } else if r.width() > 3.0 || r.height() > 3.0 {
                         let (a, b) = (view.to_world(r.min), view.to_world(r.max));
                         for inst in &d.sch.instances {
-                            let Ok(cd) = lib.get(&inst.part) else { continue };
+                            let Ok(cd) = lib.get(&inst.part) else {
+                                continue;
+                            };
                             let (x0, y0, x1, y1) = world_box(cd, inst);
                             if x0 >= a.0 && x1 <= b.0 && y0 >= a.1 && y1 <= b.1 {
                                 d.sel_insts.insert(inst.ref_.clone());
                             }
                         }
                         for (k, w) in d.sch.wires.iter().enumerate() {
-                            if w.points.iter().all(|p| p.0 as f32 >= a.0 && p.0 as f32 <= b.0 && p.1 as f32 >= a.1 && p.1 as f32 <= b.1) {
+                            if w.points.iter().all(|p| {
+                                p.0 as f32 >= a.0
+                                    && p.0 as f32 <= b.0
+                                    && p.1 as f32 >= a.1
+                                    && p.1 as f32 <= b.1
+                            }) {
                                 d.sel_wires.insert(k);
                             }
                         }
@@ -2241,35 +3058,50 @@ impl App {
     }
 
     fn context_menu(&mut self, ctx: &egui::Context) {
-        let Some((r, pos)) = self.context.clone() else { return };
+        let Some((r, pos)) = self.context.clone() else {
+            return;
+        };
         let mut close = false;
-        let area = egui::Area::new(egui::Id::unique("menu_peca")).order(egui::Order::Foreground).fixed_pos(pos).show(ctx, |ui| {
-            egui::Frame::popup(ui.style()).show(ui, |ui| {
-                ui.set_min_width(170.0);
-                ui.label(RichText::new(&r).strong());
-                ui.separator();
-                if ui.button("Girar 90°  (R)").clicked() {
-                    self.rotate_selection(false);
-                    close = true;
-                }
-                if ui.button("Espelhar  (M)").clicked() {
-                    self.rotate_selection(true);
-                    close = true;
-                }
-                if ui.button("Duplicar  (Ctrl+D)").clicked() {
-                    if self.copy_selection() {
-                        self.paste(2 * GRID, 2 * GRID);
+        let area = egui::Area::new(egui::Id::unique("menu_peca"))
+            .order(egui::Order::Foreground)
+            .fixed_pos(pos)
+            .show(ctx, |ui| {
+                egui::Frame::popup(ui.style()).show(ui, |ui| {
+                    ui.set_min_width(170.0);
+                    ui.label(RichText::new(&r).strong());
+                    ui.separator();
+                    if ui.button("Girar 90°  (R)").clicked() {
+                        self.rotate_selection(false);
+                        close = true;
                     }
-                    close = true;
-                }
-                if ui.button(RichText::new("Apagar  (Delete)").color(theme::ERROR)).clicked() {
-                    self.delete_selection();
-                    close = true;
-                }
+                    if ui.button("Espelhar  (M)").clicked() {
+                        self.rotate_selection(true);
+                        close = true;
+                    }
+                    if ui.button("Duplicar  (Ctrl+D)").clicked() {
+                        if self.copy_selection() {
+                            self.paste(2 * GRID, 2 * GRID);
+                        }
+                        close = true;
+                    }
+                    if ui
+                        .button(RichText::new("Apagar  (Delete)").color(theme::ERROR))
+                        .clicked()
+                    {
+                        self.delete_selection();
+                        close = true;
+                    }
+                });
             });
-        });
-        let clicked_out = ctx.input(|i| i.pointer.any_pressed()) && !area.response.contains_pointer() && !area.response.hovered();
-        if close || (clicked_out && ctx.input(|i| i.pointer.press_origin()).is_some_and(|p| !area.response.rect.contains(p) && p != pos)) {
+        let clicked_out = ctx.input(|i| i.pointer.any_pressed())
+            && !area.response.contains_pointer()
+            && !area.response.hovered();
+        if close
+            || (clicked_out
+                && ctx
+                    .input(|i| i.pointer.press_origin())
+                    .is_some_and(|p| !area.response.rect.contains(p) && p != pos))
+        {
             self.context = None;
         }
     }
@@ -2278,23 +3110,49 @@ impl App {
 
     fn status_bar(&mut self, ui: &mut egui::Ui) {
         ui.horizontal_centered(|ui| {
-            ui.label(RichText::new(format!("X {}  Y {}", self.cursor.0 / GRID, self.cursor.1 / GRID)).monospace().size(11.5).color(theme::TEXT_MUTED));
+            ui.label(
+                RichText::new(format!(
+                    "X {}  Y {}",
+                    self.cursor.0 / GRID,
+                    self.cursor.1 / GRID
+                ))
+                .monospace()
+                .size(11.5)
+                .color(theme::TEXT_MUTED),
+            );
             ui.separator();
             let room = (ui.available_width() - 300.0).max(120.0);
             ui.scope(|ui| {
                 ui.set_max_width(room);
-                ui.add(egui::Label::new(RichText::new(&self.message).size(12.0).color(theme::TEXT)).truncate()).on_hover_text(&self.message);
+                ui.add(
+                    egui::Label::new(RichText::new(&self.message).size(12.0).color(theme::TEXT))
+                        .truncate(),
+                )
+                .on_hover_text(&self.message);
             });
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 let Some(d) = &self.doc else { return };
                 if let Some(l) = &self.live {
-                    let (c, t) = if l.paused { (theme::WARNING, "Pausada") } else { (theme::PLAY, "Simulando") };
+                    let (c, t) = if l.paused {
+                        (theme::WARNING, "Pausada")
+                    } else {
+                        (theme::PLAY, "Simulando")
+                    };
                     ui.label(RichText::new(t).size(11.5).color(c));
                     let (dot, _) = ui.allocate_exact_size(vec2(10.0, 10.0), Sense::hover());
                     ui.painter().circle_filled(dot.center(), 4.0, c);
                     ui.separator();
                 }
-                ui.label(RichText::new(format!("{} peças · {} fios · zoom {:.0}%", d.sch.instances.len(), d.sch.wires.len(), d.zoom / 1.6 * 100.0)).size(11.5).color(theme::TEXT_MUTED));
+                ui.label(
+                    RichText::new(format!(
+                        "{} peças · {} fios · zoom {:.0}%",
+                        d.sch.instances.len(),
+                        d.sch.wires.len(),
+                        d.zoom / 1.6 * 100.0
+                    ))
+                    .size(11.5)
+                    .color(theme::TEXT_MUTED),
+                );
             });
         });
     }
@@ -2308,7 +3166,11 @@ impl App {
         let full = ui.available_rect_before_wrap();
         let margin = (full.width() * 0.036).clamp(20.0, 70.0);
         let inner = full.shrink2(vec2(margin, 0.0));
-        let mut ui = ui.new_child(egui::UiBuilder::new().max_rect(inner).layout(Layout::top_down(Align::Min)));
+        let mut ui = ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(inner)
+                .layout(Layout::top_down(Align::Min)),
+        );
         let ui = &mut ui;
         ui.add_space(40.0);
         ui.horizontal(|ui| {
@@ -2317,7 +3179,11 @@ impl App {
             ui.label(RichText::new("Seus esquemas").size(28.0).color(theme::TEXT));
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.spacing_mut().item_spacing.x = 18.0;
-                let open = egui::Button::new(RichText::new("Abrir arquivo…").size(15.0)).fill(theme::BUTTON).stroke(Stroke::NONE).corner_radius(6.0).min_size(vec2(132.0, 46.0));
+                let open = egui::Button::new(RichText::new("Abrir arquivo…").size(15.0))
+                    .fill(theme::BUTTON)
+                    .stroke(Stroke::NONE)
+                    .corner_radius(6.0)
+                    .min_size(vec2(132.0, 46.0));
                 if ui.add(open).on_hover_text("Ctrl+O").clicked() {
                     self.request(&ctx, Pending::Open);
                 }
@@ -2326,7 +3192,12 @@ impl App {
         });
         ui.add_space(32.0);
         let filter = self.recent_filter.trim().to_lowercase();
-        let items: Vec<PathBuf> = self.recents.iter().filter(|p| filter.is_empty() || p.to_string_lossy().to_lowercase().contains(&filter)).cloned().collect();
+        let items: Vec<PathBuf> = self
+            .recents
+            .iter()
+            .filter(|p| filter.is_empty() || p.to_string_lossy().to_lowercase().contains(&filter))
+            .cloned()
+            .collect();
         let gap = 24.0;
         // espaço para a barra de rolagem não cobrir a última coluna
         let w = ui.available_width() - 12.0;
@@ -2334,37 +3205,54 @@ impl App {
         let cw = (w - gap * (cols as f32 - 1.0)) / cols as f32;
         let ch = 245.0;
         let mut open: Option<PathBuf> = None;
-        egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-            let total = items.len() + 1;
-            let mut k = 0;
-            while k < total {
-                ui.horizontal(|ui| {
-                    ui.spacing_mut().item_spacing.x = gap;
-                    for _ in 0..cols {
-                        if k >= total {
-                            break;
-                        }
-                        if k == 0 {
-                            if new_card(ui, vec2(cw, ch)).on_hover_text("Ctrl+N").clicked() {
-                                self.request(&ctx, Pending::New);
+        egui::ScrollArea::vertical()
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                let total = items.len() + 1;
+                let mut k = 0;
+                while k < total {
+                    ui.horizontal(|ui| {
+                        ui.spacing_mut().item_spacing.x = gap;
+                        for _ in 0..cols {
+                            if k >= total {
+                                break;
                             }
-                        } else {
-                            let p = items[k - 1].clone();
-                            self.load_thumb(&p);
-                            let (mtime, sch) = self.thumbs.get(&p).cloned().unwrap_or((None, None));
-                            if schematic_card(ui, vec2(cw, ch), &p, mtime, sch.as_ref(), &self.lib).clicked() && p.exists() {
-                                open = Some(p);
+                            if k == 0 {
+                                if new_card(ui, vec2(cw, ch)).on_hover_text("Ctrl+N").clicked() {
+                                    self.request(&ctx, Pending::New);
+                                }
+                            } else {
+                                let p = items[k - 1].clone();
+                                self.load_thumb(&p);
+                                let (mtime, sch) =
+                                    self.thumbs.get(&p).cloned().unwrap_or((None, None));
+                                if schematic_card(
+                                    ui,
+                                    vec2(cw, ch),
+                                    &p,
+                                    mtime,
+                                    sch.as_ref(),
+                                    &self.lib,
+                                )
+                                .clicked()
+                                    && p.exists()
+                                {
+                                    open = Some(p);
+                                }
                             }
+                            k += 1;
                         }
-                        k += 1;
-                    }
-                });
-                ui.add_space(gap);
-            }
-            if items.is_empty() && !filter.is_empty() {
-                ui.label(RichText::new("Nenhum esquema recente com esse nome.").size(14.0).color(theme::TEXT_MUTED));
-            }
-        });
+                    });
+                    ui.add_space(gap);
+                }
+                if items.is_empty() && !filter.is_empty() {
+                    ui.label(
+                        RichText::new("Nenhum esquema recente com esse nome.")
+                            .size(14.0)
+                            .color(theme::TEXT_MUTED),
+                    );
+                }
+            });
         if let Some(p) = open {
             self.request(&ctx, Pending::OpenPath(p));
         }
@@ -2376,7 +3264,11 @@ impl App {
         if self.thumbs.get(p).is_some_and(|(t, _)| *t == mtime) {
             return;
         }
-        let sch = if mtime.is_some() { Schematic::load(p).ok() } else { None };
+        let sch = if mtime.is_some() {
+            Schematic::load(p).ok()
+        } else {
+            None
+        };
         self.thumbs.insert(p.to_path_buf(), (mtime, sch));
     }
 
@@ -2386,30 +3278,55 @@ impl App {
         // ponto de operação
         if let Some(rep) = &self.op_win {
             let mut open = true;
-            egui::Window::new("Ponto de operação").open(&mut open).default_size([420.0, 460.0]).show(ctx, |ui| {
-                for w in &rep.net.warnings {
-                    ui.label(RichText::new(format!("Aviso: {w}")).color(theme::WARNING).size(12.0));
-                }
-                egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-                    ui.label(RichText::new("Tensões dos nós").strong());
-                    egui::Grid::new("op_v").striped(true).num_columns(2).spacing([24.0, 3.0]).show(ui, |ui| {
-                        for (n, v) in rep.rows_voltages() {
-                            ui.label(RichText::new(n).monospace());
-                            ui.label(RichText::new(format_value(v, "V", 4)).monospace().color(theme::LIVE_TEXT));
-                            ui.end_row();
-                        }
-                    });
-                    ui.add_space(8.0);
-                    ui.label(RichText::new("Correntes").strong());
-                    egui::Grid::new("op_i").striped(true).num_columns(2).spacing([24.0, 3.0]).show(ui, |ui| {
-                        for (n, i) in rep.rows_currents() {
-                            ui.label(RichText::new(n).monospace());
-                            ui.label(RichText::new(format_value(i, "A", 4)).monospace().color(theme::LIVE_TEXT));
-                            ui.end_row();
-                        }
-                    });
+            egui::Window::new("Ponto de operação")
+                .open(&mut open)
+                .default_size([420.0, 460.0])
+                .show(ctx, |ui| {
+                    for w in &rep.net.warnings {
+                        ui.label(
+                            RichText::new(format!("Aviso: {w}"))
+                                .color(theme::WARNING)
+                                .size(12.0),
+                        );
+                    }
+                    egui::ScrollArea::vertical()
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| {
+                            ui.label(RichText::new("Tensões dos nós").strong());
+                            egui::Grid::new("op_v")
+                                .striped(true)
+                                .num_columns(2)
+                                .spacing([24.0, 3.0])
+                                .show(ui, |ui| {
+                                    for (n, v) in rep.rows_voltages() {
+                                        ui.label(RichText::new(n).monospace());
+                                        ui.label(
+                                            RichText::new(format_value(v, "V", 4))
+                                                .monospace()
+                                                .color(theme::LIVE_TEXT),
+                                        );
+                                        ui.end_row();
+                                    }
+                                });
+                            ui.add_space(8.0);
+                            ui.label(RichText::new("Correntes").strong());
+                            egui::Grid::new("op_i")
+                                .striped(true)
+                                .num_columns(2)
+                                .spacing([24.0, 3.0])
+                                .show(ui, |ui| {
+                                    for (n, i) in rep.rows_currents() {
+                                        ui.label(RichText::new(n).monospace());
+                                        ui.label(
+                                            RichText::new(format_value(i, "A", 4))
+                                                .monospace()
+                                                .color(theme::LIVE_TEXT),
+                                        );
+                                        ui.end_row();
+                                    }
+                                });
+                        });
                 });
-            });
             if !open {
                 self.op_win = None;
             }
@@ -2418,28 +3335,45 @@ impl App {
         if let Some(dlg) = self.tran_dialog.as_mut() {
             let mut run = false;
             let mut cancel = false;
-            egui::Window::new("Análise transiente").collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
-                egui::Grid::new("tran").num_columns(2).spacing([12.0, 6.0]).show(ui, |ui| {
-                    ui.label("Tempo final");
-                    ui.add(TextEdit::singleline(&mut dlg.tstop).desired_width(100.0)).on_hover_text("Ex.: 10m = 10 ms");
-                    ui.end_row();
-                    ui.label("Passo");
-                    ui.add(TextEdit::singleline(&mut dlg.step).desired_width(100.0)).on_hover_text("auto, ou um valor como 10u");
-                    ui.end_row();
-                    ui.label("");
-                    ui.checkbox(&mut dlg.uic, "Partir de capacitores descarregados");
-                    ui.end_row();
+            egui::Window::new("Análise transiente")
+                .collapsible(false)
+                .resizable(false)
+                .anchor(Align2::CENTER_CENTER, [0.0, 0.0])
+                .show(ctx, |ui| {
+                    egui::Grid::new("tran")
+                        .num_columns(2)
+                        .spacing([12.0, 6.0])
+                        .show(ui, |ui| {
+                            ui.label("Tempo final");
+                            ui.add(TextEdit::singleline(&mut dlg.tstop).desired_width(100.0))
+                                .on_hover_text("Ex.: 10m = 10 ms");
+                            ui.end_row();
+                            ui.label("Passo");
+                            ui.add(TextEdit::singleline(&mut dlg.step).desired_width(100.0))
+                                .on_hover_text("auto, ou um valor como 10u");
+                            ui.end_row();
+                            ui.label("");
+                            ui.checkbox(&mut dlg.uic, "Partir de capacitores descarregados");
+                            ui.end_row();
+                        });
+                    ui.add_space(6.0);
+                    ui.horizontal(|ui| {
+                        if ui
+                            .add(
+                                egui::Button::new(
+                                    RichText::new("Simular").color(theme::ACCENT_INK),
+                                )
+                                .fill(theme::ACCENT),
+                            )
+                            .clicked()
+                        {
+                            run = true;
+                        }
+                        if ui.button("Cancelar").clicked() {
+                            cancel = true;
+                        }
+                    });
                 });
-                ui.add_space(6.0);
-                ui.horizontal(|ui| {
-                    if ui.add(egui::Button::new(RichText::new("Simular").color(theme::ACCENT_INK)).fill(theme::ACCENT)).clicked() {
-                        run = true;
-                    }
-                    if ui.button("Cancelar").clicked() {
-                        cancel = true;
-                    }
-                });
-            });
             if run {
                 let dlg = self.tran_dialog.take().unwrap();
                 self.run_transient(dlg);
@@ -2451,40 +3385,60 @@ impl App {
         if let Some(win) = self.tran_win.as_mut() {
             let mut open = true;
             let mut save_csv = false;
-            egui::Window::new("Formas de onda").open(&mut open).default_size([820.0, 460.0]).show(ctx, |ui| {
-                ui.horizontal_wrapped(|ui| {
-                    for (k, (name, _)) in win.report.traces.iter().enumerate() {
-                        let mut on = !win.hidden.contains(name);
-                        let color = plot::COLORS[k % plot::COLORS.len()];
-                        if ui.checkbox(&mut on, RichText::new(name).color(color)).changed() {
-                            if on {
-                                win.hidden.remove(name);
-                            } else {
-                                win.hidden.insert(name.clone());
+            egui::Window::new("Formas de onda")
+                .open(&mut open)
+                .default_size([820.0, 460.0])
+                .show(ctx, |ui| {
+                    ui.horizontal_wrapped(|ui| {
+                        for (k, (name, _)) in win.report.traces.iter().enumerate() {
+                            let mut on = !win.hidden.contains(name);
+                            let color = plot::COLORS[k % plot::COLORS.len()];
+                            if ui
+                                .checkbox(&mut on, RichText::new(name).color(color))
+                                .changed()
+                            {
+                                if on {
+                                    win.hidden.remove(name);
+                                } else {
+                                    win.hidden.insert(name.clone());
+                                }
                             }
                         }
-                    }
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        if ui.button("Salvar CSV…").clicked() {
-                            save_csv = true;
-                        }
+                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                            if ui.button("Salvar CSV…").clicked() {
+                                save_csv = true;
+                            }
+                        });
                     });
+                    let traces: Vec<(String, &[f64], Color32)> = win
+                        .report
+                        .traces
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, (n, _))| !win.hidden.contains(n))
+                        .map(|(k, (n, y))| {
+                            (
+                                n.clone(),
+                                y.as_slice(),
+                                plot::COLORS[k % plot::COLORS.len()],
+                            )
+                        })
+                        .collect();
+                    let h = ui.available_height().max(200.0);
+                    plot::plot(ui, win.report.t(), &traces, None, "V", h);
                 });
-                let traces: Vec<(String, &[f64], Color32)> = win
-                    .report
-                    .traces
-                    .iter()
-                    .enumerate()
-                    .filter(|(_, (n, _))| !win.hidden.contains(n))
-                    .map(|(k, (n, y))| (n.clone(), y.as_slice(), plot::COLORS[k % plot::COLORS.len()]))
-                    .collect();
-                let h = ui.available_height().max(200.0);
-                plot::plot(ui, win.report.t(), &traces, None, "V", h);
-            });
             if save_csv {
-                if let Some(p) = rfd::FileDialog::new().set_title("Salvar formas de onda").add_filter("CSV", &["csv"]).set_file_name("formas_de_onda.csv").save_file() {
+                if let Some(p) = rfd::FileDialog::new()
+                    .set_title("Salvar formas de onda")
+                    .add_filter("CSV", &["csv"])
+                    .set_file_name("formas_de_onda.csv")
+                    .save_file()
+                {
                     match std::fs::write(&p, win.report.to_csv()) {
-                        Ok(()) => self.message = format!("{} pontos salvos em {}", win.report.t().len(), p.display()),
+                        Ok(()) => {
+                            self.message =
+                                format!("{} pontos salvos em {}", win.report.t().len(), p.display())
+                        }
                         Err(e) => self.message = format!("{}: {e}", p.display()),
                     }
                 }
@@ -2497,28 +3451,40 @@ impl App {
         if let Some(issues) = &self.erc_win {
             let mut open = true;
             let mut goto: Option<(Vec<String>, Option<Point>)> = None;
-            egui::Window::new("Verificação elétrica").open(&mut open).default_size([520.0, 320.0]).show(ctx, |ui| {
-                if issues.is_empty() {
-                    ui.label(RichText::new("Nenhum problema encontrado.").color(theme::OK));
-                }
-                egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| {
-                    for i in issues {
-                        let color = match i.level {
-                            Level::Error => theme::ERROR,
-                            Level::Warning => theme::WARNING,
-                            Level::Info => theme::TEXT_MUTED,
-                        };
-                        ui.horizontal(|ui| {
-                            ui.label(RichText::new(i.level.label()).color(color).strong());
-                            let txt = if i.refs.is_empty() { i.message.clone() } else { format!("{}  ({})", i.message, i.refs.join(", ")) };
-                            let r = ui.add(egui::Label::new(txt).sense(Sense::click()));
-                            if (!i.refs.is_empty() || i.point.is_some()) && r.on_hover_text("Clique para mostrar no esquema").clicked() {
-                                goto = Some((i.refs.clone(), i.point));
+            egui::Window::new("Verificação elétrica")
+                .open(&mut open)
+                .default_size([520.0, 320.0])
+                .show(ctx, |ui| {
+                    if issues.is_empty() {
+                        ui.label(RichText::new("Nenhum problema encontrado.").color(theme::OK));
+                    }
+                    egui::ScrollArea::vertical()
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| {
+                            for i in issues {
+                                let color = match i.level {
+                                    Level::Error => theme::ERROR,
+                                    Level::Warning => theme::WARNING,
+                                    Level::Info => theme::TEXT_MUTED,
+                                };
+                                ui.horizontal(|ui| {
+                                    ui.label(RichText::new(i.level.label()).color(color).strong());
+                                    let txt = if i.refs.is_empty() {
+                                        i.message.clone()
+                                    } else {
+                                        format!("{}  ({})", i.message, i.refs.join(", "))
+                                    };
+                                    let r = ui.add(egui::Label::new(txt).sense(Sense::click()));
+                                    if (!i.refs.is_empty() || i.point.is_some())
+                                        && r.on_hover_text("Clique para mostrar no esquema")
+                                            .clicked()
+                                    {
+                                        goto = Some((i.refs.clone(), i.point));
+                                    }
+                                });
                             }
                         });
-                    }
                 });
-            });
             if let Some((refs, point)) = goto {
                 self.focus(&refs, point, ctx);
             }
@@ -2529,30 +3495,37 @@ impl App {
         // lista de materiais
         if let Some(rows) = &self.bom_win {
             let mut open = true;
-            egui::Window::new("Lista de materiais").open(&mut open).default_size([480.0, 320.0]).show(ctx, |ui| {
-                if ui.button("Copiar como CSV").clicked() {
-                    let mut s = String::from("quantidade;componente;valor;referências\n");
-                    for (name, value, refs) in rows {
-                        s += &format!("{};{name};{value};{}\n", refs.len(), refs.join(" "));
-                    }
-                    ctx.copy_text(s);
-                }
-                egui::ScrollArea::vertical().show(ui, |ui| {
-                    egui::Grid::new("bom").striped(true).num_columns(4).spacing([16.0, 3.0]).show(ui, |ui| {
-                        for h in ["Qtd.", "Componente", "Valor", "Referências"] {
-                            ui.label(RichText::new(h).strong());
-                        }
-                        ui.end_row();
+            egui::Window::new("Lista de materiais")
+                .open(&mut open)
+                .default_size([480.0, 320.0])
+                .show(ctx, |ui| {
+                    if ui.button("Copiar como CSV").clicked() {
+                        let mut s = String::from("quantidade;componente;valor;referências\n");
                         for (name, value, refs) in rows {
-                            ui.label(refs.len().to_string());
-                            ui.label(name);
-                            ui.label(value);
-                            ui.label(refs.join(", "));
-                            ui.end_row();
+                            s += &format!("{};{name};{value};{}\n", refs.len(), refs.join(" "));
                         }
+                        ctx.copy_text(s);
+                    }
+                    egui::ScrollArea::vertical().show(ui, |ui| {
+                        egui::Grid::new("bom")
+                            .striped(true)
+                            .num_columns(4)
+                            .spacing([16.0, 3.0])
+                            .show(ui, |ui| {
+                                for h in ["Qtd.", "Componente", "Valor", "Referências"] {
+                                    ui.label(RichText::new(h).strong());
+                                }
+                                ui.end_row();
+                                for (name, value, refs) in rows {
+                                    ui.label(refs.len().to_string());
+                                    ui.label(name);
+                                    ui.label(value);
+                                    ui.label(refs.join(", "));
+                                    ui.end_row();
+                                }
+                            });
                     });
                 });
-            });
             if !open {
                 self.bom_win = None;
             }
@@ -2580,8 +3553,12 @@ impl App {
                 }
             }
         };
-        d.sch.settings.insert("tran_tstop".into(), Value::String(dlg.tstop.clone()));
-        d.sch.settings.insert("tran_step".into(), Value::String(dlg.step.clone()));
+        d.sch
+            .settings
+            .insert("tran_tstop".into(), Value::String(dlg.tstop.clone()));
+        d.sch
+            .settings
+            .insert("tran_step".into(), Value::String(dlg.step.clone()));
         let t0 = Instant::now();
         match analysis::run_transient(&d.sch, &self.lib, tstop, step, dlg.uic) {
             Ok(rep) => {
@@ -2589,7 +3566,10 @@ impl App {
                 if rep.traces.is_empty() {
                     self.message = "Transiente pronto, mas não há redes para mostrar. Use pontas de prova ou rótulos de rede.".into();
                 }
-                self.tran_win = Some(TranWindow { report: rep, hidden: BTreeSet::new() });
+                self.tran_win = Some(TranWindow {
+                    report: rep,
+                    hidden: BTreeSet::new(),
+                });
             }
             Err(e) => {
                 log::error!(target: "eletrosim::analise", "Transiente: {e}");
@@ -2602,7 +3582,11 @@ impl App {
     fn focus(&mut self, refs: &[String], point: Option<Point>, ctx: &egui::Context) {
         let Some(d) = self.doc.as_mut() else { return };
         self.page = Page::Editor;
-        d.sel_insts = refs.iter().filter(|r| d.sch.find(r).is_some()).cloned().collect();
+        d.sel_insts = refs
+            .iter()
+            .filter(|r| d.sch.find(r).is_some())
+            .cloned()
+            .collect();
         d.sel_wires.clear();
         let target = point.or_else(|| refs.iter().find_map(|r| d.sch.find(r)).map(|i| (i.x, i.y)));
         if let Some(t) = target {
@@ -2622,26 +3606,51 @@ impl App {
                 continue;
             }
             let mut open = true;
-            egui::Window::new(format!("Osciloscópio {r}")).id(egui::Id::unique(("scope", r))).open(&mut open).default_size([560.0, 300.0]).show(ctx, |ui| {
-                ui.horizontal(|ui| {
-                    ui.label("Janela");
-                    egui::ComboBox::from_id_salt(("janela", r)).selected_text(format_value(sc.window, "s", 3)).show_ui(ui, |ui| {
-                        for w in [1e-3, 2e-3, 5e-3, 10e-3, 20e-3, 50e-3, 100e-3, 200e-3, 500e-3, 1.0, 2.0, 5.0] {
-                            ui.selectable_value(&mut sc.window, w, format_value(w, "s", 3));
+            egui::Window::new(format!("Osciloscópio {r}"))
+                .id(egui::Id::unique(("scope", r)))
+                .open(&mut open)
+                .default_size([560.0, 300.0])
+                .show(ctx, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.label("Janela");
+                        egui::ComboBox::from_id_salt(("janela", r))
+                            .selected_text(format_value(sc.window, "s", 3))
+                            .show_ui(ui, |ui| {
+                                for w in [
+                                    1e-3, 2e-3, 5e-3, 10e-3, 20e-3, 50e-3, 100e-3, 200e-3, 500e-3,
+                                    1.0, 2.0, 5.0,
+                                ] {
+                                    ui.selectable_value(&mut sc.window, w, format_value(w, "s", 3));
+                                }
+                            });
+                        if ui.button("Limpar").clicked() {
+                            clear.push(r.clone());
                         }
                     });
-                    if ui.button("Limpar").clicked() {
-                        clear.push(r.clone());
-                    }
+                    let t: Vec<f64> = sc.t.iter().copied().collect();
+                    let data: Vec<Vec<f64>> = sc
+                        .data
+                        .iter()
+                        .map(|d| d.iter().copied().collect())
+                        .collect();
+                    let traces: Vec<(String, &[f64], Color32)> = sc
+                        .channels
+                        .iter()
+                        .enumerate()
+                        .map(|(k, (c, _))| {
+                            (
+                                format!("Canal {c}"),
+                                data[k].as_slice(),
+                                plot::COLORS[k % plot::COLORS.len()],
+                            )
+                        })
+                        .collect();
+                    let range = t
+                        .last()
+                        .map(|&end| ((end - sc.window).max(0.0), end.max(sc.window)));
+                    let h = ui.available_height().max(160.0);
+                    plot::plot(ui, &t, &traces, range, "V", h);
                 });
-                let t: Vec<f64> = sc.t.iter().copied().collect();
-                let data: Vec<Vec<f64>> = sc.data.iter().map(|d| d.iter().copied().collect()).collect();
-                let traces: Vec<(String, &[f64], Color32)> =
-                    sc.channels.iter().enumerate().map(|(k, (c, _))| (format!("Canal {c}"), data[k].as_slice(), plot::COLORS[k % plot::COLORS.len()])).collect();
-                let range = t.last().map(|&end| ((end - sc.window).max(0.0), end.max(sc.window)));
-                let h = ui.available_height().max(160.0);
-                plot::plot(ui, &t, &traces, range, "V", h);
-            });
             sc.open = open;
         }
         for r in clear {
@@ -2653,24 +3662,43 @@ impl App {
                 continue;
             }
             let mut open = true;
-            egui::Window::new(format!("Terminal serial {r}")).id(egui::Id::unique(("terminal", r))).open(&mut open).default_size([460.0, 280.0]).show(ctx, |ui| {
-                ui.horizontal(|ui| {
-                    let te = ui.add(TextEdit::singleline(&mut term.input).hint_text("Texto para enviar ao microcontrolador").desired_width(ui.available_width() - 130.0));
-                    let enter = te.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
-                    if ui.button("Enviar").clicked() || enter {
-                        let mut data = term.input.clone().into_bytes();
-                        data.push(b'\r');
-                        sends.push((r.clone(), data));
-                        term.input.clear();
-                    }
-                    if ui.button("Limpar").clicked() {
-                        term.text.clear();
-                    }
+            egui::Window::new(format!("Terminal serial {r}"))
+                .id(egui::Id::unique(("terminal", r)))
+                .open(&mut open)
+                .default_size([460.0, 280.0])
+                .show(ctx, |ui| {
+                    ui.horizontal(|ui| {
+                        let te = ui.add(
+                            TextEdit::singleline(&mut term.input)
+                                .hint_text("Texto para enviar ao microcontrolador")
+                                .desired_width(ui.available_width() - 130.0),
+                        );
+                        let enter = te.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter));
+                        if ui.button("Enviar").clicked() || enter {
+                            let mut data = term.input.clone().into_bytes();
+                            data.push(b'\r');
+                            sends.push((r.clone(), data));
+                            term.input.clear();
+                        }
+                        if ui.button("Limpar").clicked() {
+                            term.text.clear();
+                        }
+                    });
+                    egui::ScrollArea::vertical()
+                        .stick_to_bottom(true)
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| {
+                            ui.add(
+                                egui::Label::new(
+                                    RichText::new(&term.text)
+                                        .monospace()
+                                        .size(12.5)
+                                        .color(theme::hex(0x7dffa4)),
+                                )
+                                .wrap(),
+                            );
+                        });
                 });
-                egui::ScrollArea::vertical().stick_to_bottom(true).auto_shrink([false, false]).show(ui, |ui| {
-                    ui.add(egui::Label::new(RichText::new(&term.text).monospace().size(12.5).color(theme::hex(0x7dffa4))).wrap());
-                });
-            });
             term.open = open;
         }
         for (r, data) in sends {
@@ -2694,41 +3722,70 @@ impl App {
             self.log_entries.drain(..n);
         }
         let mut open = self.log_open;
-        egui::Window::new("Registro de eventos").open(&mut open).default_size([760.0, 420.0]).show(ctx, |ui| {
-            ui.horizontal(|ui| {
-                let levels = [(log::Level::Debug, "Tudo"), (log::Level::Info, "Informações"), (log::Level::Warn, "Avisos e erros"), (log::Level::Error, "Só erros")];
-                let cur = levels.iter().find(|(l, _)| *l == self.log_level).map(|(_, n)| *n).unwrap_or("Informações");
-                egui::ComboBox::from_id_salt("nivel").selected_text(cur).show_ui(ui, |ui| {
-                    for (l, n) in levels {
-                        ui.selectable_value(&mut self.log_level, l, n);
+        egui::Window::new("Registro de eventos")
+            .open(&mut open)
+            .default_size([760.0, 420.0])
+            .show(ctx, |ui| {
+                ui.horizontal(|ui| {
+                    let levels = [
+                        (log::Level::Debug, "Tudo"),
+                        (log::Level::Info, "Informações"),
+                        (log::Level::Warn, "Avisos e erros"),
+                        (log::Level::Error, "Só erros"),
+                    ];
+                    let cur = levels
+                        .iter()
+                        .find(|(l, _)| *l == self.log_level)
+                        .map(|(_, n)| *n)
+                        .unwrap_or("Informações");
+                    egui::ComboBox::from_id_salt("nivel")
+                        .selected_text(cur)
+                        .show_ui(ui, |ui| {
+                            for (l, n) in levels {
+                                ui.selectable_value(&mut self.log_level, l, n);
+                            }
+                        });
+                    ui.add(
+                        TextEdit::singleline(&mut self.log_search)
+                            .hint_text("Procurar…")
+                            .desired_width(180.0),
+                    );
+                    let shown = logs::select(&self.log_entries, self.log_level, &self.log_search);
+                    if ui.button("Copiar").clicked() {
+                        ctx.copy_text(logs::as_text(&shown));
                     }
+                    if ui.button("Abrir pasta").clicked() {
+                        logs::open_folder(&logs::folder());
+                    }
+                    let (total, errors) = logs::counts();
+                    ui.label(
+                        RichText::new(format!("{total} eventos · {errors} erros"))
+                            .color(theme::TEXT_MUTED)
+                            .size(12.0),
+                    );
                 });
-                ui.add(TextEdit::singleline(&mut self.log_search).hint_text("Procurar…").desired_width(180.0));
+                ui.label(
+                    RichText::new(logs::log_file().display().to_string())
+                        .color(theme::TEXT_MUTED)
+                        .size(11.0),
+                );
+                ui.separator();
                 let shown = logs::select(&self.log_entries, self.log_level, &self.log_search);
-                if ui.button("Copiar").clicked() {
-                    ctx.copy_text(logs::as_text(&shown));
-                }
-                if ui.button("Abrir pasta").clicked() {
-                    logs::open_folder(&logs::folder());
-                }
-                let (total, errors) = logs::counts();
-                ui.label(RichText::new(format!("{total} eventos · {errors} erros")).color(theme::TEXT_MUTED).size(12.0));
+                egui::ScrollArea::vertical()
+                    .stick_to_bottom(true)
+                    .auto_shrink([false, false])
+                    .show_rows(ui, 16.0, shown.len(), |ui, range| {
+                        for e in &shown[range] {
+                            let color = match e.level {
+                                log::Level::Error => theme::ERROR,
+                                log::Level::Warn => theme::WARNING,
+                                log::Level::Info => theme::TEXT,
+                                _ => theme::TEXT_MUTED,
+                            };
+                            ui.label(RichText::new(e.line()).monospace().size(11.5).color(color));
+                        }
+                    });
             });
-            ui.label(RichText::new(logs::log_file().display().to_string()).color(theme::TEXT_MUTED).size(11.0));
-            ui.separator();
-            let shown = logs::select(&self.log_entries, self.log_level, &self.log_search);
-            egui::ScrollArea::vertical().stick_to_bottom(true).auto_shrink([false, false]).show_rows(ui, 16.0, shown.len(), |ui, range| {
-                for e in &shown[range] {
-                    let color = match e.level {
-                        log::Level::Error => theme::ERROR,
-                        log::Level::Warn => theme::WARNING,
-                        log::Level::Info => theme::TEXT,
-                        _ => theme::TEXT_MUTED,
-                    };
-                    ui.label(RichText::new(e.line()).monospace().size(11.5).color(color));
-                }
-            });
-        });
         self.log_open = open;
     }
 
@@ -2742,31 +3799,44 @@ impl App {
             let n = self.toasts.len() - 4;
             self.toasts.drain(..n);
         }
-        self.toasts.retain(|(_, t)| t.elapsed() < Duration::from_secs(12));
+        self.toasts
+            .retain(|(_, t)| t.elapsed() < Duration::from_secs(12));
         let mut close = None;
         let mut open_log = false;
         for (i, (e, _)) in self.toasts.iter().enumerate().rev() {
             let n = self.toasts.len() - 1 - i;
-            egui::Area::new(egui::Id::unique(("aviso", e.index))).anchor(Align2::RIGHT_BOTTOM, [-16.0, -40.0 - n as f32 * 86.0]).order(egui::Order::Foreground).show(ctx, |ui| {
-                egui::Frame::new().fill(theme::RIBBON).stroke(Stroke::new(1.0, theme::ERROR)).corner_radius(6.0).inner_margin(Margin::same(10)).show(ui, |ui| {
-                    ui.set_max_width(380.0);
-                    ui.horizontal(|ui| {
-                        ui.label(RichText::new("Erro").strong().color(theme::ERROR));
-                        ui.label(RichText::new(e.time.format("%H:%M:%S").to_string()).color(theme::TEXT_MUTED).size(11.0));
-                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                            if ui.small_button("×").clicked() {
-                                close = Some(i);
-                            }
-                            if ui.small_button("Ver registro").clicked() {
-                                open_log = true;
-                                close = Some(i);
-                            }
+            egui::Area::new(egui::Id::unique(("aviso", e.index)))
+                .anchor(Align2::RIGHT_BOTTOM, [-16.0, -40.0 - n as f32 * 86.0])
+                .order(egui::Order::Foreground)
+                .show(ctx, |ui| {
+                    egui::Frame::new()
+                        .fill(theme::RIBBON)
+                        .stroke(Stroke::new(1.0, theme::ERROR))
+                        .corner_radius(6.0)
+                        .inner_margin(Margin::same(10))
+                        .show(ui, |ui| {
+                            ui.set_max_width(380.0);
+                            ui.horizontal(|ui| {
+                                ui.label(RichText::new("Erro").strong().color(theme::ERROR));
+                                ui.label(
+                                    RichText::new(e.time.format("%H:%M:%S").to_string())
+                                        .color(theme::TEXT_MUTED)
+                                        .size(11.0),
+                                );
+                                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                                    if ui.small_button("×").clicked() {
+                                        close = Some(i);
+                                    }
+                                    if ui.small_button("Ver registro").clicked() {
+                                        open_log = true;
+                                        close = Some(i);
+                                    }
+                                });
+                            });
+                            let msg: String = e.message.chars().take(220).collect();
+                            ui.label(msg);
                         });
-                    });
-                    let msg: String = e.message.chars().take(220).collect();
-                    ui.label(msg);
                 });
-            });
         }
         if let Some(i) = close {
             self.toasts.remove(i);
@@ -2781,24 +3851,38 @@ impl App {
     }
 
     fn confirm_window(&mut self, ctx: &egui::Context) {
-        let Some(action) = self.confirm.clone() else { return };
+        let Some(action) = self.confirm.clone() else {
+            return;
+        };
         let mut choice = None;
-        egui::Window::new("Salvar alterações?").collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, [0.0, 0.0]).show(ctx, |ui| {
-            let title = self.doc.as_ref().map(|d| d.title()).unwrap_or_default();
-            ui.label(format!("O esquema \"{title}\" tem alterações que ainda não foram salvas."));
-            ui.add_space(8.0);
-            ui.horizontal(|ui| {
-                if ui.add(egui::Button::new(RichText::new("Salvar").color(theme::ACCENT_INK)).fill(theme::ACCENT)).clicked() {
-                    choice = Some(0);
-                }
-                if ui.button("Descartar").clicked() {
-                    choice = Some(1);
-                }
-                if ui.button("Cancelar").clicked() {
-                    choice = Some(2);
-                }
+        egui::Window::new("Salvar alterações?")
+            .collapsible(false)
+            .resizable(false)
+            .anchor(Align2::CENTER_CENTER, [0.0, 0.0])
+            .show(ctx, |ui| {
+                let title = self.doc.as_ref().map(|d| d.title()).unwrap_or_default();
+                ui.label(format!(
+                    "O esquema \"{title}\" tem alterações que ainda não foram salvas."
+                ));
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    if ui
+                        .add(
+                            egui::Button::new(RichText::new("Salvar").color(theme::ACCENT_INK))
+                                .fill(theme::ACCENT),
+                        )
+                        .clicked()
+                    {
+                        choice = Some(0);
+                    }
+                    if ui.button("Descartar").clicked() {
+                        choice = Some(1);
+                    }
+                    if ui.button("Cancelar").clicked() {
+                        choice = Some(2);
+                    }
+                });
             });
-        });
         match choice {
             Some(0) => {
                 self.confirm = None;
@@ -2824,7 +3908,9 @@ impl App {
         }
         match self.updater.state() {
             update::State::Idle => false,
-            update::State::Checking | update::State::UpToDate | update::State::Failed(_) => self.updater.manual,
+            update::State::Checking | update::State::UpToDate | update::State::Failed(_) => {
+                self.updater.manual
+            }
             _ => true,
         }
     }
@@ -2840,14 +3926,21 @@ impl App {
                     ui.label("Procurando atualizações…");
                 }
                 update::State::UpToDate => {
-                    ui.label(format!("Você já tem a versão mais recente ({}).", env!("CARGO_PKG_VERSION")));
+                    ui.label(format!(
+                        "Você já tem a versão mais recente ({}).",
+                        env!("CARGO_PKG_VERSION")
+                    ));
                     if ui.button("Fechar").clicked() {
                         self.updater.reset();
                     }
                 }
                 update::State::Failed(e) => {
                     ui.label(format!("Não foi possível atualizar: {e}"));
-                    if ui.button("Baixar o instalador").on_hover_text("Abre a página da versão mais nova no GitHub").clicked() {
+                    if ui
+                        .button("Baixar o instalador")
+                        .on_hover_text("Abre a página da versão mais nova no GitHub")
+                        .clicked()
+                    {
                         ctx.open_url(egui::OpenUrl::new_tab(update::latest_page()));
                     }
                     if ui.button("Fechar").clicked() {
@@ -2856,10 +3949,14 @@ impl App {
                 }
                 update::State::Available(r) => {
                     ui.label(RichText::new(format!("EletroSim {} disponível", r.version)).strong());
-                    ui.label(RichText::new(format!("(você tem a {})", env!("CARGO_PKG_VERSION"))).color(theme::TEXT_MUTED));
+                    ui.label(
+                        RichText::new(format!("(você tem a {})", env!("CARGO_PKG_VERSION")))
+                            .color(theme::TEXT_MUTED),
+                    );
                     if cfg!(windows) && ui.button("Atualizar e reiniciar").clicked() {
                         let c = ctx.clone();
-                        self.updater.download(r.clone(), move || c.request_repaint());
+                        self.updater
+                            .download(r.clone(), move || c.request_repaint());
                     }
                     if !r.page.is_empty() && ui.button("Novidades").clicked() {
                         ctx.open_url(egui::OpenUrl::new_tab(r.page.clone()));
@@ -2870,12 +3967,22 @@ impl App {
                 }
                 update::State::Downloading { done, total } => {
                     ui.spinner();
-                    let pct = if total > 0 { done as f32 / total as f32 } else { 0.0 };
+                    let pct = if total > 0 {
+                        done as f32 / total as f32
+                    } else {
+                        0.0
+                    };
                     ui.label("Baixando a atualização…");
-                    ui.add(egui::ProgressBar::new(pct).desired_width(180.0).show_percentage());
+                    ui.add(
+                        egui::ProgressBar::new(pct)
+                            .desired_width(180.0)
+                            .show_percentage(),
+                    );
                 }
                 update::State::Ready(path) => {
-                    ui.label("Atualização baixada. O EletroSim vai fechar, instalar e abrir de novo.");
+                    ui.label(
+                        "Atualização baixada. O EletroSim vai fechar, instalar e abrir de novo.",
+                    );
                     if ui.button("Instalar agora").clicked() {
                         self.request(&ctx, Pending::Update(path));
                     }
@@ -2925,26 +4032,39 @@ impl App {
     }
 
     fn crash_window(&mut self, ctx: &egui::Context) {
-        let Some(path) = self.crash_notice.clone() else { return };
+        let Some(path) = self.crash_notice.clone() else {
+            return;
+        };
         let mut open = true;
         let mut done = false;
-        egui::Window::new("O EletroSim fechou com erro da última vez").min_width(460.0).collapsible(false).resizable(false).anchor(Align2::CENTER_CENTER, [0.0, 0.0]).open(&mut open).show(ctx, |ui| {
-            ui.label("Um relatório de falha foi gravado. Ele ajuda a corrigir o problema:");
-            ui.label(RichText::new(path.display().to_string()).monospace().size(11.5).color(theme::TEXT_MUTED));
-            ui.add_space(8.0);
-            ui.horizontal(|ui| {
-                if ui.button("Abrir pasta").clicked() {
-                    logs::open_folder(&logs::crash_folder());
-                }
-                if ui.button("Ver registro de eventos").clicked() {
-                    self.log_open = true;
-                    done = true;
-                }
-                if ui.button("Fechar").clicked() {
-                    done = true;
-                }
+        egui::Window::new("O EletroSim fechou com erro da última vez")
+            .min_width(460.0)
+            .collapsible(false)
+            .resizable(false)
+            .anchor(Align2::CENTER_CENTER, [0.0, 0.0])
+            .open(&mut open)
+            .show(ctx, |ui| {
+                ui.label("Um relatório de falha foi gravado. Ele ajuda a corrigir o problema:");
+                ui.label(
+                    RichText::new(path.display().to_string())
+                        .monospace()
+                        .size(11.5)
+                        .color(theme::TEXT_MUTED),
+                );
+                ui.add_space(8.0);
+                ui.horizontal(|ui| {
+                    if ui.button("Abrir pasta").clicked() {
+                        logs::open_folder(&logs::crash_folder());
+                    }
+                    if ui.button("Ver registro de eventos").clicked() {
+                        self.log_open = true;
+                        done = true;
+                    }
+                    if ui.button("Fechar").clicked() {
+                        done = true;
+                    }
+                });
             });
-        });
         if !open || done {
             self.crash_notice = None;
         }
@@ -2952,7 +4072,11 @@ impl App {
 
     fn update_title(&self, ctx: &egui::Context) {
         let t = match (&self.doc, self.page) {
-            (Some(d), Page::Editor) => format!("{}{} — EletroSim", d.title(), if d.dirty { " •" } else { "" }),
+            (Some(d), Page::Editor) => format!(
+                "{}{} — EletroSim",
+                d.title(),
+                if d.dirty { " •" } else { "" }
+            ),
             _ => "EletroSim".into(),
         };
         ctx.send_viewport_cmd(egui::ViewportCommand::Title(t));
@@ -2997,39 +4121,78 @@ impl eframe::App for App {
 
         egui::Panel::top("cabecalho")
             .exact_size(44.0)
-            .frame(egui::Frame::new().fill(theme::CHROME).inner_margin(Margin::symmetric(8, 4)).stroke(Stroke::new(1.0, theme::RIBBON_LINE)))
+            .frame(
+                egui::Frame::new()
+                    .fill(theme::CHROME)
+                    .inner_margin(Margin::symmetric(8, 4))
+                    .stroke(Stroke::new(1.0, theme::RIBBON_LINE)),
+            )
             .show(ui, |ui| self.header(ui));
         if self.update_banner_visible() {
             egui::Panel::top("atualizacao")
                 .exact_size(34.0)
-                .frame(egui::Frame::new().fill(theme::RIBBON).inner_margin(Margin::symmetric(12, 4)).stroke(Stroke::new(1.0, theme::RIBBON_LINE)))
+                .frame(
+                    egui::Frame::new()
+                        .fill(theme::RIBBON)
+                        .inner_margin(Margin::symmetric(12, 4))
+                        .stroke(Stroke::new(1.0, theme::RIBBON_LINE)),
+                )
                 .show(ui, |ui| self.update_banner(ui));
         }
         if self.page == Page::Editor && self.doc.is_some() {
-            egui::Panel::bottom("estado").exact_size(26.0).frame(egui::Frame::new().fill(theme::STATUS_BAR).inner_margin(Margin::symmetric(10, 2))).show(ui, |ui| self.status_bar(ui));
+            egui::Panel::bottom("estado")
+                .exact_size(26.0)
+                .frame(
+                    egui::Frame::new()
+                        .fill(theme::STATUS_BAR)
+                        .inner_margin(Margin::symmetric(10, 2)),
+                )
+                .show(ui, |ui| self.status_bar(ui));
             egui::Panel::top("faixa")
                 .exact_size(46.0)
-                .frame(egui::Frame::new().fill(theme::DRAWER).stroke(Stroke::new(1.0, theme::RIBBON_LINE)))
+                .frame(
+                    egui::Frame::new()
+                        .fill(theme::DRAWER)
+                        .stroke(Stroke::new(1.0, theme::RIBBON_LINE)),
+                )
                 .show(ui, |ui| self.strip(ui));
             egui::Panel::left("biblioteca")
                 .default_size(250.0)
                 .resizable(true)
-                .frame(egui::Frame::new().fill(theme::DRAWER).inner_margin(Margin::symmetric(8, 4)))
+                .frame(
+                    egui::Frame::new()
+                        .fill(theme::DRAWER)
+                        .inner_margin(Margin::symmetric(8, 4)),
+                )
                 .show(ui, |ui| self.palette(ui));
             {
                 egui::Panel::right("propriedades")
                     .default_size(280.0)
                     .resizable(true)
-                    .frame(egui::Frame::new().fill(theme::DRAWER).inner_margin(Margin::symmetric(10, 4)))
+                    .frame(
+                        egui::Frame::new()
+                            .fill(theme::DRAWER)
+                            .inner_margin(Margin::symmetric(10, 4)),
+                    )
                     .show(ui, |ui| {
                         egui::ScrollArea::vertical().show(ui, |ui| self.properties(ui));
                     });
             }
-            egui::CentralPanel::default().frame(egui::Frame::new().fill(theme::CANVAS)).show(ui, |ui| self.canvas(ui));
+            egui::CentralPanel::default()
+                .frame(egui::Frame::new().fill(theme::CANVAS))
+                .show(ui, |ui| self.canvas(ui));
         } else {
-            egui::CentralPanel::default().frame(egui::Frame::new().fill(theme::START_CENTER).inner_margin(Margin::same(16))).show(ui, |ui| {
-                egui::ScrollArea::vertical().auto_shrink([false, false]).show(ui, |ui| self.start_page(ui));
-            });
+            egui::CentralPanel::default()
+                .frame(
+                    egui::Frame::new()
+                        .fill(theme::START_CENTER)
+                        .inner_margin(Margin::same(16)),
+                )
+                .show(ui, |ui| {
+                    egui::ScrollArea::vertical()
+                        .auto_shrink([false, false])
+                        .show(ui, |ui| self.start_page(ui));
+                });
         }
         self.settle_edits(&ctx);
         self.context_menu(&ctx);
@@ -3046,12 +4209,25 @@ impl eframe::App for App {
     }
 
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
-        let list: Vec<String> = self.recents.iter().map(|p| p.to_string_lossy().to_string()).collect();
-        storage.set_string(RECENTS_KEY, serde_json::to_string(&list).unwrap_or_default());
+        let list: Vec<String> = self
+            .recents
+            .iter()
+            .map(|p| p.to_string_lossy().to_string())
+            .collect();
+        storage.set_string(
+            RECENTS_KEY,
+            serde_json::to_string(&list).unwrap_or_default(),
+        );
         storage.set_string(LAST_EXIT_KEY, chrono::Local::now().timestamp().to_string());
-        storage.set_string(AUTO_UPDATE_KEY, if self.auto_update { "1" } else { "0" }.to_string());
+        storage.set_string(
+            AUTO_UPDATE_KEY,
+            if self.auto_update { "1" } else { "0" }.to_string(),
+        );
         storage.set_string(LAST_CHECK_KEY, self.last_update_check.to_string());
-        storage.set_string(PENDING_UPDATE_KEY, self.pending_update.clone().unwrap_or_default());
+        storage.set_string(
+            PENDING_UPDATE_KEY,
+            self.pending_update.clone().unwrap_or_default(),
+        );
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
@@ -3132,7 +4308,11 @@ fn fit_view(d: &mut Doc, lib: &Library, rect: Rect) {
 
 fn draw_grid(p: &egui::Painter, rect: Rect, view: &View) {
     let step = GRID as f32 * view.zoom;
-    let (minor, every) = if step >= 7.0 { (step, 5) } else { (step * 5.0, 5) };
+    let (minor, every) = if step >= 7.0 {
+        (step, 5)
+    } else {
+        (step * 5.0, 5)
+    };
     if minor < 4.0 {
         return;
     }
@@ -3144,13 +4324,27 @@ fn draw_grid(p: &egui::Painter, rect: Rect, view: &View) {
     let ny = (rect.height() / minor).ceil() as i64 + 2;
     for i in i0..i0 + nx {
         let x = view.origin.x + i as f32 * minor;
-        let c = if i.rem_euclid(every) == 0 { theme::GRID_MAJOR } else { theme::GRID_MINOR };
-        p.line_segment([pos2(x, rect.min.y), pos2(x, rect.max.y)], Stroke::new(1.0, c));
+        let c = if i.rem_euclid(every) == 0 {
+            theme::GRID_MAJOR
+        } else {
+            theme::GRID_MINOR
+        };
+        p.line_segment(
+            [pos2(x, rect.min.y), pos2(x, rect.max.y)],
+            Stroke::new(1.0, c),
+        );
     }
     for j in j0..j0 + ny {
         let y = view.origin.y + j as f32 * minor;
-        let c = if j.rem_euclid(every) == 0 { theme::GRID_MAJOR } else { theme::GRID_MINOR };
-        p.line_segment([pos2(rect.min.x, y), pos2(rect.max.x, y)], Stroke::new(1.0, c));
+        let c = if j.rem_euclid(every) == 0 {
+            theme::GRID_MAJOR
+        } else {
+            theme::GRID_MINOR
+        };
+        p.line_segment(
+            [pos2(rect.min.x, y), pos2(rect.max.x, y)],
+            Stroke::new(1.0, c),
+        );
     }
 }
 
@@ -3158,7 +4352,12 @@ fn tooltip(p: &egui::Painter, at: Pos2, text: &str) {
     let g = p.layout_no_wrap(text.to_string(), FontId::proportional(12.0), theme::TEXT);
     let r = Rect::from_min_size(at + vec2(14.0, 14.0), g.size() + vec2(10.0, 6.0));
     p.rect_filled(r, 4.0, theme::RIBBON);
-    p.rect_stroke(r, 4.0, Stroke::new(1.0, theme::RIBBON_LINE), egui::StrokeKind::Inside);
+    p.rect_stroke(
+        r,
+        4.0,
+        Stroke::new(1.0, theme::RIBBON_LINE),
+        egui::StrokeKind::Inside,
+    );
     p.galley(r.min + vec2(5.0, 3.0), g, theme::TEXT);
 }
 
@@ -3175,15 +4374,25 @@ fn example_setting(p: &Path, key: &str) -> Option<String> {
     std::fs::read_to_string(p)
         .ok()
         .and_then(|t| serde_json::from_str::<Value>(&t).ok())
-        .and_then(|v| v.get("settings").and_then(|s| s.get(key)).and_then(Value::as_str).map(String::from))
+        .and_then(|v| {
+            v.get("settings")
+                .and_then(|s| s.get(key))
+                .and_then(Value::as_str)
+                .map(String::from)
+        })
 }
 
 fn example_title(p: &Path) -> String {
     if let Some(t) = example_setting(p, "title") {
         return t;
     }
-    let stem = p.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
-    let t = stem.trim_start_matches(|c: char| c.is_ascii_digit() || c == '_').replace('_', " ");
+    let stem = p
+        .file_stem()
+        .map(|s| s.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let t = stem
+        .trim_start_matches(|c: char| c.is_ascii_digit() || c == '_')
+        .replace('_', " ");
     let mut c = t.chars();
     match c.next() {
         Some(f) => f.to_uppercase().collect::<String>() + c.as_str(),
@@ -3192,11 +4401,18 @@ fn example_title(p: &Path) -> String {
 }
 
 fn example_subtitle(p: &Path) -> String {
-    example_setting(p, "description").unwrap_or_else(|| p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default())
+    example_setting(p, "description").unwrap_or_else(|| {
+        p.file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default()
+    })
 }
 
 fn sanitize_name(title: &str) -> String {
-    let s: String = title.chars().map(|c| if "<>:\"/\\|?*".contains(c) { '-' } else { c }).collect();
+    let s: String = title
+        .chars()
+        .map(|c| if "<>:\"/\\|?*".contains(c) { '-' } else { c })
+        .collect();
     let s = s.trim().to_string();
     if s.is_empty() { "esquema".into() } else { s }
 }
@@ -3210,7 +4426,9 @@ fn newest_crash_after(last_exit: i64) -> Option<PathBuf> {
         if !(name.starts_with("falha-") && name.ends_with(".txt")) {
             continue;
         }
-        let Ok(modified) = e.metadata().and_then(|m| m.modified()) else { continue };
+        let Ok(modified) = e.metadata().and_then(|m| m.modified()) else {
+            continue;
+        };
         if best.as_ref().is_none_or(|(t, _)| modified > *t) {
             best = Some((modified, e.path()));
         }
@@ -3221,17 +4439,38 @@ fn newest_crash_after(last_exit: i64) -> Option<PathBuf> {
 }
 
 fn tab(ui: &mut egui::Ui, title: &str, active: bool) -> egui::Response {
-    let galley = ui.painter().layout_no_wrap(title.to_string(), FontId::proportional(13.0), theme::TEXT);
+    let galley =
+        ui.painter()
+            .layout_no_wrap(title.to_string(), FontId::proportional(13.0), theme::TEXT);
     let size = vec2(galley.size().x + 28.0, 30.0);
     let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
     let p = ui.painter();
     if active {
-        p.rect_filled(rect, CornerRadius { nw: 6, ne: 6, sw: 0, se: 0 }, theme::RIBBON);
-        p.line_segment([rect.left_bottom() + vec2(8.0, -1.0), rect.right_bottom() + vec2(-8.0, -1.0)], Stroke::new(2.0, theme::ACCENT));
+        p.rect_filled(
+            rect,
+            CornerRadius {
+                nw: 6,
+                ne: 6,
+                sw: 0,
+                se: 0,
+            },
+            theme::RIBBON,
+        );
+        p.line_segment(
+            [
+                rect.left_bottom() + vec2(8.0, -1.0),
+                rect.right_bottom() + vec2(-8.0, -1.0),
+            ],
+            Stroke::new(2.0, theme::ACCENT),
+        );
     } else if resp.hovered() {
         p.rect_filled(rect, 6.0, theme::HOVER);
     }
-    let color = if active { theme::TEXT } else { theme::TEXT_MUTED };
+    let color = if active {
+        theme::TEXT
+    } else {
+        theme::TEXT_MUTED
+    };
     p.galley(rect.center() - galley.size() / 2.0, galley, color);
     resp
 }
@@ -3241,15 +4480,39 @@ fn file_row(ui: &mut egui::Ui, name: &str, sub: &str) -> egui::Response {
     if resp.hovered() {
         ui.painter().rect_filled(rect, 6.0, theme::CARD_HOVER);
     }
-    ui.painter().text(rect.min + vec2(12.0, 13.0), Align2::LEFT_CENTER, name, FontId::proportional(13.5), theme::TEXT);
+    ui.painter().text(
+        rect.min + vec2(12.0, 13.0),
+        Align2::LEFT_CENTER,
+        name,
+        FontId::proportional(13.5),
+        theme::TEXT,
+    );
     let sub = splash::elide(ui.painter(), sub, rect.width() - 24.0, 11.0);
-    ui.painter().text(rect.min + vec2(12.0, 30.0), Align2::LEFT_CENTER, sub, FontId::proportional(11.0), theme::TEXT_MUTED);
+    ui.painter().text(
+        rect.min + vec2(12.0, 30.0),
+        Align2::LEFT_CENTER,
+        sub,
+        FontId::proportional(11.0),
+        theme::TEXT_MUTED,
+    );
     resp.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
 /// Linha da biblioteca: miniatura do símbolo e o nome.
-fn palette_row(ui: &mut egui::Ui, cd: &ComponentDef, active: bool, enabled: bool) -> egui::Response {
-    let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 30.0), if enabled { Sense::click() } else { Sense::hover() });
+fn palette_row(
+    ui: &mut egui::Ui,
+    cd: &ComponentDef,
+    active: bool,
+    enabled: bool,
+) -> egui::Response {
+    let (rect, resp) = ui.allocate_exact_size(
+        vec2(ui.available_width(), 30.0),
+        if enabled {
+            Sense::click()
+        } else {
+            Sense::hover()
+        },
+    );
     let p = ui.painter();
     if active {
         p.rect_filled(rect, 5.0, theme::SELECTED_ROW);
@@ -3258,13 +4521,51 @@ fn palette_row(ui: &mut egui::Ui, cd: &ComponentDef, active: bool, enabled: bool
     }
     let thumb = Rect::from_min_size(rect.min + vec2(4.0, 3.0), vec2(36.0, 24.0));
     let (x, y, w, h) = cd.bbox();
-    let zoom = (thumb.width() / (w + 8.0)).min(thumb.height() / (h + 8.0)).min(0.7);
-    let view = View { origin: thumb.center() - vec2((x + w / 2.0) * zoom, (y + h / 2.0) * zoom), zoom };
+    let zoom = (thumb.width() / (w + 8.0))
+        .min(thumb.height() / (h + 8.0))
+        .min(0.7);
+    let view = View {
+        origin: thumb.center() - vec2((x + w / 2.0) * zoom, (y + h / 2.0) * zoom),
+        zoom,
+    };
     let params = cd.text_params(&cd.default_params());
-    symbol::draw_symbol(&p.with_clip_rect(thumb), &view, cd, &params, &Placement { x: 0.0, y: 0.0, rotation: 0, mirror: false }, Some(if enabled { theme::STROKE } else { theme::DISABLED }), None, None, 1.0);
+    symbol::draw_symbol(
+        &p.with_clip_rect(thumb),
+        &view,
+        cd,
+        &params,
+        &Placement {
+            x: 0.0,
+            y: 0.0,
+            rotation: 0,
+            mirror: false,
+        },
+        Some(if enabled {
+            theme::STROKE
+        } else {
+            theme::DISABLED
+        }),
+        None,
+        None,
+        1.0,
+    );
     let name = splash::elide(p, &cd.name, rect.max.x - thumb.max.x - 12.0, 12.5);
-    p.text(pos2(thumb.max.x + 8.0, rect.center().y), Align2::LEFT_CENTER, name, FontId::proportional(12.5), if enabled { theme::TEXT } else { theme::DISABLED });
-    if enabled { resp.on_hover_cursor(egui::CursorIcon::PointingHand) } else { resp }
+    p.text(
+        pos2(thumb.max.x + 8.0, rect.center().y),
+        Align2::LEFT_CENTER,
+        name,
+        FontId::proportional(12.5),
+        if enabled {
+            theme::TEXT
+        } else {
+            theme::DISABLED
+        },
+    );
+    if enabled {
+        resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+    } else {
+        resp
+    }
 }
 
 // ---------------------------------------------------------------------- ícones desenhados
@@ -3281,7 +4582,14 @@ struct IconButton(Icon, bool);
 
 impl egui::Widget for IconButton {
     fn ui(self, ui: &mut egui::Ui) -> egui::Response {
-        let (rect, resp) = ui.allocate_exact_size(vec2(26.0, 26.0), if self.1 { Sense::click() } else { Sense::hover() });
+        let (rect, resp) = ui.allocate_exact_size(
+            vec2(26.0, 26.0),
+            if self.1 {
+                Sense::click()
+            } else {
+                Sense::hover()
+            },
+        );
         if self.1 && resp.hovered() {
             ui.painter().rect_filled(rect, 5.0, theme::HOVER);
         }
@@ -3329,7 +4637,10 @@ fn paint_icon(p: &egui::Painter, c: Pos2, icon: Icon, color: Color32) {
         }
         Icon::Undo | Icon::Redo => {
             let flip = if icon == Icon::Undo { 1.0 } else { -1.0 };
-            let pts: Vec<Vec2> = arc_pts(vec2(0.0, 1.0), 6.0, -2.6, 1.6).into_iter().map(|v| vec2(v.x * flip, v.y)).collect();
+            let pts: Vec<Vec2> = arc_pts(vec2(0.0, 1.0), 6.0, -2.6, 1.6)
+                .into_iter()
+                .map(|v| vec2(v.x * flip, v.y))
+                .collect();
             let head = pts[0];
             poly(&pts, false);
             line(head, head + vec2(0.5 * flip, -5.0));
@@ -3360,7 +4671,8 @@ enum Glyph {
 
 fn paint_glyph(p: &egui::Painter, c: Pos2, g: Glyph, color: Color32) {
     let s = Stroke::new(1.5, color);
-    let line = |a: (f32, f32), b: (f32, f32)| p.line_segment([c + vec2(a.0, a.1), c + vec2(b.0, b.1)], s);
+    let line =
+        |a: (f32, f32), b: (f32, f32)| p.line_segment([c + vec2(a.0, a.1), c + vec2(b.0, b.1)], s);
     let path = |pts: &[(f32, f32)], closed: bool| {
         let v: Vec<Pos2> = pts.iter().map(|q| c + vec2(q.0, q.1)).collect();
         if closed {
@@ -3371,16 +4683,33 @@ fn paint_glyph(p: &egui::Painter, c: Pos2, g: Glyph, color: Color32) {
     };
     match g {
         Glyph::Select => {
-            let v: Vec<Pos2> = [(-5.0, -8.0), (-5.0, 6.0), (-1.5, 3.0), (1.5, 9.0), (3.5, 8.0), (0.5, 2.0), (5.0, 1.5)].iter().map(|q| c + vec2(q.0, q.1)).collect();
+            let v: Vec<Pos2> = [
+                (-5.0, -8.0),
+                (-5.0, 6.0),
+                (-1.5, 3.0),
+                (1.5, 9.0),
+                (3.5, 8.0),
+                (0.5, 2.0),
+                (5.0, 1.5),
+            ]
+            .iter()
+            .map(|q| c + vec2(q.0, q.1))
+            .collect();
             p.add(Shape::closed_line(v, s));
         }
         Glyph::Wire => {
-            path(&[(-9.0, 6.0), (-2.0, 6.0), (-2.0, -6.0), (9.0, -6.0)], false);
+            path(
+                &[(-9.0, 6.0), (-2.0, 6.0), (-2.0, -6.0), (9.0, -6.0)],
+                false,
+            );
             p.circle_filled(c + vec2(-9.0, 6.0), 2.2, color);
             p.circle_filled(c + vec2(9.0, -6.0), 2.2, color);
         }
         Glyph::Rotate => {
-            let pts: Vec<Pos2> = arc_pts(vec2(0.0, 0.0), 7.0, -2.8, 1.9).into_iter().map(|v| c + v).collect();
+            let pts: Vec<Pos2> = arc_pts(vec2(0.0, 0.0), 7.0, -2.8, 1.9)
+                .into_iter()
+                .map(|v| c + v)
+                .collect();
             let head = pts[pts.len() - 1];
             p.add(Shape::line(pts, s));
             p.line_segment([head, head + vec2(4.5, -1.0)], s);
@@ -3395,11 +4724,27 @@ fn paint_glyph(p: &egui::Painter, c: Pos2, g: Glyph, color: Color32) {
             line((-6.0, 6.0), (6.0, -6.0));
         }
         Glyph::Play => {
-            p.add(Shape::convex_polygon(vec![c + vec2(-5.0, -7.0), c + vec2(-5.0, 7.0), c + vec2(7.0, 0.0)], color, Stroke::NONE));
+            p.add(Shape::convex_polygon(
+                vec![
+                    c + vec2(-5.0, -7.0),
+                    c + vec2(-5.0, 7.0),
+                    c + vec2(7.0, 0.0),
+                ],
+                color,
+                Stroke::NONE,
+            ));
         }
         Glyph::Pause => {
-            p.rect_filled(Rect::from_min_size(c + vec2(-6.0, -7.0), vec2(4.0, 14.0)), 1.0, color);
-            p.rect_filled(Rect::from_min_size(c + vec2(2.0, -7.0), vec2(4.0, 14.0)), 1.0, color);
+            p.rect_filled(
+                Rect::from_min_size(c + vec2(-6.0, -7.0), vec2(4.0, 14.0)),
+                1.0,
+                color,
+            );
+            p.rect_filled(
+                Rect::from_min_size(c + vec2(2.0, -7.0), vec2(4.0, 14.0)),
+                1.0,
+                color,
+            );
         }
         Glyph::Stop => {
             p.rect_filled(Rect::from_center_size(c, vec2(12.0, 12.0)), 1.5, color);
@@ -3414,13 +4759,21 @@ fn paint_glyph(p: &egui::Painter, c: Pos2, g: Glyph, color: Color32) {
         }
         Glyph::Dc => {
             p.circle_stroke(c, 8.0, s);
-            p.text(c, Align2::CENTER_CENTER, "V", FontId::proportional(11.0), color);
+            p.text(
+                c,
+                Align2::CENTER_CENTER,
+                "V",
+                FontId::proportional(11.0),
+                color,
+            );
         }
         Glyph::Wave => {
-            let pts: Vec<Pos2> = (0..=24).map(|i| {
-                let x = -9.0 + 18.0 * i as f32 / 24.0;
-                c + vec2(x, -6.0 * (x / 9.0 * std::f32::consts::PI).sin())
-            }).collect();
+            let pts: Vec<Pos2> = (0..=24)
+                .map(|i| {
+                    let x = -9.0 + 18.0 * i as f32 / 24.0;
+                    c + vec2(x, -6.0 * (x / 9.0 * std::f32::consts::PI).sin())
+                })
+                .collect();
             p.add(Shape::line(pts, s));
             line((-10.0, 0.0), (10.0, 0.0));
         }
@@ -3435,16 +4788,43 @@ fn paint_glyph(p: &egui::Painter, c: Pos2, g: Glyph, color: Color32) {
         }
         Glyph::Fit => {
             for (sx, sy) in [(-1.0, -1.0), (1.0, -1.0), (1.0, 1.0), (-1.0, 1.0)] {
-                path(&[(sx * 8.0, sy * 3.0), (sx * 8.0, sy * 8.0), (sx * 3.0, sy * 8.0)], false);
+                path(
+                    &[
+                        (sx * 8.0, sy * 3.0),
+                        (sx * 8.0, sy * 8.0),
+                        (sx * 3.0, sy * 8.0),
+                    ],
+                    false,
+                );
             }
         }
     }
 }
 
-fn strip_button(ui: &mut egui::Ui, g: Glyph, label: &str, tip: &str, active: bool, enabled: bool) -> egui::Response {
-    let galley = ui.painter().layout_no_wrap(label.to_string(), FontId::proportional(12.0), theme::TEXT);
-    let w = if label.is_empty() { 32.0 } else { galley.size().x + 38.0 };
-    let (rect, resp) = ui.allocate_exact_size(vec2(w, 34.0), if enabled { Sense::click() } else { Sense::hover() });
+fn strip_button(
+    ui: &mut egui::Ui,
+    g: Glyph,
+    label: &str,
+    tip: &str,
+    active: bool,
+    enabled: bool,
+) -> egui::Response {
+    let galley =
+        ui.painter()
+            .layout_no_wrap(label.to_string(), FontId::proportional(12.0), theme::TEXT);
+    let w = if label.is_empty() {
+        32.0
+    } else {
+        galley.size().x + 38.0
+    };
+    let (rect, resp) = ui.allocate_exact_size(
+        vec2(w, 34.0),
+        if enabled {
+            Sense::click()
+        } else {
+            Sense::hover()
+        },
+    );
     let p = ui.painter();
     if active {
         p.rect_filled(rect, 5.0, theme::SELECTED_ROW);
@@ -3464,7 +4844,15 @@ fn strip_button(ui: &mut egui::Ui, g: Glyph, label: &str, tip: &str, active: boo
     };
     paint_glyph(p, pos2(rect.min.x + 16.0, rect.center().y), g, color);
     if !label.is_empty() {
-        p.galley(pos2(rect.min.x + 30.0, rect.center().y - galley.size().y / 2.0), galley, if enabled { theme::TEXT } else { theme::DISABLED });
+        p.galley(
+            pos2(rect.min.x + 30.0, rect.center().y - galley.size().y / 2.0),
+            galley,
+            if enabled {
+                theme::TEXT
+            } else {
+                theme::DISABLED
+            },
+        );
     }
     resp.on_hover_text(tip)
 }
@@ -3490,18 +4878,41 @@ fn search_box(ui: &mut egui::Ui, text: &mut String, size: Vec2) {
     let (rect, _) = ui.allocate_exact_size(size, Sense::hover());
     let p = ui.painter();
     p.rect_filled(rect, 8.0, theme::FIELD);
-    p.rect_stroke(rect, 8.0, Stroke::new(1.0, theme::EDGE), egui::StrokeKind::Inside);
+    p.rect_stroke(
+        rect,
+        8.0,
+        Stroke::new(1.0, theme::EDGE),
+        egui::StrokeKind::Inside,
+    );
     let c = pos2(rect.min.x + 22.0, rect.center().y - 1.0);
     p.circle_stroke(c, 6.5, Stroke::new(1.6, theme::TEXT));
-    p.line_segment([c + vec2(4.8, 4.8), c + vec2(9.5, 9.5)], Stroke::new(1.6, theme::TEXT));
-    let field = Rect::from_min_max(pos2(rect.min.x + 44.0, rect.min.y + 4.0), pos2(rect.max.x - 10.0, rect.max.y - 4.0));
-    ui.put(field, TextEdit::singleline(text).hint_text(RichText::new("Procurar esquema").size(15.0)).font(FontId::proportional(15.0)).frame(egui::Frame::NONE).align(Align2::LEFT_CENTER));
+    p.line_segment(
+        [c + vec2(4.8, 4.8), c + vec2(9.5, 9.5)],
+        Stroke::new(1.6, theme::TEXT),
+    );
+    let field = Rect::from_min_max(
+        pos2(rect.min.x + 44.0, rect.min.y + 4.0),
+        pos2(rect.max.x - 10.0, rect.max.y - 4.0),
+    );
+    ui.put(
+        field,
+        TextEdit::singleline(text)
+            .hint_text(RichText::new("Procurar esquema").size(15.0))
+            .font(FontId::proportional(15.0))
+            .frame(egui::Frame::NONE)
+            .align(Align2::LEFT_CENTER),
+    );
 }
 
 /// Contorno de retângulo arredondado como lista de pontos (para a borda tracejada).
 fn rounded_outline(r: Rect, rad: f32) -> Vec<Pos2> {
     let mut pts = Vec::new();
-    let corners = [(r.right_top() + vec2(-rad, rad), -90.0f32), (r.right_bottom() + vec2(-rad, -rad), 0.0), (r.left_bottom() + vec2(rad, -rad), 90.0), (r.left_top() + vec2(rad, rad), 180.0)];
+    let corners = [
+        (r.right_top() + vec2(-rad, rad), -90.0f32),
+        (r.right_bottom() + vec2(-rad, -rad), 0.0),
+        (r.left_bottom() + vec2(rad, -rad), 90.0),
+        (r.left_top() + vec2(rad, rad), 180.0),
+    ];
     for (c, a0) in corners {
         for i in 0..=6 {
             let a = (a0 + 15.0 * i as f32).to_radians();
@@ -3519,25 +4930,76 @@ fn new_card(ui: &mut egui::Ui, size: Vec2) -> egui::Response {
     if hover {
         p.rect_filled(rect, 10.0, theme::ACCENT.gamma_multiply(0.07));
     }
-    let dash = Stroke::new(2.0, theme::ACCENT.gamma_multiply(if hover { 1.0 } else { 0.8 }));
-    p.extend(Shape::dashed_line(&rounded_outline(rect.shrink(1.0), 10.0), dash, 8.0, 5.0));
+    let dash = Stroke::new(
+        2.0,
+        theme::ACCENT.gamma_multiply(if hover { 1.0 } else { 0.8 }),
+    );
+    p.extend(Shape::dashed_line(
+        &rounded_outline(rect.shrink(1.0), 10.0),
+        dash,
+        8.0,
+        5.0,
+    ));
     let c = rect.center();
-    p.line_segment([c + vec2(-17.0, -12.0), c + vec2(17.0, -12.0)], Stroke::new(2.0, theme::ACCENT));
-    p.line_segment([c + vec2(0.0, -29.0), c + vec2(0.0, 5.0)], Stroke::new(2.0, theme::ACCENT));
-    p.text(c + vec2(0.0, 33.0), Align2::CENTER_CENTER, "Novo esquema", FontId::proportional(17.0), theme::ACCENT);
+    p.line_segment(
+        [c + vec2(-17.0, -12.0), c + vec2(17.0, -12.0)],
+        Stroke::new(2.0, theme::ACCENT),
+    );
+    p.line_segment(
+        [c + vec2(0.0, -29.0), c + vec2(0.0, 5.0)],
+        Stroke::new(2.0, theme::ACCENT),
+    );
+    p.text(
+        c + vec2(0.0, 33.0),
+        Align2::CENTER_CENTER,
+        "Novo esquema",
+        FontId::proportional(17.0),
+        theme::ACCENT,
+    );
     resp.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
 /// Card da galeria: miniatura do circuito em cima, nome e "quando · pasta" embaixo.
-fn schematic_card(ui: &mut egui::Ui, size: Vec2, path: &Path, mtime: Option<std::time::SystemTime>, sch: Option<&Schematic>, lib: &Library) -> egui::Response {
+fn schematic_card(
+    ui: &mut egui::Ui,
+    size: Vec2,
+    path: &Path,
+    mtime: Option<std::time::SystemTime>,
+    sch: Option<&Schematic>,
+    lib: &Library,
+) -> egui::Response {
     let exists = mtime.is_some();
-    let (rect, resp) = ui.allocate_exact_size(size, if exists { Sense::click() } else { Sense::hover() });
+    let (rect, resp) = ui.allocate_exact_size(
+        size,
+        if exists {
+            Sense::click()
+        } else {
+            Sense::hover()
+        },
+    );
     let hover = resp.hovered() && exists;
     let p = ui.painter();
     let info_h = 80.0;
-    p.rect_filled(rect, 10.0, if hover { theme::CARD_HOVER } else { theme::CARD });
+    p.rect_filled(
+        rect,
+        10.0,
+        if hover {
+            theme::CARD_HOVER
+        } else {
+            theme::CARD
+        },
+    );
     let thumb = Rect::from_min_max(rect.min, pos2(rect.max.x, rect.max.y - info_h));
-    p.rect_filled(thumb, CornerRadius { nw: 10, ne: 10, sw: 0, se: 0 }, theme::THUMB);
+    p.rect_filled(
+        thumb,
+        CornerRadius {
+            nw: 10,
+            ne: 10,
+            sw: 0,
+            se: 0,
+        },
+        theme::THUMB,
+    );
     let step = 16.0;
     let mut y = thumb.min.y + step;
     while y < thumb.max.y - 4.0 {
@@ -3549,30 +5011,82 @@ fn schematic_card(ui: &mut egui::Ui, size: Vec2, path: &Path, mtime: Option<std:
         y += step;
     }
     match sch {
-        Some(s) if !s.instances.is_empty() || !s.wires.is_empty() => draw_thumbnail(&p.with_clip_rect(thumb.shrink(4.0)), thumb.shrink(18.0), s, lib),
+        Some(s) if !s.instances.is_empty() || !s.wires.is_empty() => draw_thumbnail(
+            &p.with_clip_rect(thumb.shrink(4.0)),
+            thumb.shrink(18.0),
+            s,
+            lib,
+        ),
         _ => {
-            let msg = if exists { "esquema vazio" } else { "arquivo não encontrado" };
-            p.text(thumb.center(), Align2::CENTER_CENTER, msg, FontId::proportional(13.0), theme::TEXT_MUTED);
+            let msg = if exists {
+                "esquema vazio"
+            } else {
+                "arquivo não encontrado"
+            };
+            p.text(
+                thumb.center(),
+                Align2::CENTER_CENTER,
+                msg,
+                FontId::proportional(13.0),
+                theme::TEXT_MUTED,
+            );
         }
     }
-    p.line_segment([pos2(rect.min.x, thumb.max.y), pos2(rect.max.x, thumb.max.y)], Stroke::new(1.0, theme::EDGE));
-    let name = path.file_stem().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-    let title = sch.and_then(|s| s.settings.get("title")).and_then(Value::as_str).map(str::to_string).unwrap_or(name);
+    p.line_segment(
+        [pos2(rect.min.x, thumb.max.y), pos2(rect.max.x, thumb.max.y)],
+        Stroke::new(1.0, theme::EDGE),
+    );
+    let name = path
+        .file_stem()
+        .map(|n| n.to_string_lossy().to_string())
+        .unwrap_or_default();
+    let title = sch
+        .and_then(|s| s.settings.get("title"))
+        .and_then(Value::as_str)
+        .map(str::to_string)
+        .unwrap_or(name);
     let title = splash::elide(p, &title, size.x - 34.0, 16.0);
-    p.text(pos2(rect.min.x + 17.0, thumb.max.y + 27.0), Align2::LEFT_CENTER, title, FontId::proportional(16.0), if exists { theme::TEXT } else { theme::DISABLED });
-    let sub = format!("{} · {}", mtime.map(when_text).unwrap_or_else(|| "sumiu".into()), short_folder(path));
+    p.text(
+        pos2(rect.min.x + 17.0, thumb.max.y + 27.0),
+        Align2::LEFT_CENTER,
+        title,
+        FontId::proportional(16.0),
+        if exists { theme::TEXT } else { theme::DISABLED },
+    );
+    let sub = format!(
+        "{} · {}",
+        mtime.map(when_text).unwrap_or_else(|| "sumiu".into()),
+        short_folder(path)
+    );
     let sub = splash::elide(p, &sub, size.x - 34.0, 13.5);
-    p.text(pos2(rect.min.x + 17.0, thumb.max.y + 53.0), Align2::LEFT_CENTER, sub, FontId::proportional(13.5), theme::TEXT_MUTED);
-    p.rect_stroke(rect, 10.0, Stroke::new(1.0, if hover { theme::ACCENT } else { theme::EDGE }), egui::StrokeKind::Inside);
-    resp.on_hover_text(path.display().to_string()).on_hover_cursor(egui::CursorIcon::PointingHand)
+    p.text(
+        pos2(rect.min.x + 17.0, thumb.max.y + 53.0),
+        Align2::LEFT_CENTER,
+        sub,
+        FontId::proportional(13.5),
+        theme::TEXT_MUTED,
+    );
+    p.rect_stroke(
+        rect,
+        10.0,
+        Stroke::new(1.0, if hover { theme::ACCENT } else { theme::EDGE }),
+        egui::StrokeKind::Inside,
+    );
+    resp.on_hover_text(path.display().to_string())
+        .on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
 /// As duas últimas pastas do caminho, como "Felipe\Desktop".
 fn short_folder(path: &Path) -> String {
-    let parts: Vec<String> = path.parent().into_iter().flat_map(|d| d.components()).filter_map(|c| match c {
-        std::path::Component::Normal(s) => Some(s.to_string_lossy().to_string()),
-        _ => None,
-    }).collect();
+    let parts: Vec<String> = path
+        .parent()
+        .into_iter()
+        .flat_map(|d| d.components())
+        .filter_map(|c| match c {
+            std::path::Component::Normal(s) => Some(s.to_string_lossy().to_string()),
+            _ => None,
+        })
+        .collect();
     let sep = if cfg!(windows) { "\\" } else { "/" };
     parts[parts.len().saturating_sub(2)..].join(sep)
 }
@@ -3601,16 +5115,36 @@ fn draw_thumbnail(p: &egui::Painter, rect: Rect, sch: &Schematic, lib: &Library)
     let (w, h) = ((x1 - x0).max(40.0), (y1 - y0).max(40.0));
     let zoom = (rect.width() / w).min(rect.height() / h).min(1.2);
     let c = vec2((x0 + x1) / 2.0, (y0 + y1) / 2.0);
-    let view = View { origin: rect.center() - c * zoom, zoom };
-    let wire = Stroke::new((1.6 * zoom).clamp(0.8, 1.6), theme::WIRE.gamma_multiply(0.85));
+    let view = View {
+        origin: rect.center() - c * zoom,
+        zoom,
+    };
+    let wire = Stroke::new(
+        (1.6 * zoom).clamp(0.8, 1.6),
+        theme::WIRE.gamma_multiply(0.85),
+    );
     for wr in &sch.wires {
-        let pts: Vec<Pos2> = wr.points.iter().map(|q| view.to_screen(q.0 as f32, q.1 as f32)).collect();
+        let pts: Vec<Pos2> = wr
+            .points
+            .iter()
+            .map(|q| view.to_screen(q.0 as f32, q.1 as f32))
+            .collect();
         p.add(Shape::line(pts, wire));
     }
     for inst in &sch.instances {
         if let Ok(cd) = lib.get(&inst.part) {
             let params = cd.text_params(&inst.params);
-            symbol::draw_symbol(p, &view, cd, &params, &placement(inst), Some(theme::STROKE), None, None, 1.0);
+            symbol::draw_symbol(
+                p,
+                &view,
+                cd,
+                &params,
+                &placement(inst),
+                Some(theme::STROKE),
+                None,
+                None,
+                1.0,
+            );
         }
     }
 }
@@ -3625,8 +5159,19 @@ fn when_text(t: std::time::SystemTime) -> String {
     } else if Some(d) == today.pred_opt() {
         "ontem".into()
     } else {
-        const M: [&str; 12] = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+        const M: [&str; 12] = [
+            "jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez",
+        ];
         use chrono::Datelike;
-        format!("{} {}{}", d.day(), M[d.month0() as usize], if d.year() != today.year() { format!(" {}", d.year()) } else { String::new() })
+        format!(
+            "{} {}{}",
+            d.day(),
+            M[d.month0() as usize],
+            if d.year() != today.year() {
+                format!(" {}", d.year())
+            } else {
+                String::new()
+            }
+        )
     }
 }

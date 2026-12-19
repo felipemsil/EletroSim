@@ -109,37 +109,182 @@ fn indirect(addr: usize) -> Option<(usize, u8)> {
 }
 
 fn irq_reg(a: usize) -> bool {
-    matches!(a, INTCON | INTCON2 | INTCON3 | PIE1 | PIR1 | IPR1 | PIE2 | PIR2 | IPR2 | RCON)
+    matches!(
+        a,
+        INTCON | INTCON2 | INTCON3 | PIE1 | PIR1 | IPR1 | PIE2 | PIR2 | IPR2 | RCON
+    )
 }
 
 /// Registradores lidos que mudam sozinhos (um laço que os lê não é "ocioso").
 fn volatile(a: usize) -> bool {
     matches!(
         a,
-        TMR0L | TMR0H | TMR1L | TMR1H | TMR2 | TMR3L | TMR3H | PIR1 | PIR2 | INTCON | INTCON3 | ADCON0 | ADRESL | ADRESH | RCREG | RCSTA | TXSTA | EECON1 | PCL
-            | TOSL | 0xFFE | TOSU | STKPTR
+        TMR0L
+            | TMR0H
+            | TMR1L
+            | TMR1H
+            | TMR2
+            | TMR3L
+            | TMR3H
+            | PIR1
+            | PIR2
+            | INTCON
+            | INTCON3
+            | ADCON0
+            | ADRESL
+            | ADRESH
+            | RCREG
+            | RCSTA
+            | TXSTA
+            | EECON1
+            | PCL
+            | TOSL
+            | 0xFFE
+            | TOSU
+            | STKPTR
     ) || indirect(a).is_some()
 }
 
 // ----------------------------------------------------------------- pinos
 const PORT_PINS: [[Option<&str>; 8]; 5] = [
-    [Some("RA0"), Some("RA1"), Some("RA2"), Some("RA3"), Some("RA4"), Some("RA5"), None, None],
-    [Some("RB0"), Some("RB1"), Some("RB2"), Some("RB3"), Some("RB4"), Some("RB5"), Some("RB6"), Some("RB7")],
-    [Some("RC0"), Some("RC1"), Some("RC2"), None, Some("RC4"), Some("RC5"), Some("RC6"), Some("RC7")],
-    [Some("RD0"), Some("RD1"), Some("RD2"), Some("RD3"), Some("RD4"), Some("RD5"), Some("RD6"), Some("RD7")],
-    [Some("RE0"), Some("RE1"), Some("RE2"), None, None, None, None, None],
+    [
+        Some("RA0"),
+        Some("RA1"),
+        Some("RA2"),
+        Some("RA3"),
+        Some("RA4"),
+        Some("RA5"),
+        None,
+        None,
+    ],
+    [
+        Some("RB0"),
+        Some("RB1"),
+        Some("RB2"),
+        Some("RB3"),
+        Some("RB4"),
+        Some("RB5"),
+        Some("RB6"),
+        Some("RB7"),
+    ],
+    [
+        Some("RC0"),
+        Some("RC1"),
+        Some("RC2"),
+        None,
+        Some("RC4"),
+        Some("RC5"),
+        Some("RC6"),
+        Some("RC7"),
+    ],
+    [
+        Some("RD0"),
+        Some("RD1"),
+        Some("RD2"),
+        Some("RD3"),
+        Some("RD4"),
+        Some("RD5"),
+        Some("RD6"),
+        Some("RD7"),
+    ],
+    [
+        Some("RE0"),
+        Some("RE1"),
+        Some("RE2"),
+        None,
+        None,
+        None,
+        None,
+        None,
+    ],
 ];
 /// canais analógicos AN0..AN12
-const AN_PINS: [&str; 13] = ["RA0", "RA1", "RA2", "RA3", "RA5", "RE0", "RE1", "RE2", "RB2", "RB3", "RB1", "RB4", "RB0"];
+const AN_PINS: [&str; 13] = [
+    "RA0", "RA1", "RA2", "RA3", "RA5", "RE0", "RE1", "RE2", "RB2", "RB3", "RB1", "RB4", "RB0",
+];
+
+/// PIC16F877A: as mesmas portas, com RC3 e sem pinos só de entrada.
+const PORT_PINS16: [[Option<&str>; 8]; 5] = [
+    [
+        Some("RA0"),
+        Some("RA1"),
+        Some("RA2"),
+        Some("RA3"),
+        Some("RA4"),
+        Some("RA5"),
+        None,
+        None,
+    ],
+    [
+        Some("RB0"),
+        Some("RB1"),
+        Some("RB2"),
+        Some("RB3"),
+        Some("RB4"),
+        Some("RB5"),
+        Some("RB6"),
+        Some("RB7"),
+    ],
+    [
+        Some("RC0"),
+        Some("RC1"),
+        Some("RC2"),
+        Some("RC3"),
+        Some("RC4"),
+        Some("RC5"),
+        Some("RC6"),
+        Some("RC7"),
+    ],
+    [
+        Some("RD0"),
+        Some("RD1"),
+        Some("RD2"),
+        Some("RD3"),
+        Some("RD4"),
+        Some("RD5"),
+        Some("RD6"),
+        Some("RD7"),
+    ],
+    [
+        Some("RE0"),
+        Some("RE1"),
+        Some("RE2"),
+        None,
+        None,
+        None,
+        None,
+        None,
+    ],
+];
+
+fn table(pic16: bool) -> &'static [[Option<&'static str>; 8]; 5] {
+    if pic16 { &PORT_PINS16 } else { &PORT_PINS }
+}
 
 /// Nomes dos pinos de I/O, na ordem usada pelo elemento do simulador.
 pub fn pins() -> Vec<&'static str> {
-    PORT_PINS.iter().flat_map(|p| p.iter().flatten().copied()).collect()
+    pins_of(false)
+}
+
+/// Pinos de I/O do PIC16F877A (com RC3).
+pub fn pins16() -> Vec<&'static str> {
+    pins_of(true)
+}
+
+fn pins_of(pic16: bool) -> Vec<&'static str> {
+    table(pic16)
+        .iter()
+        .flat_map(|p| p.iter().flatten().copied())
+        .collect()
 }
 
 /// (porta, bit) de um pino.
 pub fn pin_index(name: &str) -> Option<(usize, u8)> {
-    for (port, pp) in PORT_PINS.iter().enumerate() {
+    pin_index_of(false, name)
+}
+
+pub fn pin_index_of(pic16: bool, name: &str) -> Option<(usize, u8)> {
+    for (port, pp) in table(pic16).iter().enumerate() {
         for (bit, p) in pp.iter().enumerate() {
             if *p == Some(name) {
                 return Some((port, bit as u8));
@@ -315,9 +460,27 @@ fn decode(w: u32, w2: u32) -> Ins {
                     let n = if f & 0x80 != 0 { f - 256 } else { f };
                     ins(Bcond, n, sub as i32, false, 2)
                 }
-                0xC | 0xD => ins(Call, ((((w2 & 0xFFF) << 8) | f as u32) << 1) as i32, (sub & 1) as i32, false, 4),
-                0xE => ins(Lfsr, ((w >> 4) & 3) as i32, (((w & 0xF) << 8) | (w2 & 0xFF)) as i32, false, 4),
-                0xF => ins(Goto, ((((w2 & 0xFFF) << 8) | f as u32) << 1) as i32, 0, false, 4),
+                0xC | 0xD => ins(
+                    Call,
+                    ((((w2 & 0xFFF) << 8) | f as u32) << 1) as i32,
+                    (sub & 1) as i32,
+                    false,
+                    4,
+                ),
+                0xE => ins(
+                    Lfsr,
+                    ((w >> 4) & 3) as i32,
+                    (((w & 0xF) << 8) | (w2 & 0xFF)) as i32,
+                    false,
+                    4,
+                ),
+                0xF => ins(
+                    Goto,
+                    ((((w2 & 0xFFF) << 8) | f as u32) << 1) as i32,
+                    0,
+                    false,
+                    4,
+                ),
                 _ => ins(Nop, 0, 0, false, 2),
             }
         }
@@ -381,12 +544,19 @@ pub struct Pic18 {
     idle_cache: HashMap<(u32, u32), bool>,
     frac: f64,
     pc_written: bool,
+    /// usado como periféricos do PIC16F877A (outra tabela de pinos)
+    pic16: bool,
 }
 
 impl Pic18 {
     pub const NAME: &'static str = "PIC18F4550";
 
     pub fn new(fosc: f64, vdd: f64) -> Self {
+        Self::new_variant(fosc, vdd, false)
+    }
+
+    /// `pic16`: só os periféricos e os pinos, para o núcleo do PIC16F877A (ver `pic16.rs`).
+    pub fn new_variant(fosc: f64, vdd: f64, pic16: bool) -> Self {
         let mut p = Pic18 {
             fosc,
             vdd,
@@ -397,7 +567,7 @@ impl Pic18 {
             uart_out: Vec::new(),
             cycles_total: 0,
             pin_level: [0; 5],
-            pin_volts: pins().into_iter().map(|p| (p, 0.0)).collect(),
+            pin_volts: pins_of(pic16).into_iter().map(|p| (p, 0.0)).collect(),
             port_log: None,
             ram: vec![0; 4096],
             pc: 0,
@@ -425,6 +595,7 @@ impl Pic18 {
             idle_cache: HashMap::new(),
             frac: 0.0,
             pc_written: false,
+            pic16,
         };
         p.reset();
         p
@@ -508,11 +679,17 @@ impl Pic18 {
         let vdd = self.vdd;
         let mut levels = self.pin_level;
         for &(name, v) in volts {
-            let Some((port, bit)) = pin_index(name) else { continue };
+            let Some((port, bit)) = pin_index_of(self.pic16, name) else {
+                continue;
+            };
             self.pin_volts.insert(name, v);
             let mask = 1u8 << bit;
             let cur = levels[port] & mask;
-            let hi = if cur == 0 { v > 0.6 * vdd } else { v > 0.4 * vdd };
+            let hi = if cur == 0 {
+                v > 0.6 * vdd
+            } else {
+                v > 0.4 * vdd
+            };
             if hi {
                 levels[port] |= mask;
             } else {
@@ -556,7 +733,7 @@ impl Pic18 {
         let mut mask = 0u8;
         for (ch, pin) in AN_PINS.iter().enumerate() {
             if am >> ch & 1 != 0 {
-                let (p, b) = pin_index(pin).unwrap();
+                let (p, b) = pin_index_of(self.pic16, pin).unwrap();
                 if p == port {
                     mask |= 1 << b;
                 }
@@ -571,17 +748,21 @@ impl Pic18 {
         let r = &self.ram;
         let rbpu = r[INTCON2] & 0x80 == 0;
         let pwm = self.pwm_outputs();
-        pins()
+        pins_of(self.pic16)
             .into_iter()
             .map(|name| {
-                let (port, bit) = pin_index(name).unwrap();
+                let (port, bit) = pin_index_of(self.pic16, name).unwrap();
                 let tris = r[TRISA + port] >> bit & 1;
                 if let Some(&(_, d)) = pwm.iter().find(|(p, _)| *p == name) {
                     PinOut::Analog(d)
                 } else if name == "RC6" && r[RCSTA] & 0x80 != 0 && r[TXSTA] & 0x20 != 0 {
                     PinOut::Digital(true)
-                } else if tris != 0 || input_only(name) {
-                    if port == 1 && rbpu { PinOut::PullUp } else { PinOut::Input }
+                } else if tris != 0 || (!self.pic16 && input_only(name)) {
+                    if port == 1 && rbpu {
+                        PinOut::PullUp
+                    } else {
+                        PinOut::Input
+                    }
                 } else {
                     PinOut::Digital(r[LATA + port] >> bit & 1 != 0)
                 }
@@ -596,10 +777,14 @@ impl Pic18 {
             return out;
         }
         let period = 4.0 * (r[PR2] as f64 + 1.0);
-        let ccp2 = if self.config.get(&5).copied().unwrap_or(0x83) & 1 != 0 { "RC1" } else { "RB3" };
+        let ccp2 = if self.config.get(&5).copied().unwrap_or(0x83) & 1 != 0 {
+            "RC1"
+        } else {
+            "RB3"
+        };
         for (con, ccpr, pin) in [(CCP1CON, CCPR1L, "RC2"), (CCP2CON, CCPR2L, ccp2)] {
             if r[con] & 0x0C == 0x0C {
-                let (port, bit) = pin_index(pin).unwrap();
+                let (port, bit) = pin_index_of(self.pic16, pin).unwrap();
                 if r[TRISA + port] >> bit & 1 == 0 {
                     let duty = ((r[ccpr] as u32) << 2 | (r[con] as u32 >> 4 & 3)) as f64;
                     out.push((pin, (duty / period).clamp(0.0, 1.0)));
@@ -607,6 +792,45 @@ impl Pic18 {
             }
         }
         out
+    }
+
+    // ================================================================ para o núcleo PIC16
+    /// Soma ciclos de instrução aos periféricos (timers, ADC), como se a CPU PIC18 rodasse.
+    pub(crate) fn add_cycles(&mut self, n: i64) {
+        self.pending += n;
+        self.cycles_total += n.max(0) as u64;
+        if self.pending >= self.until_event {
+            self.sync();
+        }
+    }
+
+    /// Há interrupção habilitada e pendente (GIE, PEIE, PIE/PIR, INTCON)?
+    pub(crate) fn irq_wanted(&mut self) -> bool {
+        self.sync();
+        self.irq_pending() != 0
+    }
+
+    /// Alguma interrupção pendente e habilitada, mesmo com GIE em 0 (acorda do SLEEP).
+    pub(crate) fn wake_wanted(&mut self) -> bool {
+        self.sync();
+        self.wake_pending()
+    }
+
+    pub(crate) fn raw(&self, addr: usize) -> u8 {
+        self.ram[addr]
+    }
+
+    pub(crate) fn set_raw(&mut self, addr: usize, v: u8) {
+        self.ram[addr] = v;
+        self.irq_check = true;
+    }
+
+    pub(crate) fn eeprom_mut(&mut self) -> &mut [u8] {
+        &mut self.eeprom
+    }
+
+    pub(crate) fn mark_loaded(&mut self) {
+        self.loaded = true;
     }
 
     // ================================================================ UART
@@ -642,7 +866,11 @@ impl Pic18 {
     }
 
     pub fn read(&mut self, addr: usize) -> u8 {
-        if addr < 0xF60 { self.ram[addr] } else { self.sread(addr) }
+        if addr < 0xF60 {
+            self.ram[addr]
+        } else {
+            self.sread(addr)
+        }
     }
 
     pub fn write(&mut self, addr: usize, v: u8) {
@@ -684,14 +912,19 @@ impl Pic18 {
     fn sread(&mut self, addr: usize) -> u8 {
         if let Some((lo, mode)) = indirect(addr) {
             let p = self.do_indirect(lo, mode);
-            return if indirect(p).is_some() { 0 } else { self.read(p) };
+            return if indirect(p).is_some() {
+                0
+            } else {
+                self.read(p)
+            };
         }
         if (PORTA..=PORTE).contains(&addr) {
             let port = addr - PORTA;
             return self.pin_level[port] & !self.digital_read_mask(port);
         }
         match addr {
-            TMR0L | TMR0H | TMR1L | TMR1H | TMR2 | TMR3L | TMR3H | PIR1 | PIR2 | INTCON | ADCON0 => {
+            TMR0L | TMR0H | TMR1L | TMR1H | TMR2 | TMR3L | TMR3H | PIR1 | PIR2 | INTCON
+            | ADCON0 => {
                 self.sync();
                 match addr {
                     TMR0L => {
@@ -746,23 +979,36 @@ impl Pic18 {
             self.log_port(port);
             return;
         }
-        if self.port_log.is_some() && ((LATA..=LATE).contains(&addr) || (TRISA..=TRISE).contains(&addr)) {
+        if self.port_log.is_some()
+            && ((LATA..=LATE).contains(&addr) || (TRISA..=TRISE).contains(&addr))
+        {
             self.ram[addr] = v;
-            let port = if addr <= LATE { addr - LATA } else { addr - TRISA };
+            let port = if addr <= LATE {
+                addr - LATA
+            } else {
+                addr - TRISA
+            };
             self.log_port(port);
             return;
         }
         match addr {
             PCL => {
-                self.pc = ((self.ram[PCLATU] as u32) << 16 | (self.ram[PCLATH] as u32) << 8 | v as u32) & 0x1FFFFE;
+                self.pc =
+                    ((self.ram[PCLATU] as u32) << 16 | (self.ram[PCLATH] as u32) << 8 | v as u32)
+                        & 0x1FFFFE;
                 self.pc_written = true;
             }
-            TMR0L | TMR0H | TMR1L | TMR1H | TMR2 | TMR3L | TMR3H | T0CON | T1CON | T2CON | T3CON | PR2 | ADCON0 | PIR1 | PIR2 | INTCON => {
+            TMR0L | TMR0H | TMR1L | TMR1H | TMR2 | TMR3L | TMR3H | T0CON | T1CON | T2CON
+            | T3CON | PR2 | ADCON0 | PIR1 | PIR2 | INTCON => {
                 self.sync();
                 let r = &mut self.ram;
                 match addr {
                     TMR0L => {
-                        self.tmr0 = if r[T0CON] & 0x40 != 0 { (self.tmr0 & 0xFF00) | v as u32 } else { (self.tmr0h_buf as u32) << 8 | v as u32 };
+                        self.tmr0 = if r[T0CON] & 0x40 != 0 {
+                            (self.tmr0 & 0xFF00) | v as u32
+                        } else {
+                            (self.tmr0h_buf as u32) << 8 | v as u32
+                        };
                         self.acc0 = 0;
                     }
                     TMR0H => self.tmr0h_buf = v,
@@ -803,7 +1049,11 @@ impl Pic18 {
                 r[addr] = v & !0x03;
                 if v & 0x01 != 0 {
                     let a = r[EEADR] as usize;
-                    r[EEDATA] = if v & 0x80 != 0 { self.prog.get(a).copied().unwrap_or(0xFF) } else { self.eeprom[a] };
+                    r[EEDATA] = if v & 0x80 != 0 {
+                        self.prog.get(a).copied().unwrap_or(0xFF)
+                    } else {
+                        self.eeprom[a]
+                    };
                 }
                 if v & 0x02 != 0 && v & 0x04 != 0 && v & 0xC0 == 0 {
                     self.eeprom[r[EEADR] as usize] = r[EEDATA];
@@ -837,7 +1087,11 @@ impl Pic18 {
         let t0 = r[T0CON];
         if t0 & 0x80 != 0 && t0 & 0x20 == 0 {
             let ps: i64 = if t0 & 0x08 != 0 { 1 } else { 2 << (t0 & 7) };
-            let (top, cur) = if t0 & 0x40 != 0 { (0x100, (self.tmr0 & 0xFF) as i64) } else { (0x10000, self.tmr0 as i64) };
+            let (top, cur) = if t0 & 0x40 != 0 {
+                (0x100, (self.tmr0 & 0xFF) as i64)
+            } else {
+                (0x10000, self.tmr0 as i64)
+            };
             nxt = nxt.min((top - cur) * ps - self.acc0);
         }
         let t1 = r[T1CON];
@@ -963,7 +1217,11 @@ impl Pic18 {
 
     fn adc_finish(&mut self) {
         let ch = (self.ram[ADCON0] >> 2 & 0x0F) as usize;
-        let v = if ch < AN_PINS.len() { self.pin_volts.get(AN_PINS[ch]).copied().unwrap_or(0.0) } else { 0.0 };
+        let v = if ch < AN_PINS.len() {
+            self.pin_volts.get(AN_PINS[ch]).copied().unwrap_or(0.0)
+        } else {
+            0.0
+        };
         let code = ((v / self.vdd * 1023.0).round() as i64).clamp(0, 1023) as u32;
         let r = &mut self.ram;
         if r[ADCON2] & 0x80 != 0 {
@@ -1069,7 +1327,10 @@ impl Pic18 {
         }
         let p = &self.prog;
         let (w, w2) = if pcu + 3 < PROGRAM_BYTES {
-            (p[pcu] as u32 | (p[pcu + 1] as u32) << 8, p[pcu + 2] as u32 | (p[pcu + 3] as u32) << 8)
+            (
+                p[pcu] as u32 | (p[pcu + 1] as u32) << 8,
+                p[pcu + 2] as u32 | (p[pcu + 3] as u32) << 8,
+            )
         } else if pcu + 1 < PROGRAM_BYTES {
             (p[pcu] as u32 | (p[pcu + 1] as u32) << 8, 0xFFFF)
         } else {
@@ -1136,8 +1397,15 @@ impl Pic18 {
                     let addr = self.addr(x, a);
                     let mut v = self.read(addr).wrapping_sub(1);
                     let nxt = self.fetch(self.pc);
-                    if y != 0 && v != 0 && nxt.op == Bra && (self.pc as i64 + 2 + 2 * nxt.x as i64) == pc as i64 && !self.irq_check {
-                        let k = (v as i64).min((budget - done - 1) / 3).min((self.until_event - self.pending - 1) / 3);
+                    if y != 0
+                        && v != 0
+                        && nxt.op == Bra
+                        && (self.pc as i64 + 2 + 2 * nxt.x as i64) == pc as i64
+                        && !self.irq_check
+                    {
+                        let k = (v as i64)
+                            .min((budget - done - 1) / 3)
+                            .min((self.until_event - self.pending - 1) / 3);
                         if k > 0 {
                             v -= k as u8;
                             cyc += 3 * k;
@@ -1161,7 +1429,11 @@ impl Pic18 {
                 }
                 Goto => {
                     let target = x as u32;
-                    cyc = if target <= pc { 2 + self.idle_skip(target, pc, budget - done - 2) } else { 2 };
+                    cyc = if target <= pc {
+                        2 + self.idle_skip(target, pc, budget - done - 2)
+                    } else {
+                        2
+                    };
                     self.pc = target;
                 }
                 Btfss | Btfsc => {
@@ -1310,7 +1582,11 @@ impl Pic18 {
                 Incfsz | Infsnz | Dcfsnz => {
                     let addr = self.addr(x, a);
                     let f = self.read(addr);
-                    let v = if op == Dcfsnz { f.wrapping_sub(1) } else { f.wrapping_add(1) };
+                    let v = if op == Dcfsnz {
+                        f.wrapping_sub(1)
+                    } else {
+                        f.wrapping_add(1)
+                    };
                     if y != 0 {
                         self.write(addr, v);
                     } else {
@@ -1365,7 +1641,8 @@ impl Pic18 {
                 }
                 Tblrd | Tblwt => {
                     let r = &self.ram;
-                    let mut ptr = (r[TBLPTRU] as u32) << 16 | (r[TBLPTRH] as u32) << 8 | r[TBLPTRL] as u32;
+                    let mut ptr =
+                        (r[TBLPTRU] as u32) << 16 | (r[TBLPTRH] as u32) << 8 | r[TBLPTRL] as u32;
                     if x == 3 {
                         ptr = (ptr + 1) & 0x3FFFFF;
                     }
@@ -1531,16 +1808,53 @@ impl Pic18 {
             let Ins { op, x, y, a, size } = self.fetch(pc);
             let allowed = matches!(
                 op,
-                Btfss | Btfsc | Movf | Tstfsz | Cpfseq | Cpfsgt | Cpfslt | Andlw | Iorlw | Xorlw | Movlw | Nop | Nop2 | Bcond | Bra | Goto | Andwf | Iorwf | Xorwf | Comf | Sublw | Addlw
+                Btfss
+                    | Btfsc
+                    | Movf
+                    | Tstfsz
+                    | Cpfseq
+                    | Cpfsgt
+                    | Cpfslt
+                    | Andlw
+                    | Iorlw
+                    | Xorlw
+                    | Movlw
+                    | Nop
+                    | Nop2
+                    | Bcond
+                    | Bra
+                    | Goto
+                    | Andwf
+                    | Iorwf
+                    | Xorwf
+                    | Comf
+                    | Sublw
+                    | Addlw
             );
             if !allowed {
                 return false;
             }
-            if matches!(op, Movf | Tstfsz | Cpfseq | Cpfsgt | Cpfslt | Btfss | Btfsc | Andwf | Iorwf | Xorwf | Comf) {
+            if matches!(
+                op,
+                Movf | Tstfsz
+                    | Cpfseq
+                    | Cpfsgt
+                    | Cpfslt
+                    | Btfss
+                    | Btfsc
+                    | Andwf
+                    | Iorwf
+                    | Xorwf
+                    | Comf
+            ) {
                 if a {
                     return false;
                 }
-                let addr = if x < 0x60 { x as usize } else { 0xF00 | x as usize };
+                let addr = if x < 0x60 {
+                    x as usize
+                } else {
+                    0xF00 | x as usize
+                };
                 if volatile(addr) {
                     return false;
                 }

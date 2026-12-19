@@ -4,7 +4,9 @@ use crate::library::{ComponentDef, shape_points};
 use crate::schematic::transform_point;
 use crate::sim::lcd::{Screen, char_for};
 use crate::theme;
-use eframe::egui::{self, Align2, Color32, FontId, Pos2, Rect, Shape, Stroke, StrokeKind, pos2, vec2};
+use eframe::egui::{
+    self, Align2, Color32, FontId, Pos2, Rect, Shape, Stroke, StrokeKind, pos2, vec2,
+};
 use serde_json::Value;
 use std::collections::HashMap;
 
@@ -27,7 +29,10 @@ impl View {
         pos2(self.origin.x + x * self.zoom, self.origin.y + y * self.zoom)
     }
     pub fn to_world(&self, p: Pos2) -> (f32, f32) {
-        ((p.x - self.origin.x) / self.zoom, (p.y - self.origin.y) / self.zoom)
+        (
+            (p.x - self.origin.x) / self.zoom,
+            (p.y - self.origin.y) / self.zoom,
+        )
     }
 }
 
@@ -61,7 +66,9 @@ pub struct LiveState {
 }
 
 pub fn color_from(value: Option<&str>, default: Color32) -> Color32 {
-    let Some(v) = value.map(str::trim).filter(|v| !v.is_empty()) else { return default };
+    let Some(v) = value.map(str::trim).filter(|v| !v.is_empty()) else {
+        return default;
+    };
     let named = match v.to_lowercase().as_str() {
         "vermelho" | "red" => Some(0xff2a1a),
         "verde" | "green" => Some(0x25e03a),
@@ -94,7 +101,13 @@ pub fn glow_group(s: &Value) -> Option<String> {
 }
 
 fn visible(s: &Value, closed: Option<bool>) -> bool {
-    let Some(state) = s.get("state").and_then(Value::as_str).filter(|s| !s.is_empty()) else { return true };
+    let Some(state) = s
+        .get("state")
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty())
+    else {
+        return true;
+    };
     match closed {
         None => state != "closed",
         Some(c) => (state == "closed") == c,
@@ -102,21 +115,35 @@ fn visible(s: &Value, closed: Option<bool>) -> bool {
 }
 
 fn nums(v: Option<&Value>) -> Vec<f32> {
-    v.and_then(Value::as_array).map(|a| a.iter().map(|x| x.as_f64().unwrap_or(0.0) as f32).collect()).unwrap_or_default()
+    v.and_then(Value::as_array)
+        .map(|a| a.iter().map(|x| x.as_f64().unwrap_or(0.0) as f32).collect())
+        .unwrap_or_default()
 }
 
 fn pts(v: Option<&Value>) -> Vec<(f32, f32)> {
     v.and_then(Value::as_array)
         .map(|a| {
             a.iter()
-                .filter_map(|p| p.as_array().filter(|p| p.len() >= 2).map(|p| (p[0].as_f64().unwrap_or(0.0) as f32, p[1].as_f64().unwrap_or(0.0) as f32)))
+                .filter_map(|p| {
+                    p.as_array().filter(|p| p.len() >= 2).map(|p| {
+                        (
+                            p[0].as_f64().unwrap_or(0.0) as f32,
+                            p[1].as_f64().unwrap_or(0.0) as f32,
+                        )
+                    })
+                })
                 .collect()
         })
         .unwrap_or_default()
 }
 
 fn glow_rect(cd: &ComponentDef, group: &str) -> Option<(f32, f32, f32, f32)> {
-    let p: Vec<(f32, f32)> = cd.symbol.iter().filter(|s| glow_group(s).as_deref() == Some(group)).flat_map(shape_points).collect();
+    let p: Vec<(f32, f32)> = cd
+        .symbol
+        .iter()
+        .filter(|s| glow_group(s).as_deref() == Some(group))
+        .flat_map(shape_points)
+        .collect();
     if p.is_empty() {
         return None;
     }
@@ -134,9 +161,19 @@ fn substitute(text: &str, params: &HashMap<String, String>) -> String {
         out.push_str(&rest[..i]);
         let after = &rest[i + 1..];
         match after.find('}') {
-            Some(j) if after[..j].chars().all(|c| c.is_ascii_alphanumeric() || c == '_') && !after[..j].is_empty() => {
+            Some(j)
+                if after[..j]
+                    .chars()
+                    .all(|c| c.is_ascii_alphanumeric() || c == '_')
+                    && !after[..j].is_empty() =>
+            {
                 let key = &after[..j];
-                out.push_str(params.get(key).map(String::as_str).unwrap_or(&rest[i..i + j + 2]));
+                out.push_str(
+                    params
+                        .get(key)
+                        .map(String::as_str)
+                        .unwrap_or(&rest[i..i + j + 2]),
+                );
                 rest = &after[j + 1..];
             }
             _ => {
@@ -172,14 +209,27 @@ pub fn draw_symbol(
 ) {
     let z = view.zoom;
     let stroke_c = stroke.unwrap_or(theme::STROKE);
-    let fade = |c: Color32| if alpha < 1.0 { c.gamma_multiply(alpha) } else { c };
+    let fade = |c: Color32| {
+        if alpha < 1.0 {
+            c.gamma_multiply(alpha)
+        } else {
+            c
+        }
+    };
     let sp = |x: f32, y: f32| {
         let (a, b) = at.map(x, y);
         view.to_screen(a, b)
     };
     // halos de brilho
-    let glows: Vec<(String, f32, Color32)> =
-        live.map(|l| l.glows.iter().filter(|(_, (lvl, _))| *lvl > 0.02).map(|(g, (lvl, c))| (g.clone(), *lvl, *c)).collect()).unwrap_or_default();
+    let glows: Vec<(String, f32, Color32)> = live
+        .map(|l| {
+            l.glows
+                .iter()
+                .filter(|(_, (lvl, _))| *lvl > 0.02)
+                .map(|(g, (lvl, c))| (g.clone(), *lvl, *c))
+                .collect()
+        })
+        .unwrap_or_default();
     let halo_k = if glows.len() <= 1 { 1.6 } else { 0.7 };
     for (group, lvl, gcol) in &glows {
         if let Some((x, y, w, h)) = glow_rect(cd, group) {
@@ -187,7 +237,11 @@ pub fn draw_symbol(
             let radius = (w.max(h) * halo_k + 6.0) * z;
             for k in 0..8 {
                 let f = 1.0 - k as f32 / 8.0;
-                p.circle_filled(c, radius * f, gcol.gamma_multiply(0.09 * lvl * (1.0 - f * 0.5)));
+                p.circle_filled(
+                    c,
+                    radius * f,
+                    gcol.gamma_multiply(0.09 * lvl * (1.0 - f * 0.5)),
+                );
             }
         }
     }
@@ -201,12 +255,17 @@ pub fn draw_symbol(
         let st = Stroke::new(width.max(0.6), color);
         let dash = s.get("dash").and_then(Value::as_bool).unwrap_or(false);
         let group = glow_group(s);
-        let glow_fill = group.as_ref().and_then(|g| glows.iter().find(|(n, _, _)| n == g)).map(|(_, lvl, c)| c.gamma_multiply(0.25 + 0.75 * lvl));
+        let glow_fill = group
+            .as_ref()
+            .and_then(|g| glows.iter().find(|(n, _, _)| n == g))
+            .map(|(_, lvl, c)| c.gamma_multiply(0.25 + 0.75 * lvl));
         let fill = match (glow_fill, s.get("fill")) {
             (Some(c), _) => Some(c),
             (None, Some(Value::Bool(true))) => Some(color),
             (None, Some(Value::String(f))) => Some(fade(color_from(Some(f), theme::BODY))),
-            _ if s.get("rect").is_some() || s.get("polygon").is_some() || group.is_some() => Some(fade(theme::BODY)),
+            _ if s.get("rect").is_some() || s.get("polygon").is_some() || group.is_some() => {
+                Some(fade(theme::BODY))
+            }
             _ => None,
         };
         let path = |points: Vec<Pos2>, closed_path: bool| {
@@ -228,12 +287,18 @@ pub fn draw_symbol(
                 path(vec![sp(n[0], n[1]), sp(n[2], n[3])], false);
             }
         } else if s.get("polyline").is_some() {
-            let q: Vec<Pos2> = pts(s.get("polyline")).into_iter().map(|(x, y)| sp(x, y)).collect();
+            let q: Vec<Pos2> = pts(s.get("polyline"))
+                .into_iter()
+                .map(|(x, y)| sp(x, y))
+                .collect();
             if q.len() >= 2 {
                 path(q, false);
             }
         } else if s.get("polygon").is_some() {
-            let q: Vec<Pos2> = pts(s.get("polygon")).into_iter().map(|(x, y)| sp(x, y)).collect();
+            let q: Vec<Pos2> = pts(s.get("polygon"))
+                .into_iter()
+                .map(|(x, y)| sp(x, y))
+                .collect();
             if q.len() >= 3 {
                 if let Some(f) = fill {
                     p.add(Shape::convex_polygon(q.clone(), f, Stroke::NONE));
@@ -248,7 +313,15 @@ pub fn draw_symbol(
                     p.rect_filled(rect, 1.2 * z, f);
                 }
                 if dash {
-                    path(vec![rect.left_top(), rect.right_top(), rect.right_bottom(), rect.left_bottom()], true);
+                    path(
+                        vec![
+                            rect.left_top(),
+                            rect.right_top(),
+                            rect.right_bottom(),
+                            rect.left_bottom(),
+                        ],
+                        true,
+                    );
                 } else {
                     p.rect_stroke(rect, 1.2 * z, st, StrokeKind::Middle);
                 }
@@ -281,7 +354,11 @@ pub fn draw_symbol(
             let x = s.get("x").and_then(Value::as_f64).unwrap_or(0.0) as f32;
             let y = s.get("y").and_then(Value::as_f64).unwrap_or(0.0) as f32;
             let size = s.get("size").and_then(Value::as_f64).unwrap_or(8.0) as f32;
-            let align = s.get("align").and_then(Value::as_str).unwrap_or("center").to_string();
+            let align = s
+                .get("align")
+                .and_then(Value::as_str)
+                .unwrap_or("center")
+                .to_string();
             texts.push((txt, sp(x, y), size, color, align));
         }
     }
@@ -313,11 +390,23 @@ pub fn draw_symbol(
     }
 }
 
-pub fn draw_text(p: &egui::Painter, txt: &str, pt: Pos2, size: f32, color: Color32, align: &str, mono: bool) {
+pub fn draw_text(
+    p: &egui::Painter,
+    txt: &str,
+    pt: Pos2,
+    size: f32,
+    color: Color32,
+    align: &str,
+    mono: bool,
+) {
     if txt.is_empty() || size < 2.0 {
         return;
     }
-    let font = if mono { FontId::monospace(size) } else { FontId::proportional(size) };
+    let font = if mono {
+        FontId::monospace(size)
+    } else {
+        FontId::proportional(size)
+    };
     let anchor = match align {
         "left" => Align2::LEFT_CENTER,
         "right" => Align2::RIGHT_CENTER,
@@ -342,7 +431,12 @@ pub fn draw_lcd(p: &egui::Painter, txt: &str, pt: Pos2, zoom: f32, align: &str) 
     };
     let r = Rect::from_min_size(pos2(x0, pt.y - h / 2.0), vec2(w, h));
     p.rect_filled(r, 2.5 * zoom, LCD_BG);
-    p.rect_stroke(r, 2.5 * zoom, Stroke::new(0.8, theme::hex(0x2f4a38)), StrokeKind::Inside);
+    p.rect_stroke(
+        r,
+        2.5 * zoom,
+        Stroke::new(0.8, theme::hex(0x2f4a38)),
+        StrokeKind::Inside,
+    );
     p.galley(r.center() - galley.size() / 2.0, galley, LCD_FG);
 }
 
@@ -369,7 +463,10 @@ pub fn draw_char_screen(p: &egui::Painter, rect: Rect, scr: &Screen) {
                     for col in 0..5 {
                         if b >> (4 - col) & 1 == 1 {
                             let d = Rect::from_min_size(
-                                pos2(cx + col as f32 * gw / 5.0 + dot * 0.06, cy + row as f32 * gh / 8.0 + dot * 0.06),
+                                pos2(
+                                    cx + col as f32 * gw / 5.0 + dot * 0.06,
+                                    cy + row as f32 * gh / 8.0 + dot * 0.06,
+                                ),
                                 vec2(gw / 5.0 - dot * 0.12, gh / 8.0 - dot * 0.12),
                             );
                             p.rect_filled(d, 0.0, SCREEN_INK);
@@ -381,14 +478,24 @@ pub fn draw_char_screen(p: &egui::Painter, rect: Rect, scr: &Screen) {
                 if t == "█" {
                     p.rect_filled(cell, 0.0, SCREEN_INK);
                 } else if !t.trim().is_empty() && gh > 4.0 {
-                    p.text(cell.center(), Align2::CENTER_CENTER, t, FontId::monospace(gh * 0.86), SCREEN_INK);
+                    p.text(
+                        cell.center(),
+                        Align2::CENTER_CENTER,
+                        t,
+                        FontId::monospace(gh * 0.86),
+                        SCREEN_INK,
+                    );
                 }
             }
             if scr.cursor == Some((r, c)) {
                 if scr.blink && blink_phase {
                     p.rect_filled(cell, 0.0, SCREEN_INK);
                 } else if scr.underline {
-                    p.rect_filled(Rect::from_min_size(pos2(cx, cy + gh - gh / 8.0), vec2(gw, gh / 8.0)), 0.0, SCREEN_INK);
+                    p.rect_filled(
+                        Rect::from_min_size(pos2(cx, cy + gh - gh / 8.0), vec2(gw, gh / 8.0)),
+                        0.0,
+                        SCREEN_INK,
+                    );
                 }
             }
         }
@@ -397,7 +504,9 @@ pub fn draw_char_screen(p: &egui::Painter, rect: Rect, scr: &Screen) {
 
 /// Texto do parâmetro como aparece no esquema ("4,7 kΩ" vira "4.7kΩ").
 pub fn format_param(cd: &ComponentDef, name: &str, value: &str) -> String {
-    let Some(p) = cd.param(name) else { return value.to_string() };
+    let Some(p) = cd.param(name) else {
+        return value.to_string();
+    };
     match p.kind.as_str() {
         "bool" => String::new(),
         "file" => {
@@ -405,7 +514,10 @@ pub fn format_param(cd: &ComponentDef, name: &str, value: &str) -> String {
             if v.is_empty() {
                 "(sem firmware)".into()
             } else {
-                std::path::Path::new(&v.replace('\\', "/")).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| v.into())
+                std::path::Path::new(&v.replace('\\', "/"))
+                    .file_name()
+                    .map(|n| n.to_string_lossy().into_owned())
+                    .unwrap_or_else(|| v.into())
             }
         }
         "number" | "" => match crate::expr::evaluate(value, &Default::default()) {

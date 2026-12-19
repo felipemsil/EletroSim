@@ -1,6 +1,6 @@
 //! Modelo de dados do esquemático (independente da interface) e arquivo .esim.
 use crate::library::{ComponentDef, Library};
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
@@ -48,13 +48,19 @@ impl Instance {
             .iter()
             .map(|p| {
                 let (dx, dy) = transform_point(p.x as f32, p.y as f32, self.rotation, self.mirror);
-                (p.name.clone(), (self.x + dx.round() as i32, self.y + dy.round() as i32))
+                (
+                    p.name.clone(),
+                    (self.x + dx.round() as i32, self.y + dy.round() as i32),
+                )
             })
             .collect()
     }
 
     pub fn pin_position(&self, cd: &ComponentDef, pin: &str) -> Option<Point> {
-        self.pin_positions(cd).into_iter().find(|(n, _)| n == pin).map(|(_, p)| p)
+        self.pin_positions(cd)
+            .into_iter()
+            .find(|(n, _)| n == pin)
+            .map(|(_, p)| p)
     }
 
     pub fn to_json(&self) -> Value {
@@ -63,7 +69,12 @@ impl Instance {
     }
 
     pub fn from_json(d: &Value) -> Result<Self, String> {
-        let s = |k: &str| d.get(k).and_then(Value::as_str).map(String::from).ok_or_else(|| format!("instância sem '{k}'"));
+        let s = |k: &str| {
+            d.get(k)
+                .and_then(Value::as_str)
+                .map(String::from)
+                .ok_or_else(|| format!("instância sem '{k}'"))
+        };
         let i = |k: &str| d.get(k).and_then(Value::as_f64).map(|v| v as i32);
         Ok(Instance {
             ref_: s("ref")?,
@@ -75,7 +86,11 @@ impl Instance {
             params: d
                 .get("params")
                 .and_then(Value::as_object)
-                .map(|o| o.iter().map(|(k, v)| (k.clone(), crate::library::value_text(v))).collect())
+                .map(|o| {
+                    o.iter()
+                        .map(|(k, v)| (k.clone(), crate::library::value_text(v)))
+                        .collect()
+                })
                 .unwrap_or_default(),
         })
     }
@@ -135,12 +150,22 @@ impl Schematic {
         let mut p = cd.default_params();
         p.extend(params);
         let ref_ = ref_.unwrap_or_else(|| self.next_ref(&cd.prefix));
-        self.instances.push(Instance { ref_, part: cd.id.clone(), x, y, rotation, mirror, params: p });
+        self.instances.push(Instance {
+            ref_,
+            part: cd.id.clone(),
+            x,
+            y,
+            rotation,
+            mirror,
+            params: p,
+        });
         self.instances.last_mut().unwrap()
     }
 
     pub fn connect(&mut self, points: &[Point]) {
-        self.wires.push(Wire { points: points.to_vec() });
+        self.wires.push(Wire {
+            points: points.to_vec(),
+        });
     }
 
     pub fn find(&self, ref_: &str) -> Option<&Instance> {
@@ -168,17 +193,35 @@ impl Schematic {
         let instances = d
             .get("instances")
             .and_then(Value::as_array)
-            .map(|a| a.iter().map(Instance::from_json).collect::<Result<Vec<_>, _>>())
+            .map(|a| {
+                a.iter()
+                    .map(Instance::from_json)
+                    .collect::<Result<Vec<_>, _>>()
+            })
             .transpose()?
             .unwrap_or_default();
         let mut wires = Vec::new();
-        for w in d.get("wires").and_then(Value::as_array).cloned().unwrap_or_default() {
-            let pts = w.get("points").and_then(Value::as_array).ok_or("fio sem 'points'")?;
+        for w in d
+            .get("wires")
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default()
+        {
+            let pts = w
+                .get("points")
+                .and_then(Value::as_array)
+                .ok_or("fio sem 'points'")?;
             let points = pts
                 .iter()
                 .map(|p| {
-                    let a = p.as_array().filter(|a| a.len() >= 2).ok_or("ponto de fio inválido")?;
-                    Ok((a[0].as_f64().unwrap_or(0.0) as i32, a[1].as_f64().unwrap_or(0.0) as i32))
+                    let a = p
+                        .as_array()
+                        .filter(|a| a.len() >= 2)
+                        .ok_or("ponto de fio inválido")?;
+                    Ok((
+                        a[0].as_f64().unwrap_or(0.0) as i32,
+                        a[1].as_f64().unwrap_or(0.0) as i32,
+                    ))
                 })
                 .collect::<Result<Vec<_>, String>>()?;
             wires.push(Wire { points });
@@ -186,7 +229,11 @@ impl Schematic {
         Ok(Schematic {
             instances,
             wires,
-            settings: d.get("settings").and_then(Value::as_object).cloned().unwrap_or_default(),
+            settings: d
+                .get("settings")
+                .and_then(Value::as_object)
+                .cloned()
+                .unwrap_or_default(),
             base_dir: None,
         })
     }
@@ -197,22 +244,31 @@ impl Schematic {
 
     pub fn save(&mut self, path: &Path) -> Result<(), String> {
         let tmp = path.with_extension("esim.tmp");
-        std::fs::write(&tmp, self.to_string_pretty()).map_err(|e| format!("não foi possível salvar {}: {e}", path.display()))?;
-        std::fs::rename(&tmp, path).map_err(|e| format!("não foi possível salvar {}: {e}", path.display()))?;
+        std::fs::write(&tmp, self.to_string_pretty())
+            .map_err(|e| format!("não foi possível salvar {}: {e}", path.display()))?;
+        std::fs::rename(&tmp, path)
+            .map_err(|e| format!("não foi possível salvar {}: {e}", path.display()))?;
         self.base_dir = absolute(path).parent().map(Path::to_path_buf);
         Ok(())
     }
 
     pub fn load(path: &Path) -> Result<Self, String> {
-        let text = std::fs::read_to_string(path).map_err(|e| format!("não foi possível abrir {}: {e}", path.display()))?;
-        let v: Value = serde_json::from_str(&text).map_err(|e| format!("{}: JSON inválido: {e}", path.display()))?;
+        let text = std::fs::read_to_string(path)
+            .map_err(|e| format!("não foi possível abrir {}: {e}", path.display()))?;
+        let v: Value = serde_json::from_str(&text)
+            .map_err(|e| format!("{}: JSON inválido: {e}", path.display()))?;
         let mut s = Self::from_json(&v)?;
         s.base_dir = absolute(path).parent().map(Path::to_path_buf);
         Ok(s)
     }
 
     pub fn missing_parts(&self, lib: &Library) -> Vec<String> {
-        let set: BTreeSet<String> = self.instances.iter().filter(|i| !lib.contains(&i.part)).map(|i| i.part.clone()).collect();
+        let set: BTreeSet<String> = self
+            .instances
+            .iter()
+            .filter(|i| !lib.contains(&i.part))
+            .map(|i| i.part.clone())
+            .collect();
         set.into_iter().collect()
     }
 }
@@ -222,7 +278,9 @@ pub fn absolute(p: &Path) -> PathBuf {
         if p.is_absolute() {
             p.to_path_buf()
         } else {
-            std::env::current_dir().map(|d| d.join(p)).unwrap_or_else(|_| p.to_path_buf())
+            std::env::current_dir()
+                .map(|d| d.join(p))
+                .unwrap_or_else(|_| p.to_path_buf())
         }
     })
 }
@@ -235,7 +293,11 @@ mod transform_tests {
         for rot in [0, 90, 180, 270] {
             for mirror in [false, true] {
                 let (a, b) = transform_point(7.0, -3.0, rot, mirror);
-                assert_eq!(untransform_point(a, b, rot, mirror), (7.0, -3.0), "{rot} {mirror}");
+                assert_eq!(
+                    untransform_point(a, b, rot, mirror),
+                    (7.0, -3.0),
+                    "{rot} {mirror}"
+                );
             }
         }
     }

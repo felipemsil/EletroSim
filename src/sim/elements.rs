@@ -95,7 +95,11 @@ pub fn pnjlim(vnew: f64, vold: f64, vt: f64, vcrit: f64) -> (f64, bool) {
     if vnew > vcrit && (vnew - vold).abs() > 2.0 * vt {
         let v = if vold > 0.0 {
             let arg = 1.0 + (vnew - vold) / vt;
-            if arg > 0.0 { vold + vt * arg.ln() } else { vcrit }
+            if arg > 0.0 {
+                vold + vt * arg.ln()
+            } else {
+                vcrit
+            }
         } else {
             vt * (vnew / vt).ln()
         };
@@ -105,7 +109,11 @@ pub fn pnjlim(vnew: f64, vold: f64, vt: f64, vcrit: f64) -> (f64, bool) {
 }
 
 fn safe_exp(x: f64) -> f64 {
-    if x > 80.0 { 80f64.exp() * (1.0 + x - 80.0) } else { x.exp() }
+    if x > 80.0 {
+        80f64.exp() * (1.0 + x - 80.0)
+    } else {
+        x.exp()
+    }
 }
 
 fn p(params: &Params, key: &str, default: f64) -> f64 {
@@ -113,7 +121,11 @@ fn p(params: &Params, key: &str, default: f64) -> f64 {
 }
 
 fn text(params: &Params, key: &str, default: &str) -> String {
-    params.get(key).and_then(Value::as_str).unwrap_or(default).to_lowercase()
+    params
+        .get(key)
+        .and_then(Value::as_str)
+        .unwrap_or(default)
+        .to_lowercase()
 }
 
 /// Interface comum dos elementos. Os que têm `static_matrix` contribuem para A só por
@@ -203,7 +215,12 @@ pub struct Resistor {
 
 impl Resistor {
     pub fn new(name: String, idx: Vec<i32>, params: Params) -> Result<Self, String> {
-        let mut e = Resistor { name, idx, params: Params::new(), r: 1.0 };
+        let mut e = Resistor {
+            name,
+            idx,
+            params: Params::new(),
+            r: 1.0,
+        };
         e.set_params(params)?;
         Ok(e)
     }
@@ -240,7 +257,17 @@ pub struct Capacitor {
 impl Capacitor {
     pub fn new(name: String, idx: Vec<i32>, params: Params) -> Result<Self, String> {
         let v0 = p(&params, "IC", 0.0);
-        let mut e = Capacitor { name, idx, params: Params::new(), c: 0.0, v_prev: v0, i_prev: 0.0, geq: 0.0, ieq: 0.0, i_now: 0.0 };
+        let mut e = Capacitor {
+            name,
+            idx,
+            params: Params::new(),
+            c: 0.0,
+            v_prev: v0,
+            i_prev: 0.0,
+            geq: 0.0,
+            ieq: 0.0,
+            i_now: 0.0,
+        };
         e.set_params(params)?;
         Ok(e)
     }
@@ -274,7 +301,11 @@ impl Element for Capacitor {
     }
     fn accept(&mut self, x: &[f64], mode: Mode, _h: f64) {
         let v = vx(x, self.idx[0]) - vx(x, self.idx[1]);
-        self.i_prev = if mode == Mode::Tran { self.geq * v + self.ieq } else { 0.0 };
+        self.i_prev = if mode == Mode::Tran {
+            self.geq * v + self.ieq
+        } else {
+            0.0
+        };
         self.v_prev = v;
         self.i_now = self.i_prev;
     }
@@ -311,12 +342,24 @@ pub struct Inductor {
 impl Inductor {
     pub fn new(name: String, idx: Vec<i32>, params: Params) -> Result<Self, String> {
         let i0 = p(&params, "IC", 0.0);
-        let mut e = Inductor { name, idx, params: Params::new(), l: 0.0, br: -1, i_prev: i0, v_prev: 0.0 };
+        let mut e = Inductor {
+            name,
+            idx,
+            params: Params::new(),
+            l: 0.0,
+            br: -1,
+            i_prev: i0,
+            v_prev: 0.0,
+        };
         e.set_params(params)?;
         Ok(e)
     }
     fn req(&self, ctx: &Ctx) -> f64 {
-        if ctx.method == Method::Trap { 2.0 * self.l / ctx.h } else { self.l / ctx.h }
+        if ctx.method == Method::Trap {
+            2.0 * self.l / ctx.h
+        } else {
+            self.l / ctx.h
+        }
     }
 }
 
@@ -347,7 +390,12 @@ impl Element for Inductor {
             return;
         }
         let req = self.req(ctx);
-        let veq = -req * self.i_prev - if ctx.method == Method::Trap { self.v_prev } else { 0.0 };
+        let veq = -req * self.i_prev
+            - if ctx.method == Method::Trap {
+                self.v_prev
+            } else {
+                0.0
+            };
         ctx.rhs(self.br, veq);
     }
     fn accept(&mut self, x: &[f64], _mode: Mode, _h: f64) {
@@ -384,7 +432,13 @@ pub struct VoltageSource {
 
 impl VoltageSource {
     pub fn new(name: String, idx: Vec<i32>, params: Params) -> Result<Self, String> {
-        let mut e = VoltageSource { name, idx, params: Params::new(), wave: Wave::Dc(0.0), br: -1 };
+        let mut e = VoltageSource {
+            name,
+            idx,
+            params: Params::new(),
+            wave: Wave::Dc(0.0),
+            br: -1,
+        };
         e.set_params(params)?;
         Ok(e)
     }
@@ -449,7 +503,13 @@ pub struct CurrentSource {
 
 impl CurrentSource {
     pub fn new(name: String, idx: Vec<i32>, params: Params) -> Result<Self, String> {
-        let mut e = CurrentSource { name, idx, params: Params::new(), wave: Wave::Dc(0.0), now: 0.0 };
+        let mut e = CurrentSource {
+            name,
+            idx,
+            params: Params::new(),
+            wave: Wave::Dc(0.0),
+            now: 0.0,
+        };
         e.set_params(params)?;
         Ok(e)
     }
@@ -492,7 +552,16 @@ pub struct Diode {
 
 impl Diode {
     pub fn new(name: String, idx: Vec<i32>, params: Params) -> Result<Self, String> {
-        let mut e = Diode { name, idx, params: Params::new(), is: 1e-14, vt: VT_300K, vcrit: 0.6, bv: None, vd: 0.0 };
+        let mut e = Diode {
+            name,
+            idx,
+            params: Params::new(),
+            is: 1e-14,
+            vt: VT_300K,
+            vcrit: 0.6,
+            bv: None,
+            vd: 0.0,
+        };
         e.set_params(params)?;
         Ok(e)
     }
@@ -544,7 +613,13 @@ impl Element for Diode {
         self.vt = p(&params, "N", 1.0) * VT_300K;
         self.vcrit = self.vt * (self.vt / (std::f64::consts::SQRT_2 * self.is)).ln();
         let bv = p(&params, "BV", 0.0);
-        self.bv = (bv != 0.0).then(|| (bv, p(&params, "IBV", 1e-3), p(&params, "NBV", 1.0) * VT_300K));
+        self.bv = (bv != 0.0).then(|| {
+            (
+                bv,
+                p(&params, "IBV", 1e-3),
+                p(&params, "NBV", 1.0) * VT_300K,
+            )
+        });
         self.params = params;
         Ok(())
     }
@@ -561,7 +636,12 @@ pub struct Switch {
 
 impl Switch {
     pub fn new(name: String, idx: Vec<i32>, params: Params) -> Result<Self, String> {
-        let mut e = Switch { name, idx, params: Params::new(), r: 1e9 };
+        let mut e = Switch {
+            name,
+            idx,
+            params: Params::new(),
+            r: 1e9,
+        };
         e.set_params(params)?;
         Ok(e)
     }
@@ -577,7 +657,12 @@ impl Element for Switch {
     }
     fn set_params(&mut self, params: Params) -> Result<(), String> {
         let closed = p(&params, "closed", 0.0) >= 0.5;
-        self.r = if closed { p(&params, "RON", 0.01) } else { p(&params, "ROFF", 1e9) }.max(1e-9);
+        self.r = if closed {
+            p(&params, "RON", 0.01)
+        } else {
+            p(&params, "ROFF", 1e9)
+        }
+        .max(1e-9);
         self.params = params;
         Ok(())
     }
@@ -600,12 +685,27 @@ pub struct VSwitch {
 
 impl VSwitch {
     pub fn new(name: String, idx: Vec<i32>, params: Params) -> Result<Self, String> {
-        let mut e = VSwitch { name, idx, params: Params::new(), vt: 0.0, vh: 0.0, ron: 0.1, roff: 1e9, inv: false, closed: false, changed: false };
+        let mut e = VSwitch {
+            name,
+            idx,
+            params: Params::new(),
+            vt: 0.0,
+            vh: 0.0,
+            ron: 0.1,
+            roff: 1e9,
+            inv: false,
+            closed: false,
+            changed: false,
+        };
         e.set_params(params)?;
         Ok(e)
     }
     fn r(&self) -> f64 {
-        if self.closed != self.inv { self.ron } else { self.roff }
+        if self.closed != self.inv {
+            self.ron
+        } else {
+            self.roff
+        }
     }
 }
 
@@ -663,7 +763,13 @@ pub struct Vcvs {
 
 impl Vcvs {
     pub fn new(name: String, idx: Vec<i32>, params: Params) -> Result<Self, String> {
-        let mut e = Vcvs { name, idx, params: Params::new(), gain: 1.0, br: -1 };
+        let mut e = Vcvs {
+            name,
+            idx,
+            params: Params::new(),
+            gain: 1.0,
+            br: -1,
+        };
         e.set_params(params)?;
         Ok(e)
     }
@@ -709,7 +815,12 @@ pub struct Vccs {
 
 impl Vccs {
     pub fn new(name: String, idx: Vec<i32>, params: Params) -> Result<Self, String> {
-        let mut e = Vccs { name, idx, params: Params::new(), gm: 1.0 };
+        let mut e = Vccs {
+            name,
+            idx,
+            params: Params::new(),
+            gm: 1.0,
+        };
         e.set_params(params)?;
         Ok(e)
     }
@@ -787,7 +898,14 @@ impl Bjt {
         let it = (if_ - ir) * early;
         let ic = it - ir / self.br;
         let ib = if_ / self.bf + ir / self.br;
-        [ic, ib, gf * early, -gr * early + (if_ - ir) * dearly - gr / self.br, gf / self.bf, gr / self.br]
+        [
+            ic,
+            ib,
+            gf * early,
+            -gr * early + (if_ - ir) * dearly - gr / self.br,
+            gf / self.bf,
+            gr / self.br,
+        ]
     }
 
     /// Correntes de coletor e de base.
@@ -839,7 +957,11 @@ impl Element for Bjt {
         self.currents(x).0
     }
     fn set_params(&mut self, params: Params) -> Result<(), String> {
-        self.pol = if text(&params, "type", "npn") == "pnp" { -1.0 } else { 1.0 };
+        self.pol = if text(&params, "type", "npn") == "pnp" {
+            -1.0
+        } else {
+            1.0
+        };
         self.is = p(&params, "IS", 1e-14).max(1e-40);
         self.bf = p(&params, "BF", 100.0).max(1e-3);
         self.br = p(&params, "BR", 1.0).max(1e-3);
@@ -868,7 +990,17 @@ pub struct Mosfet {
 
 impl Mosfet {
     pub fn new(name: String, idx: Vec<i32>, params: Params) -> Result<Self, String> {
-        let mut e = Mosfet { name, idx, params: Params::new(), pol: 1.0, vt: 2.0, kp: 0.1, lambda: 0.0, vgs: 0.0, vds: 0.0 };
+        let mut e = Mosfet {
+            name,
+            idx,
+            params: Params::new(),
+            pol: 1.0,
+            vt: 2.0,
+            kp: 0.1,
+            lambda: 0.0,
+            vgs: 0.0,
+            vds: 0.0,
+        };
         e.set_params(params)?;
         Ok(e)
     }
@@ -882,10 +1014,15 @@ impl Mosfet {
         if vds < vov {
             let i = kp * (vov * vds - vds * vds / 2.0) * (1.0 + lam * vds);
             let gm = kp * vds * (1.0 + lam * vds);
-            let gds = kp * (vov - vds) * (1.0 + lam * vds) + kp * (vov * vds - vds * vds / 2.0) * lam;
+            let gds =
+                kp * (vov - vds) * (1.0 + lam * vds) + kp * (vov * vds - vds * vds / 2.0) * lam;
             (i, gm, gds)
         } else {
-            (kp / 2.0 * vov * vov * (1.0 + lam * vds), kp * vov * (1.0 + lam * vds), kp / 2.0 * vov * vov * lam)
+            (
+                kp / 2.0 * vov * vov * (1.0 + lam * vds),
+                kp * vov * (1.0 + lam * vds),
+                kp / 2.0 * vov * vov * lam,
+            )
         }
     }
 }
@@ -947,7 +1084,11 @@ impl Element for Mosfet {
         }
     }
     fn set_params(&mut self, params: Params) -> Result<(), String> {
-        self.pol = if text(&params, "type", "nmos") == "pmos" { -1.0 } else { 1.0 };
+        self.pol = if text(&params, "type", "nmos") == "pmos" {
+            -1.0
+        } else {
+            1.0
+        };
         self.vt = self.pol * p(&params, "VTO", 2.0);
         self.kp = p(&params, "KP", 0.1);
         self.lambda = p(&params, "LAMBDA", 0.0);
@@ -960,26 +1101,93 @@ impl Element for Mosfet {
 pub fn element_types() -> &'static [(&'static str, Option<usize>, &'static str)] {
     &[
         ("R", Some(2), "Resistor. nós [a,b]. params: R"),
-        ("C", Some(2), "Capacitor. nós [a,b]. params: C, IC (opcional)"),
+        (
+            "C",
+            Some(2),
+            "Capacitor. nós [a,b]. params: C, IC (opcional)",
+        ),
         ("L", Some(2), "Indutor. nós [a,b]. params: L, IC (opcional)"),
-        ("V", Some(2), "Fonte de tensão. nós [+,-]. params: wave {type: dc|sine|pulse|pwl, ...}"),
-        ("I", Some(2), "Fonte de corrente (sai de a, entra em b por dentro da fonte). nós [a,b]. params: wave"),
-        ("D", Some(2), "Diodo. nós [anodo,catodo]. params: IS, N, BV, IBV, NBV"),
-        ("SW", Some(2), "Chave manual. nós [a,b]. params: closed (0/1), RON, ROFF"),
-        ("VSW", Some(4), "Chave por tensão |V(cp,cn)|. nós [a,b,cp,cn]. params: VT, VH, RON, ROFF, INV (1 = NF)"),
-        ("E", Some(4), "Fonte de tensão controlada por tensão. nós [a,b,cp,cn]. params: gain"),
-        ("G", Some(4), "Fonte de corrente controlada por tensão. nós [a,b,cp,cn]. params: gm"),
-        ("Q", Some(3), "BJT. nós [C,B,E]. params: type (npn|pnp), IS, BF, BR, NF, NR, VAF"),
-        ("M", Some(3), "MOSFET nível 1. nós [D,G,S]. params: type (nmos|pmos), VTO, KP, LAMBDA"),
-        ("LCD", Some(13), "Controlador de LCD alfanumérico HD44780 (só entradas). nós [VSS,VDD,RS,RW,E,D0..D7]. params: cols, rows"),
-        ("LOGIC", None, "Porta lógica ou flip-flop. nós: entradas e depois saídas. params: func (and|or|nand|nor|xor|xnor|not|buf|dff|jkff|tff|srlatch|counter4|bcd7seg), VDD, ROUT"),
-        ("XFMR", Some(4), "Transformador (indutores acoplados). nós [P1,P2,S1,S2]. params: L1, L2, k, R1, R2 (resistência dos enrolamentos)"),
-        ("TIMER555", Some(8), "Temporizador 555. nós [GND,TRIG,OUT,RST,CV,THR,DIS,VCC]. params: ROUT"),
-        ("SERVO", Some(3), "Servo de modelismo: lê o pulso em SIG (1 ms = 0°, 2 ms = 180°). nós [SIG,VCC,GND]. params: VTH, RSUP"),
-        ("MCU", None, "Microcontrolador emulado. nós: pinos de I/O na ordem do núcleo. params: core, firmware (.hex/.c), fosc, VDD"),
+        (
+            "V",
+            Some(2),
+            "Fonte de tensão. nós [+,-]. params: wave {type: dc|sine|pulse|pwl, ...}",
+        ),
+        (
+            "I",
+            Some(2),
+            "Fonte de corrente (sai de a, entra em b por dentro da fonte). nós [a,b]. params: wave",
+        ),
+        (
+            "D",
+            Some(2),
+            "Diodo. nós [anodo,catodo]. params: IS, N, BV, IBV, NBV",
+        ),
+        (
+            "SW",
+            Some(2),
+            "Chave manual. nós [a,b]. params: closed (0/1), RON, ROFF",
+        ),
+        (
+            "VSW",
+            Some(4),
+            "Chave por tensão |V(cp,cn)|. nós [a,b,cp,cn]. params: VT, VH, RON, ROFF, INV (1 = NF)",
+        ),
+        (
+            "E",
+            Some(4),
+            "Fonte de tensão controlada por tensão. nós [a,b,cp,cn]. params: gain",
+        ),
+        (
+            "G",
+            Some(4),
+            "Fonte de corrente controlada por tensão. nós [a,b,cp,cn]. params: gm",
+        ),
+        (
+            "Q",
+            Some(3),
+            "BJT. nós [C,B,E]. params: type (npn|pnp), IS, BF, BR, NF, NR, VAF",
+        ),
+        (
+            "M",
+            Some(3),
+            "MOSFET nível 1. nós [D,G,S]. params: type (nmos|pmos), VTO, KP, LAMBDA",
+        ),
+        (
+            "LCD",
+            Some(13),
+            "Controlador de LCD alfanumérico HD44780 (só entradas). nós [VSS,VDD,RS,RW,E,D0..D7]. params: cols, rows",
+        ),
+        (
+            "LOGIC",
+            None,
+            "Porta lógica ou flip-flop. nós: entradas e depois saídas. params: func (and|or|nand|nor|xor|xnor|not|buf|dff|jkff|tff|srlatch|counter4|bcd7seg), VDD, ROUT",
+        ),
+        (
+            "XFMR",
+            Some(4),
+            "Transformador (indutores acoplados). nós [P1,P2,S1,S2]. params: L1, L2, k, R1, R2 (resistência dos enrolamentos)",
+        ),
+        (
+            "TIMER555",
+            Some(8),
+            "Temporizador 555. nós [GND,TRIG,OUT,RST,CV,THR,DIS,VCC]. params: ROUT",
+        ),
+        (
+            "SERVO",
+            Some(3),
+            "Servo de modelismo: lê o pulso em SIG (1 ms = 0°, 2 ms = 180°). nós [SIG,VCC,GND]. params: VTH, RSUP",
+        ),
+        (
+            "MCU",
+            None,
+            "Microcontrolador emulado. nós: pinos de I/O na ordem do núcleo. params: core, firmware (.hex/.c), fosc, VDD",
+        ),
     ]
 }
 
 pub fn node_count(kind: &str) -> Option<Option<usize>> {
-    element_types().iter().find(|(k, _, _)| *k == kind).map(|(_, n, _)| *n)
+    element_types()
+        .iter()
+        .find(|(k, _, _)| *k == kind)
+        .map(|(_, n, _)| *n)
 }

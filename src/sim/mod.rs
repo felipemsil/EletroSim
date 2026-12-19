@@ -1,9 +1,9 @@
 //! Solver MNA: ponto de operação DC e análise transiente (incremental ou completa).
 pub mod elements;
+pub mod extra;
 pub mod lcd;
 pub mod linalg;
 pub mod logic;
-pub mod extra;
 pub mod mcu;
 pub mod wave;
 
@@ -36,7 +36,12 @@ impl std::fmt::Display for ConvergenceError {
 }
 impl std::error::Error for ConvergenceError {}
 
-fn make(kind: &str, name: String, idx: Vec<i32>, params: Params) -> Result<Box<dyn Element>, String> {
+fn make(
+    kind: &str,
+    name: String,
+    idx: Vec<i32>,
+    params: Params,
+) -> Result<Box<dyn Element>, String> {
     Ok(match kind {
         "R" => Box::new(Resistor::new(name, idx, params)?),
         "C" => Box::new(Capacitor::new(name, idx, params)?),
@@ -95,10 +100,17 @@ impl Simulator {
         let mut elements: Vec<Box<dyn Element>> = Vec::new();
         let mut by_name = HashMap::new();
         for p in &prims {
-            let nn = node_count(&p.kind).ok_or_else(|| format!("tipo de elemento desconhecido: {}", p.kind))?;
+            let nn = node_count(&p.kind)
+                .ok_or_else(|| format!("tipo de elemento desconhecido: {}", p.kind))?;
             if let Some(nn) = nn {
                 if p.nodes.len() != nn {
-                    return Err(format!("{}: {} precisa de {} nós, recebeu {}", p.name, p.kind, nn, p.nodes.len()));
+                    return Err(format!(
+                        "{}: {} precisa de {} nós, recebeu {}",
+                        p.name,
+                        p.kind,
+                        nn,
+                        p.nodes.len()
+                    ));
                 }
             }
             let idx: Vec<i32> = p
@@ -132,8 +144,12 @@ impl Simulator {
         }
         let size = k;
         let nonlinear = elements.iter().any(|e| e.nonlinear());
-        let statics = (0..elements.len()).filter(|&i| elements[i].static_matrix()).collect();
-        let dynamics = (0..elements.len()).filter(|&i| !elements[i].static_matrix()).collect();
+        let statics = (0..elements.len())
+            .filter(|&i| elements[i].static_matrix())
+            .collect();
+        let dynamics = (0..elements.len())
+            .filter(|&i| !elements[i].static_matrix())
+            .collect();
         let mut sim = Simulator {
             prims,
             gmin,
@@ -160,7 +176,9 @@ impl Simulator {
 
     /// Liga pinos do LCD a portas de microcontroladores na mesma rede (escritas em ordem).
     fn link_devices(&mut self) {
-        let mcus: Vec<usize> = (0..self.elements.len()).filter(|&i| self.elements[i].kind() == "MCU").collect();
+        let mcus: Vec<usize> = (0..self.elements.len())
+            .filter(|&i| self.elements[i].kind() == "MCU")
+            .collect();
         if mcus.is_empty() {
             return;
         }
@@ -178,7 +196,14 @@ impl Simulator {
     }
 
     // ------------------------------------------------------------------ núcleo
-    fn linear_matrix(&mut self, mode: Mode, t: f64, h: f64, method: Method, gmin: f64) -> Result<(), ConvergenceError> {
+    fn linear_matrix(
+        &mut self,
+        mode: Mode,
+        t: f64,
+        h: f64,
+        method: Method,
+        gmin: f64,
+    ) -> Result<(), ConvergenceError> {
         let hk = if mode == Mode::Tran { h.to_bits() } else { 0 };
         let key = (mode, hk, method, gmin.to_bits(), self.version);
         if self.lin_key == Some(key) {
@@ -189,7 +214,18 @@ impl Simulator {
         let mut b = vec![0.0; n];
         let x = vec![0.0; n];
         {
-            let mut ctx = Ctx { a: &mut a, b: &mut b, x: &x, n, mode, t, h, method, source_scale: 1.0, limited: false };
+            let mut ctx = Ctx {
+                a: &mut a,
+                b: &mut b,
+                x: &x,
+                n,
+                mode,
+                t,
+                h,
+                method,
+                source_scale: 1.0,
+                limited: false,
+            };
             for &i in &self.statics {
                 self.elements[i].stamp_matrix(&mut ctx);
             }
@@ -208,7 +244,17 @@ impl Simulator {
     }
 
     #[allow(clippy::too_many_arguments)]
-    fn newton(&mut self, mode: Mode, t: f64, h: f64, method: Method, x0: &[f64], max_iter: usize, gmin: f64, scale: f64) -> Result<Vec<f64>, ConvergenceError> {
+    fn newton(
+        &mut self,
+        mode: Mode,
+        t: f64,
+        h: f64,
+        method: Method,
+        x0: &[f64],
+        max_iter: usize,
+        gmin: f64,
+        scale: f64,
+    ) -> Result<Vec<f64>, ConvergenceError> {
         let mut x = x0.to_vec();
         for el in self.elements.iter_mut() {
             el.init_iteration(&x);
@@ -227,7 +273,18 @@ impl Simulator {
             }
             let limited;
             {
-                let mut ctx = Ctx { a: &mut a, b: &mut b, x: &x, n, mode, t, h, method, source_scale: scale, limited: false };
+                let mut ctx = Ctx {
+                    a: &mut a,
+                    b: &mut b,
+                    x: &x,
+                    n,
+                    mode,
+                    t,
+                    h,
+                    method,
+                    source_scale: scale,
+                    limited: false,
+                };
                 for &i in &self.statics {
                     self.elements[i].stamp_rhs(&mut ctx);
                 }
@@ -238,7 +295,9 @@ impl Simulator {
             }
             let x_new = match &self.lin_lu {
                 Some(lu) => lu.solve(&b),
-                None => Lu::factor(a.clone(), n).map_err(|_| ConvergenceError(SINGULAR.into()))?.solve(&b),
+                None => Lu::factor(a.clone(), n)
+                    .map_err(|_| ConvergenceError(SINGULAR.into()))?
+                    .solve(&b),
             };
             if x_new.iter().any(|v| !v.is_finite()) {
                 return Err(ConvergenceError("solução não finita".into()));
@@ -257,7 +316,10 @@ impl Simulator {
                 return Ok(x);
             }
         }
-        Err(ConvergenceError(format!("Newton não convergiu em {max_iter} iterações (t={}s)", crate::units::fmt_sig(t, 6))))
+        Err(ConvergenceError(format!(
+            "Newton não convergiu em {max_iter} iterações (t={}s)",
+            crate::units::fmt_sig(t, 6)
+        )))
     }
 
     /// Avisa que parâmetros mudaram (a matriz linear será remontada).
@@ -276,7 +338,10 @@ impl Simulator {
             }
         }
         for (target, pin, lvl) in deliveries {
-            if let Some(l) = self.elements[target].as_any_mut().downcast_mut::<lcd::Lcd>() {
+            if let Some(l) = self.elements[target]
+                .as_any_mut()
+                .downcast_mut::<lcd::Lcd>()
+            {
                 l.pending.push((pin, lvl));
             }
         }
@@ -377,24 +442,48 @@ impl Simulator {
                     Err(_) => hh /= 4.0,
                 }
             }
-            let x = done.ok_or_else(|| ConvergenceError(format!("passo de tempo não convergiu em t={}s", crate::units::fmt_sig(self.t, 6))))?;
+            let x = done.ok_or_else(|| {
+                ConvergenceError(format!(
+                    "passo de tempo não convergiu em t={}s",
+                    crate::units::fmt_sig(self.t, 6)
+                ))
+            })?;
             let t = self.t + hh;
             self.accept(x, Mode::Tran, t, hh);
         }
         Ok(())
     }
 
-    pub fn advance_to(&mut self, t_end: f64, h: f64, method: Method) -> Result<(), ConvergenceError> {
+    pub fn advance_to(
+        &mut self,
+        t_end: f64,
+        h: f64,
+        method: Method,
+    ) -> Result<(), ConvergenceError> {
         while self.t < t_end - h * 1e-6 {
             self.step(h.min(t_end - self.t), method)?;
         }
         Ok(())
     }
 
-    pub fn transient(&mut self, tstop: f64, h: Option<f64>, method: Method, uic: bool) -> Result<TransientResult, ConvergenceError> {
-        let h = h.filter(|v| *v > 0.0).unwrap_or_else(|| self.suggested_step(tstop));
+    pub fn transient(
+        &mut self,
+        tstop: f64,
+        h: Option<f64>,
+        method: Method,
+        uic: bool,
+    ) -> Result<TransientResult, ConvergenceError> {
+        let h = h
+            .filter(|v| *v > 0.0)
+            .unwrap_or_else(|| self.suggested_step(tstop));
         self.start_transient(uic)?;
-        let mut res = TransientResult { t: vec![0.0], xs: vec![self.x.clone()], currents: vec![self.currents()], node_index: self.node_index.clone(), names: self.names() };
+        let mut res = TransientResult {
+            t: vec![0.0],
+            xs: vec![self.x.clone()],
+            currents: vec![self.currents()],
+            node_index: self.node_index.clone(),
+            names: self.names(),
+        };
         let n = (tstop / h).round() as usize;
         for i in 1..=n {
             self.advance_to(i as f64 * h, h, method)?;
@@ -422,7 +511,9 @@ impl Simulator {
     }
 
     pub fn current(&self, element: &str) -> Option<f64> {
-        self.by_name.get(element).map(|&i| self.elements[i].current(&self.x))
+        self.by_name
+            .get(element)
+            .map(|&i| self.elements[i].current(&self.x))
     }
 
     pub fn element(&self, name: &str) -> Option<&dyn Element> {
@@ -435,8 +526,15 @@ impl Simulator {
     }
 
     /// Altera um parâmetro ao vivo (ex.: chave aberta/fechada).
-    pub fn set_param(&mut self, element: &str, key: &str, value: serde_json::Value) -> Result<(), String> {
-        let el = self.element_mut(element).ok_or_else(|| format!("elemento inexistente: {element}"))?;
+    pub fn set_param(
+        &mut self,
+        element: &str,
+        key: &str,
+        value: serde_json::Value,
+    ) -> Result<(), String> {
+        let el = self
+            .element_mut(element)
+            .ok_or_else(|| format!("elemento inexistente: {element}"))?;
         let mut p = el.params().clone();
         p.insert(key.to_string(), value);
         el.set_params(p)?;
@@ -449,9 +547,21 @@ impl Simulator {
     pub fn export_state(&self) -> SimState {
         SimState {
             t: self.t,
-            nodes: self.node_index.iter().map(|(n, &i)| (n.clone(), self.x[i])).collect(),
-            branches: self.elements.iter().filter_map(|e| e.branch().map(|b| (e.name().to_string(), self.x[b]))).collect(),
-            elements: self.elements.iter().map(|e| (e.name().to_string(), e.state())).collect(),
+            nodes: self
+                .node_index
+                .iter()
+                .map(|(n, &i)| (n.clone(), self.x[i]))
+                .collect(),
+            branches: self
+                .elements
+                .iter()
+                .filter_map(|e| e.branch().map(|b| (e.name().to_string(), self.x[b])))
+                .collect(),
+            elements: self
+                .elements
+                .iter()
+                .map(|e| (e.name().to_string(), e.state()))
+                .collect(),
         }
     }
 
@@ -493,12 +603,24 @@ pub struct OperatingPoint {
 impl OperatingPoint {
     fn new(sim: &Simulator, x: &[f64]) -> Self {
         OperatingPoint {
-            voltages: sim.node_index.iter().map(|(n, &i)| (n.clone(), x[i])).collect(),
-            currents: sim.elements.iter().map(|e| (e.name().to_string(), e.current(x))).collect(),
+            voltages: sim
+                .node_index
+                .iter()
+                .map(|(n, &i)| (n.clone(), x[i]))
+                .collect(),
+            currents: sim
+                .elements
+                .iter()
+                .map(|e| (e.name().to_string(), e.current(x)))
+                .collect(),
         }
     }
     pub fn v(&self, node: &str) -> f64 {
-        if is_ground(node) { 0.0 } else { self.voltages.get(node).copied().unwrap_or(f64::NAN) }
+        if is_ground(node) {
+            0.0
+        } else {
+            self.voltages.get(node).copied().unwrap_or(f64::NAN)
+        }
     }
     pub fn i(&self, element: &str) -> f64 {
         self.currents.get(element).copied().unwrap_or(f64::NAN)

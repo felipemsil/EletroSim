@@ -29,7 +29,8 @@ pub fn referenced_names(text: &str) -> BTreeSet<String> {
 
 fn is_ident(s: &str) -> bool {
     let mut c = s.chars();
-    matches!(c.next(), Some(ch) if ch.is_ascii_alphabetic() || ch == '_') && c.all(|ch| ch.is_ascii_alphanumeric() || ch == '_')
+    matches!(c.next(), Some(ch) if ch.is_ascii_alphabetic() || ch == '_')
+        && c.all(|ch| ch.is_ascii_alphanumeric() || ch == '_')
 }
 
 /// Avalia um valor de parâmetro: número, número com prefixo ou expressão.
@@ -38,7 +39,12 @@ pub fn evaluate(text: &str, params: &Values) -> Result<f64, String> {
     if let Ok(v) = parse_value(s) {
         return Ok(v);
     }
-    let mut p = Parser { src: text, chars: s.chars().collect(), pos: 0, params };
+    let mut p = Parser {
+        src: text,
+        chars: s.chars().collect(),
+        pos: 0,
+        params,
+    };
     let v = p.expr()?;
     p.skip_ws();
     if p.pos != p.chars.len() {
@@ -73,7 +79,12 @@ impl Parser<'_> {
     fn eat(&mut self, s: &str) -> bool {
         self.skip_ws();
         let n = s.chars().count();
-        if self.chars.len() >= self.pos + n && self.chars[self.pos..self.pos + n].iter().copied().eq(s.chars()) {
+        if self.chars.len() >= self.pos + n
+            && self.chars[self.pos..self.pos + n]
+                .iter()
+                .copied()
+                .eq(s.chars())
+        {
             self.pos += n;
             true
         } else {
@@ -96,7 +107,8 @@ impl Parser<'_> {
         let mut v = self.unary()?;
         loop {
             self.skip_ws();
-            if self.chars.get(self.pos) == Some(&'*') && self.chars.get(self.pos + 1) != Some(&'*') {
+            if self.chars.get(self.pos) == Some(&'*') && self.chars.get(self.pos + 1) != Some(&'*')
+            {
                 self.pos += 1;
                 v *= self.unary()?;
             } else if self.eat("/") {
@@ -145,15 +157,24 @@ impl Parser<'_> {
             }
             Some('{') => {
                 let start = self.pos + 1;
-                let end = self.chars[start..].iter().position(|&c| c == '}').ok_or_else(|| self.err())? + start;
+                let end = self.chars[start..]
+                    .iter()
+                    .position(|&c| c == '}')
+                    .ok_or_else(|| self.err())?
+                    + start;
                 let name: String = self.chars[start..end].iter().collect();
                 self.pos = end + 1;
-                self.params.get(&name).copied().ok_or_else(|| format!("parâmetro desconhecido {{{name}}} em {:?}", self.src))
+                self.params
+                    .get(&name)
+                    .copied()
+                    .ok_or_else(|| format!("parâmetro desconhecido {{{name}}} em {:?}", self.src))
             }
             Some(c) if c.is_ascii_digit() || c == '.' => self.number(),
             Some(c) if c.is_ascii_alphabetic() || c == '_' => {
                 let start = self.pos;
-                while self.pos < self.chars.len() && (self.chars[self.pos].is_ascii_alphanumeric() || self.chars[self.pos] == '_') {
+                while self.pos < self.chars.len()
+                    && (self.chars[self.pos].is_ascii_alphanumeric() || self.chars[self.pos] == '_')
+                {
                     self.pos += 1;
                 }
                 let name: String = self.chars[start..self.pos].iter().collect();
@@ -175,7 +196,8 @@ impl Parser<'_> {
                         }
                     }
                 }
-                call(&name, &args).ok_or_else(|| format!("construção não permitida em {:?}", self.src))
+                call(&name, &args)
+                    .ok_or_else(|| format!("construção não permitida em {:?}", self.src))
             }
             _ => Err(self.err()),
         }
@@ -189,12 +211,17 @@ impl Parser<'_> {
         }
         let int_end = i;
         // 4k7, 2R2: prefixo no lugar da vírgula
-        if int_end > start && i + 1 < c.len() && "RkKMGmunpµ".contains(c[i]) && c[i + 1].is_ascii_digit() {
+        if int_end > start
+            && i + 1 < c.len()
+            && "RkKMGmunpµ".contains(c[i])
+            && c[i + 1].is_ascii_digit()
+        {
             let mut j = i + 1;
             while j < c.len() && c[j].is_ascii_digit() {
                 j += 1;
             }
-            let next_ok = j >= c.len() || !(c[j].is_alphanumeric() || c[j] == '_' || c[j] == '.' || c[j] == '(');
+            let next_ok = j >= c.len()
+                || !(c[j].is_alphanumeric() || c[j] == '_' || c[j] == '.' || c[j] == '(');
             if next_ok {
                 let txt: String = c[start..j].iter().collect();
                 self.pos = j;
@@ -223,7 +250,8 @@ impl Parser<'_> {
         let txt: String = c[start..i].iter().collect();
         let mut v: f64 = txt.parse().map_err(|_| self.err())?;
         // prefixo de engenharia logo depois do número (10u, 2.2n, 1meg)
-        let not_word = |k: usize| k >= c.len() || !(c[k].is_alphanumeric() || c[k] == '_' || c[k] == '(');
+        let not_word =
+            |k: usize| k >= c.len() || !(c[k].is_alphanumeric() || c[k] == '_' || c[k] == '(');
         let rest: String = c[i..c.len().min(i + 3)].iter().collect();
         if (rest == "meg" || rest == "MEG") && not_word(i + 3) {
             v *= 1e6;
@@ -281,6 +309,11 @@ mod tests {
         assert!(evaluate("{X}+1", &p).is_err());
         assert!(evaluate("__import__('os')", &p).is_err());
         assert!(evaluate("1/0", &p).is_err());
-        assert_eq!(referenced_names("{a}+{b_2}*{a}").into_iter().collect::<Vec<_>>(), vec!["a", "b_2"]);
+        assert_eq!(
+            referenced_names("{a}+{b_2}*{a}")
+                .into_iter()
+                .collect::<Vec<_>>(),
+            vec!["a", "b_2"]
+        );
     }
 }

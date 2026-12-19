@@ -14,7 +14,7 @@
 //! 2. `~/.eletrosim/components/**.json` (biblioteca do usuário);
 //! 3. pastas extras em `ELETROSIM_LIBRARY_PATH` (separadas por `;` no Windows e `:` nos demais).
 
-use crate::expr::{evaluate, referenced_names, Values};
+use crate::expr::{Values, evaluate, referenced_names};
 use crate::mcu::CORES;
 use crate::sim::elements::node_count;
 use serde_json::{Map, Value};
@@ -25,8 +25,20 @@ include!(concat!(env!("OUT_DIR"), "/biblioteca.rs"));
 
 pub const GRID: i32 = 10;
 pub const LITERAL_KEYS: [&str; 3] = ["type", "core", "func"];
-pub const SHAPE_KINDS: [&str; 7] = ["line", "polyline", "rect", "circle", "arc", "polygon", "text"];
-pub const DISPLAY_KINDS: [&str; 9] = ["value", "glow", "scope", "probe", "motor", "mcu_status", "terminal", "lcd", "servo"];
+pub const SHAPE_KINDS: [&str; 7] = [
+    "line", "polyline", "rect", "circle", "arc", "polygon", "text",
+];
+pub const DISPLAY_KINDS: [&str; 9] = [
+    "value",
+    "glow",
+    "scope",
+    "probe",
+    "motor",
+    "mcu_status",
+    "terminal",
+    "lcd",
+    "servo",
+];
 pub const INTERACTIVE_KINDS: [&str; 4] = ["toggle", "momentary", "adjust", "keypad"];
 
 #[derive(Clone, Debug)]
@@ -94,7 +106,10 @@ impl ComponentDef {
     }
 
     pub fn default_params(&self) -> BTreeMap<String, String> {
-        self.parameters.iter().map(|p| (p.name.clone(), p.default.clone())).collect()
+        self.parameters
+            .iter()
+            .map(|p| (p.name.clone(), p.default.clone()))
+            .collect()
     }
 
     pub fn is_ground(&self) -> bool {
@@ -106,21 +121,37 @@ impl ComponentDef {
     }
 
     pub fn model_elements(&self) -> &[Value] {
-        self.model.get("elements").and_then(Value::as_array).map(Vec::as_slice).unwrap_or(&[])
+        self.model
+            .get("elements")
+            .and_then(Value::as_array)
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
     }
 
     pub fn internal_nodes(&self) -> Vec<String> {
         self.model
             .get("internal_nodes")
             .and_then(Value::as_array)
-            .map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|v| v.as_str().map(String::from))
+                    .collect()
+            })
             .unwrap_or_default()
     }
 
     fn merged(&self, values: &BTreeMap<String, String>) -> Vec<(String, String)> {
         self.parameters
             .iter()
-            .map(|p| (p.name.clone(), values.get(&p.name).cloned().unwrap_or_else(|| p.default.clone())))
+            .map(|p| {
+                (
+                    p.name.clone(),
+                    values
+                        .get(&p.name)
+                        .cloned()
+                        .unwrap_or_else(|| p.default.clone()),
+                )
+            })
             .collect()
     }
 
@@ -134,7 +165,10 @@ impl ComponentDef {
                     out.insert(p.name.clone(), x);
                 }
                 "bool" => {
-                    let on = matches!(v.to_lowercase().as_str(), "1" | "true" | "sim" | "yes" | "1.0");
+                    let on = matches!(
+                        v.to_lowercase().as_str(),
+                        "1" | "true" | "sim" | "yes" | "1.0"
+                    );
                     out.insert(p.name.clone(), if on { 1.0 } else { 0.0 });
                 }
                 "choice" => {
@@ -169,8 +203,14 @@ impl ComponentDef {
         if xs.is_empty() {
             return (-10.0, -10.0, 20.0, 20.0);
         }
-        let (x0, x1) = (xs.iter().cloned().fold(f32::MAX, f32::min), xs.iter().cloned().fold(f32::MIN, f32::max));
-        let (y0, y1) = (ys.iter().cloned().fold(f32::MAX, f32::min), ys.iter().cloned().fold(f32::MIN, f32::max));
+        let (x0, x1) = (
+            xs.iter().cloned().fold(f32::MAX, f32::min),
+            xs.iter().cloned().fold(f32::MIN, f32::max),
+        );
+        let (y0, y1) = (
+            ys.iter().cloned().fold(f32::MAX, f32::min),
+            ys.iter().cloned().fold(f32::MIN, f32::max),
+        );
         (x0, y0, x1 - x0, y1 - y0)
     }
 }
@@ -191,14 +231,20 @@ fn f(v: &Value) -> f32 {
 }
 
 fn nums(v: Option<&Value>) -> Vec<f32> {
-    v.and_then(Value::as_array).map(|a| a.iter().map(f).collect()).unwrap_or_default()
+    v.and_then(Value::as_array)
+        .map(|a| a.iter().map(f).collect())
+        .unwrap_or_default()
 }
 
 fn points(v: Option<&Value>) -> Vec<(f32, f32)> {
     v.and_then(Value::as_array)
         .map(|a| {
             a.iter()
-                .filter_map(|p| p.as_array().filter(|p| p.len() >= 2).map(|p| (f(&p[0]), f(&p[1]))))
+                .filter_map(|p| {
+                    p.as_array()
+                        .filter(|p| p.len() >= 2)
+                        .map(|p| (f(&p[0]), f(&p[1])))
+                })
                 .collect()
         })
         .unwrap_or_default()
@@ -232,16 +278,23 @@ pub fn shape_points(s: &Value) -> Vec<(f32, f32)> {
         }
     }
     if s.get("text").is_some() {
-        return vec![(s.get("x").map(f).unwrap_or(0.0), s.get("y").map(f).unwrap_or(0.0))];
+        return vec![(
+            s.get("x").map(f).unwrap_or(0.0),
+            s.get("y").map(f).unwrap_or(0.0),
+        )];
     }
     Vec::new()
 }
 
 // ------------------------------------------------------------------------ carga
 pub fn load_definition(path: &Path) -> Result<ComponentDef, String> {
-    let name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    let name = path
+        .file_name()
+        .map(|n| n.to_string_lossy().to_string())
+        .unwrap_or_default();
     let text = std::fs::read_to_string(path).map_err(|e| format!("{name}: {e}"))?;
-    let data: Value = serde_json::from_str(&text).map_err(|e| format!("{name}: JSON inválido: {e}"))?;
+    let data: Value =
+        serde_json::from_str(&text).map_err(|e| format!("{name}: JSON inválido: {e}"))?;
     parse_definition(data, &path.display().to_string())
 }
 
@@ -263,13 +316,30 @@ fn opt_num(v: Option<&Value>) -> Result<Option<f64>, String> {
 }
 
 pub fn parse_definition(data: Value, source: &str) -> Result<ComponentDef, String> {
-    let id = data.get("id").and_then(Value::as_str).unwrap_or("?").to_string();
-    let where_ = if source.is_empty() { id.clone() } else { source.to_string() };
+    let id = data
+        .get("id")
+        .and_then(Value::as_str)
+        .unwrap_or("?")
+        .to_string();
+    let where_ = if source.is_empty() {
+        id.clone()
+    } else {
+        source.to_string()
+    };
     let missing = |what: &str| format!("{where_}: campo obrigatório ausente ou inválido: {what}");
     let obj = data.as_object().ok_or_else(|| missing("objeto"))?;
     let mut params = Vec::new();
-    for p in obj.get("parameters").and_then(Value::as_array).cloned().unwrap_or_default() {
-        let name = p.get("name").and_then(Value::as_str).ok_or_else(|| missing("parameters[].name"))?.to_string();
+    for p in obj
+        .get("parameters")
+        .and_then(Value::as_array)
+        .cloned()
+        .unwrap_or_default()
+    {
+        let name = p
+            .get("name")
+            .and_then(Value::as_str)
+            .ok_or_else(|| missing("parameters[].name"))?
+            .to_string();
         params.push(Parameter {
             label: s(p.get("label"), &name),
             default: s(p.get("default"), ""),
@@ -288,10 +358,20 @@ pub fn parse_definition(data: Value, source: &str) -> Result<ComponentDef, Strin
         });
     }
     let mut pins = Vec::new();
-    for p in obj.get("pins").and_then(Value::as_array).ok_or_else(|| missing("pins"))? {
-        let name = p.get("name").map(value_text).ok_or_else(|| missing("pins[].name"))?;
+    for p in obj
+        .get("pins")
+        .and_then(Value::as_array)
+        .ok_or_else(|| missing("pins"))?
+    {
+        let name = p
+            .get("name")
+            .map(value_text)
+            .ok_or_else(|| missing("pins[].name"))?;
         let coord = |k: &str| -> Result<i32, String> {
-            p.get(k).and_then(Value::as_f64).map(|v| v as i32).ok_or_else(|| missing(&format!("pins[].{k}")))
+            p.get(k)
+                .and_then(Value::as_f64)
+                .map(|v| v as i32)
+                .ok_or_else(|| missing(&format!("pins[].{k}")))
         };
         pins.push(Pin {
             x: coord("x")?,
@@ -301,16 +381,33 @@ pub fn parse_definition(data: Value, source: &str) -> Result<ComponentDef, Strin
             name,
         });
     }
-    let arr = |k: &str| obj.get(k).and_then(Value::as_array).cloned().unwrap_or_default();
+    let arr = |k: &str| {
+        obj.get(k)
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default()
+    };
     let d = ComponentDef {
-        id: obj.get("id").and_then(Value::as_str).ok_or_else(|| missing("id"))?.to_string(),
-        name: obj.get("name").and_then(Value::as_str).ok_or_else(|| missing("name"))?.to_string(),
+        id: obj
+            .get("id")
+            .and_then(Value::as_str)
+            .ok_or_else(|| missing("id"))?
+            .to_string(),
+        name: obj
+            .get("name")
+            .and_then(Value::as_str)
+            .ok_or_else(|| missing("name"))?
+            .to_string(),
         category: s(obj.get("category"), "Diversos"),
         prefix: s(obj.get("prefix"), "U"),
         parameters: params,
         pins,
         symbol: arr("symbol"),
-        model: obj.get("model").and_then(Value::as_object).cloned().unwrap_or_default(),
+        model: obj
+            .get("model")
+            .and_then(Value::as_object)
+            .cloned()
+            .unwrap_or_default(),
         description: s(obj.get("description"), ""),
         keywords: arr("keywords").iter().map(value_text).collect(),
         datasheet: s(obj.get("datasheet"), ""),
@@ -328,14 +425,21 @@ pub fn parse_definition(data: Value, source: &str) -> Result<ComponentDef, Strin
 }
 
 fn id_ok(id: &str) -> bool {
-    !id.is_empty() && id.chars().all(|c| c.is_alphanumeric() || c == '_' || c == '-') && id.chars().any(|c| c.is_alphanumeric())
+    !id.is_empty()
+        && id
+            .chars()
+            .all(|c| c.is_alphanumeric() || c == '_' || c == '-')
+        && id.chars().any(|c| c.is_alphanumeric())
 }
 
 /// Retorna a lista de problemas encontrados (vazia = válido).
 pub fn validate_definition(d: &ComponentDef) -> Vec<String> {
     let mut errs = Vec::new();
     if !id_ok(&d.id) {
-        errs.push(format!("id inválido {:?} (use letras, números, _ ou -)", d.id));
+        errs.push(format!(
+            "id inválido {:?} (use letras, números, _ ou -)",
+            d.id
+        ));
     }
     let names: Vec<&str> = d.pins.iter().map(|p| p.name.as_str()).collect();
     if names.is_empty() {
@@ -349,7 +453,10 @@ pub fn validate_definition(d: &ComponentDef) -> Vec<String> {
     }
     for p in &d.pins {
         if p.x % GRID != 0 || p.y % GRID != 0 {
-            errs.push(format!("pino {} fora da grade de {GRID} ({},{})", p.name, p.x, p.y));
+            errs.push(format!(
+                "pino {} fora da grade de {GRID} ({},{})",
+                p.name, p.x, p.y
+            ));
         }
     }
     let pnames: Vec<&str> = d.parameters.iter().map(|p| p.name.as_str()).collect();
@@ -361,10 +468,16 @@ pub fn validate_definition(d: &ComponentDef) -> Vec<String> {
     }
     for p in &d.parameters {
         if !["number", "choice", "text", "bool", "file"].contains(&p.kind.as_str()) {
-            errs.push(format!("parâmetro {}: tipo {:?} desconhecido", p.name, p.kind));
+            errs.push(format!(
+                "parâmetro {}: tipo {:?} desconhecido",
+                p.name, p.kind
+            ));
         }
         if p.kind == "choice" && !p.options.contains(&p.default) {
-            errs.push(format!("parâmetro {}: padrão {:?} não está em options", p.name, p.default));
+            errs.push(format!(
+                "parâmetro {}: padrão {:?} não está em options",
+                p.name, p.default
+            ));
         }
     }
     let empty = BTreeMap::new();
@@ -385,7 +498,9 @@ pub fn validate_definition(d: &ComponentDef) -> Vec<String> {
     if d.is_ground() || m.get("net_label").is_some_and(truthy) {
         if let Some(nl) = d.net_label_param() {
             if !pnames.contains(&nl) {
-                errs.push(format!("net_label aponta para parâmetro inexistente {nl:?}"));
+                errs.push(format!(
+                    "net_label aponta para parâmetro inexistente {nl:?}"
+                ));
             }
         }
     } else {
@@ -397,7 +512,11 @@ pub fn validate_definition(d: &ComponentDef) -> Vec<String> {
         let mut enames = Vec::new();
         for e in d.model_elements() {
             let kind = e.get("kind").and_then(Value::as_str).unwrap_or("");
-            let ename = e.get("name").and_then(Value::as_str).unwrap_or("").to_string();
+            let ename = e
+                .get("name")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_string();
             enames.push(ename.clone());
             let Some(need) = node_count(kind) else {
                 errs.push(format!("elemento {ename}: tipo {kind:?} desconhecido"));
@@ -411,29 +530,49 @@ pub fn validate_definition(d: &ComponentDef) -> Vec<String> {
             match need {
                 None if kind == "LOGIC" => {
                     if nodes.len() < 2 {
-                        errs.push(format!("elemento {ename}: LOGIC precisa de entradas e saídas"));
+                        errs.push(format!(
+                            "elemento {ename}: LOGIC precisa de entradas e saídas"
+                        ));
                     }
                 }
                 None => {
-                    let core = e.get("params").and_then(|p| p.get("core")).map(value_text).unwrap_or_default().to_lowercase();
+                    let core = e
+                        .get("params")
+                        .and_then(|p| p.get("core"))
+                        .map(value_text)
+                        .unwrap_or_default()
+                        .to_lowercase();
                     if !CORES.contains(&core.as_str()) {
                         errs.push(format!("elemento {ename}: microcontrolador desconhecido"));
                     } else {
-                        let core_pins = crate::mcu::pic18::pins();
-                        if nodes.iter().map(String::as_str).ne(core_pins.iter().copied()) {
-                            errs.push(format!("elemento {ename}: os nós precisam ser os pinos {}", core_pins.join(", ")));
+                        let core_pins = crate::mcu::core_pins(&core).unwrap_or_default();
+                        if nodes
+                            .iter()
+                            .map(String::as_str)
+                            .ne(core_pins.iter().copied())
+                        {
+                            errs.push(format!(
+                                "elemento {ename}: os nós precisam ser os pinos {}",
+                                core_pins.join(", ")
+                            ));
                         }
                     }
                 }
-                Some(n) if nodes.len() != n => errs.push(format!("elemento {ename}: {kind} precisa de {n} nós")),
+                Some(n) if nodes.len() != n => {
+                    errs.push(format!("elemento {ename}: {kind} precisa de {n} nós"))
+                }
                 _ => {}
             }
             for n in &nodes {
                 if n != "0" && !names.contains(&n.as_str()) && !internal.contains(n) {
-                    errs.push(format!("elemento {ename}: nó {n:?} não é pino nem nó interno"));
+                    errs.push(format!(
+                        "elemento {ename}: nó {n:?} não é pino nem nó interno"
+                    ));
                 }
             }
-            if let Err(err) = eval_model_params(e.get("params").unwrap_or(&Value::Null), &numeric, &text) {
+            if let Err(err) =
+                eval_model_params(e.get("params").unwrap_or(&Value::Null), &numeric, &text)
+            {
                 errs.push(format!("elemento {ename}: {err}"));
             }
         }
@@ -459,7 +598,11 @@ pub fn validate_definition(d: &ComponentDef) -> Vec<String> {
             errs.push(format!("interactive.type desconhecido: {t:?}"));
         }
         if t == "keypad" {
-            let keys = i.get("keys").and_then(Value::as_array).cloned().unwrap_or_default();
+            let keys = i
+                .get("keys")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
             if keys.is_empty() {
                 errs.push("interactive keypad precisa de keys".into());
             }
@@ -491,24 +634,41 @@ fn literal(v: &Value, text: &HashMap<String, String>) -> Value {
 }
 
 fn num_value(x: f64) -> Value {
-    serde_json::Number::from_f64(x).map(Value::Number).unwrap_or(Value::Null)
+    serde_json::Number::from_f64(x)
+        .map(Value::Number)
+        .unwrap_or(Value::Null)
 }
 
 /// Avalia recursivamente os parâmetros de um elemento do modelo.
-pub fn eval_model_params(params: &Value, numeric: &Values, text: &HashMap<String, String>) -> Result<Value, String> {
+pub fn eval_model_params(
+    params: &Value,
+    numeric: &Values,
+    text: &HashMap<String, String>,
+) -> Result<Value, String> {
     Ok(match params {
         Value::Null => Value::Object(Map::new()),
         Value::Object(o) => {
             let mut out = Map::new();
             for (k, v) in o {
-                let nv = if LITERAL_KEYS.contains(&k.as_str()) { literal(v, text) } else { eval_model_params(v, numeric, text)? };
+                let nv = if LITERAL_KEYS.contains(&k.as_str()) {
+                    literal(v, text)
+                } else {
+                    eval_model_params(v, numeric, text)?
+                };
                 out.insert(k.clone(), nv);
             }
             Value::Object(out)
         }
-        Value::Array(a) => Value::Array(a.iter().map(|v| eval_model_params(v, numeric, text)).collect::<Result<_, _>>()?),
+        Value::Array(a) => Value::Array(
+            a.iter()
+                .map(|v| eval_model_params(v, numeric, text))
+                .collect::<Result<_, _>>()?,
+        ),
         Value::String(s) => {
-            let missing: Vec<String> = referenced_names(s).into_iter().filter(|n| !numeric.contains_key(n)).collect();
+            let missing: Vec<String> = referenced_names(s)
+                .into_iter()
+                .filter(|n| !numeric.contains_key(n))
+                .collect();
             if !missing.is_empty() && !text.is_empty() {
                 if let Some(m) = missing.iter().find(|m| !text.contains_key(*m)) {
                     return Err(format!("parâmetro desconhecido {{{m}}} em {s:?}"));
@@ -537,7 +697,9 @@ pub fn library_dirs() -> Vec<PathBuf> {
 }
 
 fn json_files(dir: &Path, out: &mut Vec<PathBuf>) {
-    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    let Ok(rd) = std::fs::read_dir(dir) else {
+        return;
+    };
     let mut entries: Vec<PathBuf> = rd.flatten().map(|e| e.path()).collect();
     entries.sort();
     for p in entries {
@@ -569,7 +731,11 @@ impl Library {
     }
 
     pub fn with_dirs(builtin: bool, dirs: Vec<PathBuf>) -> Self {
-        let mut lib = Library { dirs, builtin, ..Default::default() };
+        let mut lib = Library {
+            dirs,
+            builtin,
+            ..Default::default()
+        };
         lib.reload();
         lib
     }
@@ -605,7 +771,9 @@ impl Library {
     }
 
     pub fn get(&self, id: &str) -> Result<&ComponentDef, String> {
-        self.parts.get(id).ok_or_else(|| format!("componente {id:?} não está na biblioteca"))
+        self.parts
+            .get(id)
+            .ok_or_else(|| format!("componente {id:?} não está na biblioteca"))
     }
 
     pub fn contains(&self, id: &str) -> bool {
@@ -630,7 +798,15 @@ impl Library {
             .parts
             .values()
             .filter(|cd| {
-                let hay = format!("{} {} {} {} {}", cd.id, cd.name, cd.category, cd.description, cd.keywords.join(" ")).to_lowercase();
+                let hay = format!(
+                    "{} {} {} {} {}",
+                    cd.id,
+                    cd.name,
+                    cd.category,
+                    cd.description,
+                    cd.keywords.join(" ")
+                )
+                .to_lowercase();
                 words.iter().all(|w| hay.contains(w))
             })
             .collect();

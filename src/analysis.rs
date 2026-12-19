@@ -1,6 +1,6 @@
 //! Análises não interativas sobre um esquemático (usadas pela interface, linha de comando e testes).
 use crate::library::Library;
-use crate::netlist::{build_netlist, Netlist};
+use crate::netlist::{Netlist, build_netlist};
 use crate::schematic::Schematic;
 use crate::sim::elements::Method;
 use crate::sim::{OperatingPoint, Simulator, TransientResult};
@@ -14,13 +14,27 @@ pub struct OpReport {
 
 impl OpReport {
     pub fn rows_voltages(&self) -> Vec<(String, f64)> {
-        let mut rows: Vec<(String, f64)> = self.op.voltages.iter().filter(|(n, _)| !n.contains('.')).map(|(n, v)| (n.clone(), *v)).collect();
-        rows.sort_by(|a, b| (a.0.starts_with('N'), natural_key(&a.0)).cmp(&(b.0.starts_with('N'), natural_key(&b.0))));
+        let mut rows: Vec<(String, f64)> = self
+            .op
+            .voltages
+            .iter()
+            .filter(|(n, _)| !n.contains('.'))
+            .map(|(n, v)| (n.clone(), *v))
+            .collect();
+        rows.sort_by(|a, b| {
+            (a.0.starts_with('N'), natural_key(&a.0))
+                .cmp(&(b.0.starts_with('N'), natural_key(&b.0)))
+        });
         rows
     }
 
     pub fn rows_currents(&self) -> Vec<(String, f64)> {
-        let mut rows: Vec<(String, f64)> = self.op.currents.iter().map(|(n, v)| (n.clone(), *v)).collect();
+        let mut rows: Vec<(String, f64)> = self
+            .op
+            .currents
+            .iter()
+            .map(|(n, v)| (n.clone(), *v))
+            .collect();
         rows.sort_by(|a, b| natural_key(&a.0).cmp(&natural_key(&b.0)));
         rows
     }
@@ -96,7 +110,9 @@ pub fn probe_nets(sch: &Schematic, lib: &Library, net: &Netlist) -> Vec<(String,
         }
     };
     for inst in &sch.instances {
-        let Ok(cd) = lib.get(&inst.part) else { continue };
+        let Ok(cd) = lib.get(&inst.part) else {
+            continue;
+        };
         for d in &cd.display {
             match d.get("type").and_then(Value::as_str) {
                 Some("probe") => {
@@ -104,13 +120,23 @@ pub fn probe_nets(sch: &Schematic, lib: &Library, net: &Netlist) -> Vec<(String,
                     if let Some(n) = net.net(&inst.ref_, pin) {
                         if count.get(n).copied().unwrap_or(0) > 1 {
                             let lp = d.get("label_param").and_then(Value::as_str).unwrap_or("");
-                            let label = inst.params.get(lp).filter(|s| !s.is_empty()).cloned().unwrap_or_else(|| inst.ref_.clone());
+                            let label = inst
+                                .params
+                                .get(lp)
+                                .filter(|s| !s.is_empty())
+                                .cloned()
+                                .unwrap_or_else(|| inst.ref_.clone());
                             put(label, n.to_string());
                         }
                     }
                 }
                 Some("scope") => {
-                    for c in d.get("channels").and_then(Value::as_array).cloned().unwrap_or_default() {
+                    for c in d
+                        .get("channels")
+                        .and_then(Value::as_array)
+                        .cloned()
+                        .unwrap_or_default()
+                    {
                         let c = c.as_str().unwrap_or("");
                         if let Some(n) = net.net(&inst.ref_, c) {
                             if n != "0" && count.get(n).copied().unwrap_or(0) > 1 {
@@ -126,25 +152,50 @@ pub fn probe_nets(sch: &Schematic, lib: &Library, net: &Netlist) -> Vec<(String,
     out
 }
 
-pub fn run_transient(sch: &Schematic, lib: &Library, tstop: f64, step: Option<f64>, uic: bool) -> Result<TranReport, String> {
+pub fn run_transient(
+    sch: &Schematic,
+    lib: &Library,
+    tstop: f64,
+    step: Option<f64>,
+    uic: bool,
+) -> Result<TranReport, String> {
     let net = build_netlist(sch, lib)?;
     let mut sim = Simulator::new(net.prims.clone())?;
-    let result = sim.transient(tstop, step, Method::Trap, uic).map_err(|e| e.0)?;
+    let result = sim
+        .transient(tstop, step, Method::Trap, uic)
+        .map_err(|e| e.0)?;
     let mut names = probe_nets(sch, lib, &net);
     if names.is_empty() {
-        let named: Vec<&String> = net.nets.iter().filter(|n| *n != "0" && !n.starts_with('N')).collect();
-        let pick: Vec<&String> = if named.is_empty() { net.nets.iter().filter(|n| *n != "0").collect() } else { named };
+        let named: Vec<&String> = net
+            .nets
+            .iter()
+            .filter(|n| *n != "0" && !n.starts_with('N'))
+            .collect();
+        let pick: Vec<&String> = if named.is_empty() {
+            net.nets.iter().filter(|n| *n != "0").collect()
+        } else {
+            named
+        };
         names = pick.into_iter().map(|n| (n.clone(), n.clone())).collect();
     }
-    let traces = names.into_iter().filter_map(|(k, n)| result.v(&n).map(|y| (k, y))).collect();
-    Ok(TranReport { net, result, traces })
+    let traces = names
+        .into_iter()
+        .filter_map(|(k, n)| result.v(&n).map(|y| (k, y)))
+        .collect();
+    Ok(TranReport {
+        net,
+        result,
+        traces,
+    })
 }
 
 /// Lista de materiais simples: peças agrupadas por tipo e valor.
 pub fn bom(sch: &Schematic, lib: &Library) -> Vec<(String, String, Vec<String>)> {
     let mut groups: BTreeMap<(String, String), Vec<String>> = BTreeMap::new();
     for inst in &sch.instances {
-        let Ok(cd) = lib.get(&inst.part) else { continue };
+        let Ok(cd) = lib.get(&inst.part) else {
+            continue;
+        };
         if cd.is_ground() || cd.net_label_param().is_some() || cd.category == "Instrumentos" {
             continue;
         }
@@ -153,12 +204,23 @@ pub fn bom(sch: &Schematic, lib: &Library) -> Vec<(String, String, Vec<String>)>
             .iter()
             .filter(|p| p.show)
             .map(|p| {
-                let v = inst.params.get(&p.name).cloned().unwrap_or_else(|| p.default.clone());
-                if p.unit.is_empty() { v } else { format!("{v}{}", p.unit) }
+                let v = inst
+                    .params
+                    .get(&p.name)
+                    .cloned()
+                    .unwrap_or_else(|| p.default.clone());
+                if p.unit.is_empty() {
+                    v
+                } else {
+                    format!("{v}{}", p.unit)
+                }
             })
             .collect::<Vec<_>>()
             .join(" ");
-        groups.entry((cd.name.clone(), value)).or_default().push(inst.ref_.clone());
+        groups
+            .entry((cd.name.clone(), value))
+            .or_default()
+            .push(inst.ref_.clone());
     }
     groups
         .into_iter()

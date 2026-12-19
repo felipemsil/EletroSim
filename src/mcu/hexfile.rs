@@ -19,7 +19,10 @@ pub fn parse_hex(text: &str) -> Result<HexData, String> {
         if hex.len() % 2 != 0 || !hex.is_ascii() {
             return Err(format!("linha {n}: caracteres inválidos"));
         }
-        let raw: Result<Vec<u8>, _> = (0..hex.len()).step_by(2).map(|i| u8::from_str_radix(&hex[i..i + 2], 16)).collect();
+        let raw: Result<Vec<u8>, _> = (0..hex.len())
+            .step_by(2)
+            .map(|i| u8::from_str_radix(&hex[i..i + 2], 16))
+            .collect();
         let raw = raw.map_err(|_| format!("linha {n}: caracteres inválidos"))?;
         if raw.len() < 5 || raw.len() != raw[0] as usize + 5 {
             return Err(format!("linha {n}: tamanho de registro inválido"));
@@ -27,7 +30,11 @@ pub fn parse_hex(text: &str) -> Result<HexData, String> {
         if raw.iter().fold(0u8, |a, b| a.wrapping_add(*b)) != 0 {
             return Err(format!("linha {n}: checksum inválido"));
         }
-        let (count, addr, kind) = (raw[0] as usize, (raw[1] as u32) << 8 | raw[2] as u32, raw[3]);
+        let (count, addr, kind) = (
+            raw[0] as usize,
+            (raw[1] as u32) << 8 | raw[2] as u32,
+            raw[3],
+        );
         let payload = &raw[4..4 + count];
         match kind {
             0x00 => {
@@ -36,8 +43,12 @@ pub fn parse_hex(text: &str) -> Result<HexData, String> {
                 }
             }
             0x01 => break,
-            0x02 if payload.len() >= 2 => upper = ((payload[0] as u32) << 8 | payload[1] as u32) << 4,
-            0x04 if payload.len() >= 2 => upper = ((payload[0] as u32) << 8 | payload[1] as u32) << 16,
+            0x02 if payload.len() >= 2 => {
+                upper = ((payload[0] as u32) << 8 | payload[1] as u32) << 4
+            }
+            0x04 if payload.len() >= 2 => {
+                upper = ((payload[0] as u32) << 8 | payload[1] as u32) << 16
+            }
             _ => {}
         }
     }
@@ -51,7 +62,10 @@ pub fn write_hex(data: &HexData) -> String {
         rec.extend_from_slice(payload);
         let sum = rec.iter().fold(0u8, |a, b| a.wrapping_add(*b));
         rec.push(sum.wrapping_neg());
-        lines.push(format!(":{}", rec.iter().map(|b| format!("{b:02X}")).collect::<String>()));
+        lines.push(format!(
+            ":{}",
+            rec.iter().map(|b| format!("{b:02X}")).collect::<String>()
+        ));
     };
     let addrs: Vec<u32> = data.keys().copied().collect();
     let mut upper: i64 = -1;
