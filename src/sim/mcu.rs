@@ -42,17 +42,18 @@ impl Mcu {
         if !crate::mcu::CORES.contains(&core_id.as_str()) {
             return Err(format!("{name}: microcontrolador desconhecido {core_id:?}"));
         }
-        let vdd = num(params.get("VDD"), 5.0);
-        let vdd = if vdd > 0.0 { vdd } else { 5.0 };
+        let vdd_default = if core_id == "rp2040" { 3.3 } else { 5.0 };
+        let vdd = num(params.get("VDD"), vdd_default);
+        let vdd = if vdd > 0.0 { vdd } else { vdd_default };
         let fw_path = params
             .get("firmware")
             .and_then(Value::as_str)
             .unwrap_or("")
             .to_string();
-        let chip = if core_id == "pic16f877a" {
-            "16F877A"
-        } else {
-            "18F4550"
+        let chip = match core_id.as_str() {
+            "pic16f877a" => "16F877A",
+            "rp2040" => "RP2040",
+            _ => "18F4550",
         };
         let (firmware, error) = match load_firmware(&fw_path, chip) {
             Ok(f) => (Some(f), String::new()),
@@ -68,7 +69,11 @@ impl Mcu {
             firmware
                 .as_ref()
                 .and_then(|f| f.xtal)
-                .unwrap_or(if core_id == "pic16f877a" { 20e6 } else { 48e6 })
+                .unwrap_or(match core_id.as_str() {
+                    "pic16f877a" => 20e6,
+                    "rp2040" => 125e6,
+                    _ => 48e6,
+                })
         } else {
             crate::units::parse_value(&fosc_txt).map_err(|e| format!("{name}: fosc: {e}"))?
         };
@@ -154,6 +159,9 @@ impl Element for Mcu {
     fn static_matrix(&self) -> bool {
         false
     }
+    fn step_limit(&self) -> Option<f64> {
+        self.core.step_limit()
+    }
     fn stamp(&mut self, ctx: &mut Ctx) {
         let vdd = self.vdd;
         for (&n, o) in self.idx.iter().zip(&self.out) {
@@ -163,6 +171,7 @@ impl Element for Mcu {
             let (g, v) = match *o {
                 PinOut::Input => continue,
                 PinOut::PullUp => (1.0 / R_PULLUP, vdd),
+                PinOut::PullDown => (1.0 / R_PULLUP, 0.0),
                 PinOut::Digital(b) => (1.0 / R_OUT, if b { vdd } else { 0.0 }),
                 PinOut::Analog(f) => (1.0 / R_OUT, f * vdd),
             };

@@ -158,6 +158,11 @@ pub trait Element: Any + Send {
     fn current(&self, _x: &[f64]) -> f64 {
         0.0
     }
+    /// Limite de passo que muda durante a simulação (ex.: PWM ligado pelo firmware);
+    /// o `step` se subdivide para respeitá-lo.
+    fn step_limit(&self) -> Option<f64> {
+        None
+    }
     fn max_timestep(&self) -> Option<f64> {
         None
     }

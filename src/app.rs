@@ -927,6 +927,25 @@ impl App {
             .collect()
     }
 
+    /// Núcleo (parâmetro `core` do elemento MCU) de uma peça.
+    fn part_core(&self, part: &str) -> String {
+        self.lib
+            .get(part)
+            .ok()
+            .and_then(|cd| {
+                cd.model_elements()
+                    .iter()
+                    .find(|e| e.get("kind").and_then(Value::as_str) == Some("MCU"))
+                    .and_then(|e| {
+                        e.get("params")?
+                            .get("core")?
+                            .as_str()
+                            .map(str::to_lowercase)
+                    })
+            })
+            .unwrap_or_default()
+    }
+
     fn firmware_path(&self, fw: &str) -> Option<PathBuf> {
         let fw = fw.trim();
         if fw.is_empty() {
@@ -1000,9 +1019,9 @@ impl App {
                     .extension()
                     .map(|e| e.to_string_lossy().to_lowercase())
                     .unwrap_or_default();
-                if !["hex", "c"].contains(&ext.as_str()) {
+                if !["hex", "c", "uf2", "elf", "bin"].contains(&ext.as_str()) {
                     return err(format!(
-                        "o EletroSim ainda não simula arquivos .{ext}; mande um .hex (ou .c para o PIC)"
+                        "o EletroSim ainda não simula arquivos .{ext}; mande um .hex ou .c (PIC) ou um .uf2 (Raspberry Pi Pico)"
                     ));
                 }
                 if let Some(esq) = body
@@ -1055,6 +1074,27 @@ impl App {
                         }
                     },
                 };
+                let part = mcus
+                    .iter()
+                    .find(|m| m.0 == target)
+                    .map(|m| m.1.clone())
+                    .unwrap_or_default();
+                let core = self.part_core(&part);
+                let accepted: &[&str] = if core == "rp2040" {
+                    &["uf2", "elf", "bin"]
+                } else {
+                    &["hex", "c"]
+                };
+                if !accepted.contains(&ext.as_str()) {
+                    return err(format!(
+                        "{target} ({core}) não roda .{ext}; mande um {}",
+                        accepted
+                            .iter()
+                            .map(|e| format!(".{e}"))
+                            .collect::<Vec<_>>()
+                            .join(" ou ")
+                    ));
+                }
                 let d = self.doc.as_mut().unwrap();
                 let before = d.sch.clone();
                 if let Some(inst) = d.sch.find_mut(&target) {
@@ -2283,12 +2323,12 @@ impl App {
                                     );
                                     if ui
                                         .small_button("…")
-                                        .on_hover_text("Escolher o firmware (.hex ou .c)")
+                                        .on_hover_text("Escolher o firmware (.hex ou .c para o PIC, .uf2 para o Pico)")
                                         .clicked()
                                     {
                                         let mut dlg = rfd::FileDialog::new()
                                             .set_title("Escolher firmware")
-                                            .add_filter("Firmware", &["hex", "c"])
+                                            .add_filter("Firmware", &["hex", "c", "uf2", "elf", "bin"])
                                             .add_filter("Todos os arquivos", &["*"]);
                                         if let Some(dir) = &d.sch.base_dir {
                                             dlg = dlg.set_directory(dir);

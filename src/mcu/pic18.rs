@@ -495,6 +495,8 @@ pub enum PinOut {
     Input,
     /// entrada com pull-up
     PullUp,
+    /// entrada com pull-down (RP2040)
+    PullDown,
     /// saída digital 0/1
     Digital(bool),
     /// saída analógica (fração de VDD, para o PWM)

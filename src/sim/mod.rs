@@ -430,7 +430,12 @@ impl Simulator {
     pub fn step(&mut self, h: f64, method: Method) -> Result<(), ConvergenceError> {
         let target = self.t + h;
         while self.t < target - 1e-18 {
-            let mut hh = h.min(target - self.t);
+            let limit = self
+                .elements
+                .iter()
+                .filter_map(|e| e.step_limit())
+                .fold(f64::INFINITY, f64::min);
+            let mut hh = h.min(target - self.t).min(limit.max(1e-9));
             let mut done = None;
             for _ in 0..12 {
                 let x0 = self.x.clone();

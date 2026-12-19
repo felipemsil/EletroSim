@@ -163,6 +163,87 @@ pub fn compile_c(src: &Path, mcu: &str) -> Result<PathBuf, String> {
     Ok(hex_path)
 }
 
+/// Lê um .uf2 (blocos de 512 bytes) como mapa endereço → byte.
+pub fn parse_uf2(bytes: &[u8]) -> Result<HexData, String> {
+    let mut data = HexData::new();
+    let word = |b: &[u8], o: usize| u32::from_le_bytes([b[o], b[o + 1], b[o + 2], b[o + 3]]);
+    for block in bytes.chunks(512) {
+        if block.len() < 512 || word(block, 0) != 0x0A32_4655 || word(block, 4) != 0x9E5D_5157 {
+            continue;
+        }
+        if word(block, 8) & 1 != 0 {
+            continue; // bloco "não é da flash principal"
+        }
+        let addr = word(block, 12);
+        let size = (word(block, 16) as usize).min(476);
+        for (k, b) in block[32..32 + size].iter().enumerate() {
+            data.insert(addr + k as u32, *b);
+        }
+    }
+    if data.is_empty() {
+        return Err("o arquivo não tem blocos UF2 válidos".into());
+    }
+    Ok(data)
+}
+
+/// Lê os segmentos carregáveis de um ELF de 32 bits (pelo endereço físico, como o picotool).
+pub fn parse_elf(bytes: &[u8]) -> Result<HexData, String> {
+    if bytes.len() < 52 || &bytes[0..4] != b"\x7fELF" || bytes[4] != 1 || bytes[5] != 1 {
+        return Err("não é um ELF de 32 bits little-endian".into());
+    }
+    let h = |o: usize| u16::from_le_bytes([bytes[o], bytes[o + 1]]) as usize;
+    let w = |o: usize| u32::from_le_bytes([bytes[o], bytes[o + 1], bytes[o + 2], bytes[o + 3]]);
+    let (phoff, phentsize, phnum) = (w(28) as usize, h(42), h(44));
+    let mut data = HexData::new();
+    for k in 0..phnum {
+        let ph = phoff + k * phentsize;
+        if ph + 32 > bytes.len() || w(ph) != 1 {
+            continue;
+        }
+        let (off, paddr, filesz) = (w(ph + 4) as usize, w(ph + 12), w(ph + 16) as usize);
+        let end = (off + filesz).min(bytes.len());
+        for (i, b) in bytes[off.min(end)..end].iter().enumerate() {
+            data.insert(paddr + i as u32, *b);
+        }
+    }
+    if data.is_empty() {
+        return Err("o ELF não tem segmentos para carregar".into());
+    }
+    Ok(data)
+}
+
+fn load_binary(p: &Path) -> Result<Firmware, String> {
+    let name = p
+        .file_name()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_default();
+    let ext = p
+        .extension()
+        .and_then(|s| s.to_str())
+        .unwrap_or("")
+        .to_lowercase();
+    let bytes = std::fs::read(p).map_err(|e| format!("{name}: {e}"))?;
+    let data = match ext.as_str() {
+        "uf2" => parse_uf2(&bytes),
+        "elf" => parse_elf(&bytes),
+        "bin" => Ok(bytes
+            .iter()
+            .enumerate()
+            .map(|(k, b)| (0x1000_0000 + k as u32, *b))
+            .collect()),
+        "hex" => parse_hex(&String::from_utf8_lossy(&bytes)),
+        _ => Err("use o .uf2 (ou .elf/.bin) gerado pelo Pico SDK ou pela IDE do Arduino".into()),
+    }
+    .map_err(|e| format!("{name}: {e}"))?;
+    Ok(Firmware {
+        data,
+        path: p.to_path_buf(),
+        hex_path: p.to_path_buf(),
+        xtal: None,
+        compiled: false,
+    })
+}
+
 pub fn load_firmware(path: &str, mcu: &str) -> Result<Firmware, String> {
     if path.trim().is_empty() {
         return Err("nenhum firmware escolhido".into());
@@ -173,6 +254,9 @@ pub fn load_firmware(path: &str, mcu: &str) -> Result<Firmware, String> {
             "arquivo de firmware não encontrado: {}",
             p.display()
         ));
+    }
+    if mcu == "RP2040" {
+        return load_binary(&p);
     }
     let is_c = p
         .extension()

@@ -31,7 +31,7 @@ fn todos_exemplos() -> Vec<PathBuf> {
         .filter(|p| p.extension().is_some_and(|e| e == "esim"))
         .collect();
     v.sort();
-    assert_eq!(v.len(), 12);
+    assert_eq!(v.len(), 13);
     v
 }
 
@@ -398,4 +398,50 @@ fn exemplo_pic16_adc_na_porta_d_e_serial() {
         }
     }
     assert!(changed_at.is_some(), "o LED em RB0 não piscou");
+}
+
+#[test]
+fn exemplo_pico_adc_pwm_servo_e_dois_nucleos() {
+    let mut sim = sim_exemplo("13_pico_adc_pwm.esim", &[("RV1", "pos", "0.3")]);
+    let mut uart = Vec::new();
+    let mut led_board = Vec::new();
+    for _ in 0..600 {
+        sim.step(1e-3, Method::Trap).unwrap();
+        uart.extend(mcu(&mut sim, "U1.CPU").core.uart_drain());
+        led_board.push(sim.current("U1.DLED").unwrap() > 1e-3);
+    }
+    let text = String::from_utf8_lossy(&uart).to_string();
+    for s in ["RP2040 OK", "DIV 142 6", "FMUL 337", "CORE1"] {
+        assert!(text.contains(s), "{text}");
+    }
+    assert!((mcu(&mut sim, "U1.CPU").core.fosc() - 125e6).abs() < 1.0);
+    // LED da placa (GP25) pisca a cada 250 ms
+    assert!(
+        led_board.windows(2).filter(|w| w[0] != w[1]).count() >= 2,
+        "LED da placa não piscou"
+    );
+    // cursor em 0,3: 2,31 V no GP26 → 2867 → 8 bits 0xB3; nibble alto 1011 em D4..D7
+    let lit = |sim: &Simulator| {
+        (1..=8)
+            .map(|k| sim.current(&format!("BAR1.D{k}")).unwrap() > 3e-3)
+            .collect::<Vec<bool>>()
+    };
+    assert_eq!(lit(&sim)[4..], [true, true, false, true], "{:?}", lit(&sim));
+    // LED azul com PWM de 25 % a 1 kHz: aceso cerca de um quarto do tempo
+    let mut on = 0;
+    for _ in 0..400 {
+        sim.step(10e-6, Method::Trap).unwrap();
+        if sim.current("LED1.D").unwrap() > 5e-4 {
+            on += 1;
+        }
+    }
+    assert!((80..=120).contains(&on), "{on}");
+    // servo com pulso de 1,5 ms → 90°
+    let t_end = sim.t + 0.045;
+    sim.advance_to(t_end, 20e-6, Method::Trap).unwrap();
+    let a = sim
+        .element("M1.S")
+        .and_then(|e| e.as_any().downcast_ref::<eletrosim::sim::extra::Servo>())
+        .map(|s| s.angle);
+    assert!(a.is_some_and(|a| (a - 90.0).abs() < 3.0), "{a:?}");
 }

@@ -546,10 +546,12 @@ pub fn validate_definition(d: &ComponentDef) -> Vec<String> {
                         errs.push(format!("elemento {ename}: microcontrolador desconhecido"));
                     } else {
                         let core_pins = crate::mcu::core_pins(&core).unwrap_or_default();
-                        if nodes
-                            .iter()
-                            .map(String::as_str)
-                            .ne(core_pins.iter().copied())
+                        // cada nó é o pino do núcleo de mesmo nome ou um nó interno da placa
+                        if nodes.len() != core_pins.len()
+                            || nodes
+                                .iter()
+                                .zip(&core_pins)
+                                .any(|(n, p)| n != p && !internal.contains(n))
                         {
                             errs.push(format!(
                                 "elemento {ename}: os nós precisam ser os pinos {}",

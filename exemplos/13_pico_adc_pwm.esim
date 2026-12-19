@@ -1,0 +1,1017 @@
+{
+ "format": "eletrosim",
+ "version": 1,
+ "settings": {
+  "title": "Raspberry Pi Pico: ADC, PWM, servo e dois núcleos",
+  "description": "O potenciômetro no GP26 aparece em binário nos LEDs; GP16 acende o LED azul com PWM, GP18 posiciona o servo, o LED da placa pisca e a serial mostra o que o firmware faz"
+ },
+ "instances": [
+  {
+   "ref": "U1",
+   "part": "raspberry_pi_pico",
+   "x": 0,
+   "y": 0,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "firmware": "firmware/pico_teste.uf2"
+   }
+  },
+  {
+   "ref": "LBL1",
+   "part": "rotulo",
+   "x": -120,
+   "y": -70,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "D0"
+   }
+  },
+  {
+   "ref": "LBL2",
+   "part": "rotulo",
+   "x": -120,
+   "y": -60,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "D1"
+   }
+  },
+  {
+   "ref": "LBL3",
+   "part": "rotulo",
+   "x": -120,
+   "y": -50,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "D2"
+   }
+  },
+  {
+   "ref": "LBL4",
+   "part": "rotulo",
+   "x": -120,
+   "y": -40,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "D3"
+   }
+  },
+  {
+   "ref": "LBL5",
+   "part": "rotulo",
+   "x": -120,
+   "y": -20,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "D4"
+   }
+  },
+  {
+   "ref": "LBL6",
+   "part": "rotulo",
+   "x": -120,
+   "y": -10,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "D5"
+   }
+  },
+  {
+   "ref": "LBL7",
+   "part": "rotulo",
+   "x": -120,
+   "y": 0,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "D6"
+   }
+  },
+  {
+   "ref": "LBL8",
+   "part": "rotulo",
+   "x": -120,
+   "y": 10,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "D7"
+   }
+  },
+  {
+   "ref": "RN1",
+   "part": "rede_resistores_8",
+   "x": 400,
+   "y": 200,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "R": "330"
+   }
+  },
+  {
+   "ref": "BAR1",
+   "part": "barra_10_leds",
+   "x": 530,
+   "y": 200,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "cor": "vermelho",
+    "Vf": "2.0",
+    "Inom": "20m"
+   }
+  },
+  {
+   "ref": "LBL19",
+   "part": "rotulo",
+   "x": 340,
+   "y": 160,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "D0"
+   }
+  },
+  {
+   "ref": "LBL20",
+   "part": "rotulo",
+   "x": 340,
+   "y": 170,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "D1"
+   }
+  },
+  {
+   "ref": "LBL21",
+   "part": "rotulo",
+   "x": 340,
+   "y": 180,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "D2"
+   }
+  },
+  {
+   "ref": "LBL22",
+   "part": "rotulo",
+   "x": 340,
+   "y": 190,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "D3"
+   }
+  },
+  {
+   "ref": "LBL23",
+   "part": "rotulo",
+   "x": 340,
+   "y": 200,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "D4"
+   }
+  },
+  {
+   "ref": "LBL24",
+   "part": "rotulo",
+   "x": 340,
+   "y": 210,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "D5"
+   }
+  },
+  {
+   "ref": "LBL25",
+   "part": "rotulo",
+   "x": 340,
+   "y": 220,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "D6"
+   }
+  },
+  {
+   "ref": "LBL26",
+   "part": "rotulo",
+   "x": 340,
+   "y": 230,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "D7"
+   }
+  },
+  {
+   "ref": "GND1",
+   "part": "terra",
+   "x": 600,
+   "y": 280,
+   "rotation": 0,
+   "mirror": false,
+   "params": {}
+  },
+  {
+   "ref": "RV1",
+   "part": "potenciometro",
+   "x": 180,
+   "y": -130,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "R": "10k",
+    "pos": "0.5"
+   }
+  },
+  {
+   "ref": "GND2",
+   "part": "terra",
+   "x": 240,
+   "y": -110,
+   "rotation": 0,
+   "mirror": false,
+   "params": {}
+  },
+  {
+   "ref": "R1",
+   "part": "resistor",
+   "x": 140,
+   "y": 90,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "R": "220"
+   }
+  },
+  {
+   "ref": "LED1",
+   "part": "led",
+   "x": 200,
+   "y": 90,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "cor": "azul",
+    "Vf": "2.8",
+    "Inom": "20m",
+    "N": "2"
+   }
+  },
+  {
+   "ref": "GND3",
+   "part": "terra",
+   "x": 250,
+   "y": 110,
+   "rotation": 0,
+   "mirror": false,
+   "params": {}
+  },
+  {
+   "ref": "M1",
+   "part": "servo",
+   "x": 220,
+   "y": 10,
+   "rotation": 0,
+   "mirror": false,
+   "params": {}
+  },
+  {
+   "ref": "GND4",
+   "part": "terra",
+   "x": 260,
+   "y": 60,
+   "rotation": 0,
+   "mirror": false,
+   "params": {}
+  }
+ ],
+ "wires": [
+  {
+   "points": [
+    [
+     -80,
+     -70
+    ],
+    [
+     -120,
+     -70
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     -80,
+     -60
+    ],
+    [
+     -120,
+     -60
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     -80,
+     -50
+    ],
+    [
+     -120,
+     -50
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     -80,
+     -40
+    ],
+    [
+     -120,
+     -40
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     -80,
+     -20
+    ],
+    [
+     -120,
+     -20
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     -80,
+     -10
+    ],
+    [
+     -120,
+     -10
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     -80,
+     0
+    ],
+    [
+     -120,
+     0
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     -80,
+     10
+    ],
+    [
+     -120,
+     10
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     370,
+     160
+    ],
+    [
+     340,
+     160
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     430,
+     160
+    ],
+    [
+     480,
+     160
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     370,
+     170
+    ],
+    [
+     340,
+     170
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     430,
+     170
+    ],
+    [
+     480,
+     170
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     370,
+     180
+    ],
+    [
+     340,
+     180
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     430,
+     180
+    ],
+    [
+     480,
+     180
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     370,
+     190
+    ],
+    [
+     340,
+     190
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     430,
+     190
+    ],
+    [
+     480,
+     190
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     370,
+     200
+    ],
+    [
+     340,
+     200
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     430,
+     200
+    ],
+    [
+     480,
+     200
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     370,
+     210
+    ],
+    [
+     340,
+     210
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     430,
+     210
+    ],
+    [
+     480,
+     210
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     370,
+     220
+    ],
+    [
+     340,
+     220
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     430,
+     220
+    ],
+    [
+     480,
+     220
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     370,
+     230
+    ],
+    [
+     340,
+     230
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     430,
+     230
+    ],
+    [
+     480,
+     230
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     580,
+     160
+    ],
+    [
+     600,
+     160
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     580,
+     170
+    ],
+    [
+     600,
+     170
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     600,
+     160
+    ],
+    [
+     600,
+     170
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     580,
+     180
+    ],
+    [
+     600,
+     180
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     600,
+     170
+    ],
+    [
+     600,
+     180
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     580,
+     190
+    ],
+    [
+     600,
+     190
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     600,
+     180
+    ],
+    [
+     600,
+     190
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     580,
+     200
+    ],
+    [
+     600,
+     200
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     600,
+     190
+    ],
+    [
+     600,
+     200
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     580,
+     210
+    ],
+    [
+     600,
+     210
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     600,
+     200
+    ],
+    [
+     600,
+     210
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     580,
+     220
+    ],
+    [
+     600,
+     220
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     600,
+     210
+    ],
+    [
+     600,
+     220
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     580,
+     230
+    ],
+    [
+     600,
+     230
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     600,
+     220
+    ],
+    [
+     600,
+     230
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     580,
+     240
+    ],
+    [
+     600,
+     240
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     600,
+     230
+    ],
+    [
+     600,
+     240
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     580,
+     250
+    ],
+    [
+     600,
+     250
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     600,
+     240
+    ],
+    [
+     600,
+     250
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     480,
+     240
+    ],
+    [
+     470,
+     240
+    ],
+    [
+     470,
+     260
+    ],
+    [
+     600,
+     260
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     480,
+     250
+    ],
+    [
+     470,
+     250
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     600,
+     250
+    ],
+    [
+     600,
+     260
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     600,
+     260
+    ],
+    [
+     600,
+     280
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     150,
+     -130
+    ],
+    [
+     120,
+     -130
+    ],
+    [
+     120,
+     -60
+    ],
+    [
+     80,
+     -60
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     210,
+     -130
+    ],
+    [
+     240,
+     -130
+    ],
+    [
+     240,
+     -110
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     180,
+     -150
+    ],
+    [
+     180,
+     -170
+    ],
+    [
+     100,
+     -170
+    ],
+    [
+     100,
+     -10
+    ],
+    [
+     80,
+     -10
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     80,
+     90
+    ],
+    [
+     110,
+     90
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     230,
+     90
+    ],
+    [
+     250,
+     90
+    ],
+    [
+     250,
+     110
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     80,
+     60
+    ],
+    [
+     140,
+     60
+    ],
+    [
+     140,
+     10
+    ],
+    [
+     180,
+     10
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     220,
+     -30
+    ],
+    [
+     220,
+     -100
+    ],
+    [
+     80,
+     -100
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     220,
+     50
+    ],
+    [
+     260,
+     50
+    ],
+    [
+     260,
+     60
+    ]
+   ]
+  }
+ ]
+}

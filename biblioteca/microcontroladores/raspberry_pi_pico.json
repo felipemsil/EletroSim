@@ -1,0 +1,1544 @@
+{
+ "id": "raspberry_pi_pico",
+ "name": "Raspberry Pi Pico (RP2040)",
+ "category": "Microcontroladores",
+ "prefix": "U",
+ "description": "Placa Raspberry Pi Pico com o RP2040 (dois núcleos Cortex-M0+ a 125 MHz, 264 KB de RAM, 2 MB de flash). Escolha o .uf2 gerado pelo Pico SDK ou pela IDE do Arduino (núcleo Raspberry Pi Pico). Emula GPIO, interrupções dos pinos, timer e alarmes, UART0/UART1 (terminal serial), ADC de 12 bits (GP26-GP28 e sensor de temperatura), PWM, os dois núcleos, divisor, DMA e as funções da ROM. Sem PIO, USB, I2C e SPI de verdade. A placa já vem alimentada pelo USB (VBUS 5 V e 3V3 ativos) e tem o LED em GP25.",
+ "keywords": [
+  "pico",
+  "raspberry",
+  "rp2040",
+  "microcontrolador",
+  "mcu",
+  "arduino",
+  "uf2"
+ ],
+ "datasheet": "https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf",
+ "parameters": [
+  {
+   "name": "firmware",
+   "label": "Firmware (.uf2)",
+   "type": "file",
+   "default": "",
+   "description": "Arquivo .uf2 (ou .elf/.bin) do Pico SDK ou da IDE do Arduino",
+   "show": true
+  }
+ ],
+ "pins": [
+  {
+   "name": "GP0",
+   "x": -80,
+   "y": -100,
+   "optional": true
+  },
+  {
+   "name": "GP1",
+   "x": -80,
+   "y": -90,
+   "optional": true
+  },
+  {
+   "name": "GND1",
+   "x": -80,
+   "y": -80,
+   "optional": true
+  },
+  {
+   "name": "GP2",
+   "x": -80,
+   "y": -70,
+   "optional": true
+  },
+  {
+   "name": "GP3",
+   "x": -80,
+   "y": -60,
+   "optional": true
+  },
+  {
+   "name": "GP4",
+   "x": -80,
+   "y": -50,
+   "optional": true
+  },
+  {
+   "name": "GP5",
+   "x": -80,
+   "y": -40,
+   "optional": true
+  },
+  {
+   "name": "GND2",
+   "x": -80,
+   "y": -30,
+   "optional": true
+  },
+  {
+   "name": "GP6",
+   "x": -80,
+   "y": -20,
+   "optional": true
+  },
+  {
+   "name": "GP7",
+   "x": -80,
+   "y": -10,
+   "optional": true
+  },
+  {
+   "name": "GP8",
+   "x": -80,
+   "y": 0,
+   "optional": true
+  },
+  {
+   "name": "GP9",
+   "x": -80,
+   "y": 10,
+   "optional": true
+  },
+  {
+   "name": "GND3",
+   "x": -80,
+   "y": 20,
+   "optional": true
+  },
+  {
+   "name": "GP10",
+   "x": -80,
+   "y": 30,
+   "optional": true
+  },
+  {
+   "name": "GP11",
+   "x": -80,
+   "y": 40,
+   "optional": true
+  },
+  {
+   "name": "GP12",
+   "x": -80,
+   "y": 50,
+   "optional": true
+  },
+  {
+   "name": "GP13",
+   "x": -80,
+   "y": 60,
+   "optional": true
+  },
+  {
+   "name": "GND4",
+   "x": -80,
+   "y": 70,
+   "optional": true
+  },
+  {
+   "name": "GP14",
+   "x": -80,
+   "y": 80,
+   "optional": true
+  },
+  {
+   "name": "GP15",
+   "x": -80,
+   "y": 90,
+   "optional": true
+  },
+  {
+   "name": "VBUS",
+   "x": 80,
+   "y": -100,
+   "optional": true
+  },
+  {
+   "name": "VSYS",
+   "x": 80,
+   "y": -90,
+   "optional": true
+  },
+  {
+   "name": "GND8",
+   "x": 80,
+   "y": -80,
+   "optional": true
+  },
+  {
+   "name": "3V3_EN",
+   "x": 80,
+   "y": -70,
+   "optional": true
+  },
+  {
+   "name": "3V3",
+   "x": 80,
+   "y": -60,
+   "optional": true
+  },
+  {
+   "name": "ADC_VREF",
+   "x": 80,
+   "y": -50,
+   "optional": true
+  },
+  {
+   "name": "GP28",
+   "x": 80,
+   "y": -40,
+   "optional": true
+  },
+  {
+   "name": "AGND",
+   "x": 80,
+   "y": -30,
+   "optional": true
+  },
+  {
+   "name": "GP27",
+   "x": 80,
+   "y": -20,
+   "optional": true
+  },
+  {
+   "name": "GP26",
+   "x": 80,
+   "y": -10,
+   "optional": true
+  },
+  {
+   "name": "RUN",
+   "x": 80,
+   "y": 0,
+   "optional": true
+  },
+  {
+   "name": "GP22",
+   "x": 80,
+   "y": 10,
+   "optional": true
+  },
+  {
+   "name": "GND7",
+   "x": 80,
+   "y": 20,
+   "optional": true
+  },
+  {
+   "name": "GP21",
+   "x": 80,
+   "y": 30,
+   "optional": true
+  },
+  {
+   "name": "GP20",
+   "x": 80,
+   "y": 40,
+   "optional": true
+  },
+  {
+   "name": "GP19",
+   "x": 80,
+   "y": 50,
+   "optional": true
+  },
+  {
+   "name": "GP18",
+   "x": 80,
+   "y": 60,
+   "optional": true
+  },
+  {
+   "name": "GND6",
+   "x": 80,
+   "y": 70,
+   "optional": true
+  },
+  {
+   "name": "GP17",
+   "x": 80,
+   "y": 80,
+   "optional": true
+  },
+  {
+   "name": "GP16",
+   "x": 80,
+   "y": 90,
+   "optional": true
+  }
+ ],
+ "symbol": [
+  {
+   "rect": [
+    -60,
+    -110,
+    120,
+    220
+   ],
+   "fill": "#1f6b3a",
+   "color": "#0e3d20"
+  },
+  {
+   "rect": [
+    -14,
+    -122,
+    28,
+    16
+   ],
+   "fill": "#b9bcc2",
+   "color": "#7d8087"
+  },
+  {
+   "rect": [
+    -18,
+    -30,
+    36,
+    36
+   ],
+   "fill": "#202226",
+   "color": "#111"
+  },
+  {
+   "text": "RP2040",
+   "x": 0,
+   "y": -12,
+   "size": 6,
+   "color": "#d8d8d8"
+  },
+  {
+   "text": "Raspberry Pi Pico",
+   "x": 0,
+   "y": 30,
+   "size": 7,
+   "color": "#e8f5e9"
+  },
+  {
+   "rect": [
+    -44,
+    -104,
+    10,
+    6
+   ],
+   "fill": "#3a3a3a",
+   "glow": "led"
+  },
+  {
+   "text": "GP25",
+   "x": -39,
+   "y": -92,
+   "size": 4,
+   "color": "#e8f5e9"
+  },
+  {
+   "line": [
+    -80,
+    -100,
+    -60,
+    -100
+   ]
+  },
+  {
+   "text": "GP0/TX0",
+   "x": -57,
+   "y": -100,
+   "size": 5,
+   "align": "left",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "1",
+   "x": -70,
+   "y": -104,
+   "size": 4
+  },
+  {
+   "line": [
+    -80,
+    -90,
+    -60,
+    -90
+   ]
+  },
+  {
+   "text": "GP1/RX0",
+   "x": -57,
+   "y": -90,
+   "size": 5,
+   "align": "left",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "2",
+   "x": -70,
+   "y": -94,
+   "size": 4
+  },
+  {
+   "line": [
+    -80,
+    -80,
+    -60,
+    -80
+   ]
+  },
+  {
+   "text": "GND",
+   "x": -57,
+   "y": -80,
+   "size": 5,
+   "align": "left",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "3",
+   "x": -70,
+   "y": -84,
+   "size": 4
+  },
+  {
+   "line": [
+    -80,
+    -70,
+    -60,
+    -70
+   ]
+  },
+  {
+   "text": "GP2",
+   "x": -57,
+   "y": -70,
+   "size": 5,
+   "align": "left",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "4",
+   "x": -70,
+   "y": -74,
+   "size": 4
+  },
+  {
+   "line": [
+    -80,
+    -60,
+    -60,
+    -60
+   ]
+  },
+  {
+   "text": "GP3",
+   "x": -57,
+   "y": -60,
+   "size": 5,
+   "align": "left",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "5",
+   "x": -70,
+   "y": -64,
+   "size": 4
+  },
+  {
+   "line": [
+    -80,
+    -50,
+    -60,
+    -50
+   ]
+  },
+  {
+   "text": "GP4",
+   "x": -57,
+   "y": -50,
+   "size": 5,
+   "align": "left",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "6",
+   "x": -70,
+   "y": -54,
+   "size": 4
+  },
+  {
+   "line": [
+    -80,
+    -40,
+    -60,
+    -40
+   ]
+  },
+  {
+   "text": "GP5",
+   "x": -57,
+   "y": -40,
+   "size": 5,
+   "align": "left",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "7",
+   "x": -70,
+   "y": -44,
+   "size": 4
+  },
+  {
+   "line": [
+    -80,
+    -30,
+    -60,
+    -30
+   ]
+  },
+  {
+   "text": "GND",
+   "x": -57,
+   "y": -30,
+   "size": 5,
+   "align": "left",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "8",
+   "x": -70,
+   "y": -34,
+   "size": 4
+  },
+  {
+   "line": [
+    -80,
+    -20,
+    -60,
+    -20
+   ]
+  },
+  {
+   "text": "GP6",
+   "x": -57,
+   "y": -20,
+   "size": 5,
+   "align": "left",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "9",
+   "x": -70,
+   "y": -24,
+   "size": 4
+  },
+  {
+   "line": [
+    -80,
+    -10,
+    -60,
+    -10
+   ]
+  },
+  {
+   "text": "GP7",
+   "x": -57,
+   "y": -10,
+   "size": 5,
+   "align": "left",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "10",
+   "x": -70,
+   "y": -14,
+   "size": 4
+  },
+  {
+   "line": [
+    -80,
+    0,
+    -60,
+    0
+   ]
+  },
+  {
+   "text": "GP8",
+   "x": -57,
+   "y": 0,
+   "size": 5,
+   "align": "left",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "11",
+   "x": -70,
+   "y": -4,
+   "size": 4
+  },
+  {
+   "line": [
+    -80,
+    10,
+    -60,
+    10
+   ]
+  },
+  {
+   "text": "GP9",
+   "x": -57,
+   "y": 10,
+   "size": 5,
+   "align": "left",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "12",
+   "x": -70,
+   "y": 6,
+   "size": 4
+  },
+  {
+   "line": [
+    -80,
+    20,
+    -60,
+    20
+   ]
+  },
+  {
+   "text": "GND",
+   "x": -57,
+   "y": 20,
+   "size": 5,
+   "align": "left",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "13",
+   "x": -70,
+   "y": 16,
+   "size": 4
+  },
+  {
+   "line": [
+    -80,
+    30,
+    -60,
+    30
+   ]
+  },
+  {
+   "text": "GP10",
+   "x": -57,
+   "y": 30,
+   "size": 5,
+   "align": "left",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "14",
+   "x": -70,
+   "y": 26,
+   "size": 4
+  },
+  {
+   "line": [
+    -80,
+    40,
+    -60,
+    40
+   ]
+  },
+  {
+   "text": "GP11",
+   "x": -57,
+   "y": 40,
+   "size": 5,
+   "align": "left",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "15",
+   "x": -70,
+   "y": 36,
+   "size": 4
+  },
+  {
+   "line": [
+    -80,
+    50,
+    -60,
+    50
+   ]
+  },
+  {
+   "text": "GP12",
+   "x": -57,
+   "y": 50,
+   "size": 5,
+   "align": "left",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "16",
+   "x": -70,
+   "y": 46,
+   "size": 4
+  },
+  {
+   "line": [
+    -80,
+    60,
+    -60,
+    60
+   ]
+  },
+  {
+   "text": "GP13",
+   "x": -57,
+   "y": 60,
+   "size": 5,
+   "align": "left",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "17",
+   "x": -70,
+   "y": 56,
+   "size": 4
+  },
+  {
+   "line": [
+    -80,
+    70,
+    -60,
+    70
+   ]
+  },
+  {
+   "text": "GND",
+   "x": -57,
+   "y": 70,
+   "size": 5,
+   "align": "left",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "18",
+   "x": -70,
+   "y": 66,
+   "size": 4
+  },
+  {
+   "line": [
+    -80,
+    80,
+    -60,
+    80
+   ]
+  },
+  {
+   "text": "GP14",
+   "x": -57,
+   "y": 80,
+   "size": 5,
+   "align": "left",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "19",
+   "x": -70,
+   "y": 76,
+   "size": 4
+  },
+  {
+   "line": [
+    -80,
+    90,
+    -60,
+    90
+   ]
+  },
+  {
+   "text": "GP15",
+   "x": -57,
+   "y": 90,
+   "size": 5,
+   "align": "left",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "20",
+   "x": -70,
+   "y": 86,
+   "size": 4
+  },
+  {
+   "line": [
+    60,
+    -100,
+    80,
+    -100
+   ]
+  },
+  {
+   "text": "VBUS",
+   "x": 57,
+   "y": -100,
+   "size": 5,
+   "align": "right",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "40",
+   "x": 70,
+   "y": -104,
+   "size": 4
+  },
+  {
+   "line": [
+    60,
+    -90,
+    80,
+    -90
+   ]
+  },
+  {
+   "text": "VSYS",
+   "x": 57,
+   "y": -90,
+   "size": 5,
+   "align": "right",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "39",
+   "x": 70,
+   "y": -94,
+   "size": 4
+  },
+  {
+   "line": [
+    60,
+    -80,
+    80,
+    -80
+   ]
+  },
+  {
+   "text": "GND",
+   "x": 57,
+   "y": -80,
+   "size": 5,
+   "align": "right",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "38",
+   "x": 70,
+   "y": -84,
+   "size": 4
+  },
+  {
+   "line": [
+    60,
+    -70,
+    80,
+    -70
+   ]
+  },
+  {
+   "text": "3V3_EN",
+   "x": 57,
+   "y": -70,
+   "size": 5,
+   "align": "right",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "37",
+   "x": 70,
+   "y": -74,
+   "size": 4
+  },
+  {
+   "line": [
+    60,
+    -60,
+    80,
+    -60
+   ]
+  },
+  {
+   "text": "3V3(OUT)",
+   "x": 57,
+   "y": -60,
+   "size": 5,
+   "align": "right",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "36",
+   "x": 70,
+   "y": -64,
+   "size": 4
+  },
+  {
+   "line": [
+    60,
+    -50,
+    80,
+    -50
+   ]
+  },
+  {
+   "text": "ADC_VREF",
+   "x": 57,
+   "y": -50,
+   "size": 5,
+   "align": "right",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "35",
+   "x": 70,
+   "y": -54,
+   "size": 4
+  },
+  {
+   "line": [
+    60,
+    -40,
+    80,
+    -40
+   ]
+  },
+  {
+   "text": "GP28/ADC2",
+   "x": 57,
+   "y": -40,
+   "size": 5,
+   "align": "right",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "34",
+   "x": 70,
+   "y": -44,
+   "size": 4
+  },
+  {
+   "line": [
+    60,
+    -30,
+    80,
+    -30
+   ]
+  },
+  {
+   "text": "AGND",
+   "x": 57,
+   "y": -30,
+   "size": 5,
+   "align": "right",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "33",
+   "x": 70,
+   "y": -34,
+   "size": 4
+  },
+  {
+   "line": [
+    60,
+    -20,
+    80,
+    -20
+   ]
+  },
+  {
+   "text": "GP27/ADC1",
+   "x": 57,
+   "y": -20,
+   "size": 5,
+   "align": "right",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "32",
+   "x": 70,
+   "y": -24,
+   "size": 4
+  },
+  {
+   "line": [
+    60,
+    -10,
+    80,
+    -10
+   ]
+  },
+  {
+   "text": "GP26/ADC0",
+   "x": 57,
+   "y": -10,
+   "size": 5,
+   "align": "right",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "31",
+   "x": 70,
+   "y": -14,
+   "size": 4
+  },
+  {
+   "line": [
+    60,
+    0,
+    80,
+    0
+   ]
+  },
+  {
+   "text": "RUN",
+   "x": 57,
+   "y": 0,
+   "size": 5,
+   "align": "right",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "30",
+   "x": 70,
+   "y": -4,
+   "size": 4
+  },
+  {
+   "line": [
+    60,
+    10,
+    80,
+    10
+   ]
+  },
+  {
+   "text": "GP22",
+   "x": 57,
+   "y": 10,
+   "size": 5,
+   "align": "right",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "29",
+   "x": 70,
+   "y": 6,
+   "size": 4
+  },
+  {
+   "line": [
+    60,
+    20,
+    80,
+    20
+   ]
+  },
+  {
+   "text": "GND",
+   "x": 57,
+   "y": 20,
+   "size": 5,
+   "align": "right",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "28",
+   "x": 70,
+   "y": 16,
+   "size": 4
+  },
+  {
+   "line": [
+    60,
+    30,
+    80,
+    30
+   ]
+  },
+  {
+   "text": "GP21",
+   "x": 57,
+   "y": 30,
+   "size": 5,
+   "align": "right",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "27",
+   "x": 70,
+   "y": 26,
+   "size": 4
+  },
+  {
+   "line": [
+    60,
+    40,
+    80,
+    40
+   ]
+  },
+  {
+   "text": "GP20",
+   "x": 57,
+   "y": 40,
+   "size": 5,
+   "align": "right",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "26",
+   "x": 70,
+   "y": 36,
+   "size": 4
+  },
+  {
+   "line": [
+    60,
+    50,
+    80,
+    50
+   ]
+  },
+  {
+   "text": "GP19",
+   "x": 57,
+   "y": 50,
+   "size": 5,
+   "align": "right",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "25",
+   "x": 70,
+   "y": 46,
+   "size": 4
+  },
+  {
+   "line": [
+    60,
+    60,
+    80,
+    60
+   ]
+  },
+  {
+   "text": "GP18",
+   "x": 57,
+   "y": 60,
+   "size": 5,
+   "align": "right",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "24",
+   "x": 70,
+   "y": 56,
+   "size": 4
+  },
+  {
+   "line": [
+    60,
+    70,
+    80,
+    70
+   ]
+  },
+  {
+   "text": "GND",
+   "x": 57,
+   "y": 70,
+   "size": 5,
+   "align": "right",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "23",
+   "x": 70,
+   "y": 66,
+   "size": 4
+  },
+  {
+   "line": [
+    60,
+    80,
+    80,
+    80
+   ]
+  },
+  {
+   "text": "GP17",
+   "x": 57,
+   "y": 80,
+   "size": 5,
+   "align": "right",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "22",
+   "x": 70,
+   "y": 76,
+   "size": 4
+  },
+  {
+   "line": [
+    60,
+    90,
+    80,
+    90
+   ]
+  },
+  {
+   "text": "GP16",
+   "x": 57,
+   "y": 90,
+   "size": 5,
+   "align": "right",
+   "color": "#e8f5e9"
+  },
+  {
+   "text": "21",
+   "x": 70,
+   "y": 86,
+   "size": 4
+  }
+ ],
+ "model": {
+  "internal_nodes": [
+   "gp23",
+   "gp24",
+   "gp25",
+   "gp29",
+   "la",
+   "vb",
+   "v3"
+  ],
+  "elements": [
+   {
+    "kind": "MCU",
+    "name": "CPU",
+    "nodes": [
+     "GP0",
+     "GP1",
+     "GP2",
+     "GP3",
+     "GP4",
+     "GP5",
+     "GP6",
+     "GP7",
+     "GP8",
+     "GP9",
+     "GP10",
+     "GP11",
+     "GP12",
+     "GP13",
+     "GP14",
+     "GP15",
+     "GP16",
+     "GP17",
+     "GP18",
+     "GP19",
+     "GP20",
+     "GP21",
+     "GP22",
+     "gp23",
+     "gp24",
+     "gp25",
+     "GP26",
+     "GP27",
+     "GP28",
+     "gp29"
+    ],
+    "params": {
+     "core": "rp2040",
+     "firmware": "{firmware}",
+     "VDD": "3.3"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RLED",
+    "nodes": [
+     "gp25",
+     "la"
+    ],
+    "params": {
+     "R": "470"
+    }
+   },
+   {
+    "kind": "D",
+    "name": "DLED",
+    "nodes": [
+     "la",
+     "0"
+    ],
+    "params": {
+     "IS": "0.002/exp(1.9/(2*0.025852))",
+     "N": "2"
+    }
+   },
+   {
+    "kind": "V",
+    "name": "VUSB",
+    "nodes": [
+     "vb",
+     "0"
+    ],
+    "params": {
+     "wave": {
+      "type": "dc",
+      "value": "5"
+     }
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RUSB",
+    "nodes": [
+     "vb",
+     "VBUS"
+    ],
+    "params": {
+     "R": "0.3"
+    }
+   },
+   {
+    "kind": "D",
+    "name": "DSYS",
+    "nodes": [
+     "VBUS",
+     "VSYS"
+    ],
+    "params": {
+     "IS": "1e-6",
+     "N": "1.05"
+    }
+   },
+   {
+    "kind": "V",
+    "name": "VREG",
+    "nodes": [
+     "v3",
+     "0"
+    ],
+    "params": {
+     "wave": {
+      "type": "dc",
+      "value": "3.3"
+     }
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RREG",
+    "nodes": [
+     "v3",
+     "3V3"
+    ],
+    "params": {
+     "R": "0.2"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RVREF",
+    "nodes": [
+     "3V3",
+     "ADC_VREF"
+    ],
+    "params": {
+     "R": "200"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RRUN",
+    "nodes": [
+     "3V3",
+     "RUN"
+    ],
+    "params": {
+     "R": "50k"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "REN",
+    "nodes": [
+     "VSYS",
+     "3V3_EN"
+    ],
+    "params": {
+     "R": "100k"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RS1",
+    "nodes": [
+     "VSYS",
+     "gp29"
+    ],
+    "params": {
+     "R": "200k"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RS2",
+    "nodes": [
+     "gp29",
+     "0"
+    ],
+    "params": {
+     "R": "100k"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RB1",
+    "nodes": [
+     "VBUS",
+     "gp24"
+    ],
+    "params": {
+     "R": "5.6k"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RB2",
+    "nodes": [
+     "gp24",
+     "0"
+    ],
+    "params": {
+     "R": "10k"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RPS",
+    "nodes": [
+     "gp23",
+     "0"
+    ],
+    "params": {
+     "R": "100k"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RGND1",
+    "nodes": [
+     "GND1",
+     "0"
+    ],
+    "params": {
+     "R": "1m"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RGND2",
+    "nodes": [
+     "GND2",
+     "0"
+    ],
+    "params": {
+     "R": "1m"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RGND3",
+    "nodes": [
+     "GND3",
+     "0"
+    ],
+    "params": {
+     "R": "1m"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RGND4",
+    "nodes": [
+     "GND4",
+     "0"
+    ],
+    "params": {
+     "R": "1m"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RGND6",
+    "nodes": [
+     "GND6",
+     "0"
+    ],
+    "params": {
+     "R": "1m"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RGND7",
+    "nodes": [
+     "GND7",
+     "0"
+    ],
+    "params": {
+     "R": "1m"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RGND8",
+    "nodes": [
+     "GND8",
+     "0"
+    ],
+    "params": {
+     "R": "1m"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RAGND",
+    "nodes": [
+     "AGND",
+     "0"
+    ],
+    "params": {
+     "R": "1m"
+    }
+   }
+  ]
+ },
+ "display": [
+  {
+   "type": "mcu_status",
+   "x": 0,
+   "y": -122
+  },
+  {
+   "type": "terminal"
+  },
+  {
+   "type": "glow",
+   "element": "DLED",
+   "full": "0.002",
+   "color": "#7dff4f",
+   "group": "led"
+  }
+ ]
+}
