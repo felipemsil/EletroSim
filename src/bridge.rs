@@ -7,7 +7,7 @@
 //! → {"cmd": "carregar", "firmware": "C:\\proj\\main.hex", "ref": "U1", "esquema": "C:\\proj\\placa.esim", "simular": true}
 //! ← {"ok": true, "ref": "U1", "mensagem": "Firmware main.hex carregado em U1; simulação iniciada."}
 //! → {"cmd": "status"}
-//! ← {"ok": true, "versao": "0.3.0", "esquema": "C:\\proj\\placa.esim", "simulando": true, "microcontroladores": [{"ref": "U1", "peca": "pic18f4550", "firmware": "..."}]}
+//! ← {"ok": true, "versao": "0.3.1", "esquema": "C:\\proj\\placa.esim", "simulando": true, "microcontroladores": [{"ref": "U1", "peca": "pic18f4550", "firmware": "..."}]}
 //! → {"cmd": "parar"}
 //! ```
 //!
