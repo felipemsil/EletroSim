@@ -1,5 +1,5 @@
 //! Cores do EletroSim: moldura em grafite azulado, igual à tela de início do PneumaCAD, com o laranja do logo como destaque,
-//! e as cores do esquemático escuro da versão em Python.
+//! e o esquema no estilo planta azul de desenho técnico: fundo azul, peças brancas e fios azul-claro.
 use eframe::egui;
 use egui::Color32;
 
@@ -36,23 +36,23 @@ pub const STOP: Color32 = hex(0xef4444);
 
 // Esquemático
 /// Fundo e pontos da miniatura na tela de início.
-pub const THUMB: Color32 = hex(0x212830);
-pub const THUMB_DOT: Color32 = hex(0x3a4451);
-pub const CANVAS: Color32 = hex(0x1b2129);
-pub const GRID_MINOR: Color32 = hex(0x232a33);
-pub const GRID_MAJOR: Color32 = hex(0x2e3641);
-pub const STROKE: Color32 = hex(0xe0866f);
-pub const BODY: Color32 = hex(0x2a2f36);
-pub const WIRE: Color32 = hex(0x58c470);
-pub const REF_TEXT: Color32 = hex(0x93b8ff);
-pub const VALUE_TEXT: Color32 = hex(0xc3c9d2);
-pub const LIVE_TEXT: Color32 = hex(0x45c6d6);
+pub const THUMB: Color32 = hex(0x0f2440);
+pub const THUMB_DOT: Color32 = hex(0x1d3b63);
+pub const CANVAS: Color32 = hex(0x0f2440);
+pub const GRID_MINOR: Color32 = hex(0x142d4f);
+pub const GRID_MAJOR: Color32 = hex(0x1d3b63);
+pub const STROKE: Color32 = hex(0xf2f6fb);
+pub const BODY: Color32 = hex(0x15304f);
+pub const WIRE: Color32 = hex(0x7fd8ff);
+pub const REF_TEXT: Color32 = hex(0xffd27a);
+pub const VALUE_TEXT: Color32 = hex(0xa9c0d8);
+pub const LIVE_TEXT: Color32 = hex(0xffd27a);
 pub const SELECTED: Color32 = hex(0xffb02e);
 pub const PIN_HOVER: Color32 = hex(0xff5c8a);
 pub const V_NEG: Color32 = hex(0x4a8dff);
 pub const V_ZERO: Color32 = hex(0x8a93a0);
 pub const V_POS: Color32 = hex(0xff5a4f);
-pub const OPEN_END: Color32 = hex(0xf08a62);
+pub const OPEN_END: Color32 = hex(0xff7a7a);
 
 /// Cinza (0 V) até azul (negativo) ou vermelho (positivo), como na versão em Python.
 pub fn voltage_color(v: f64, vmax: f64) -> Color32 {
