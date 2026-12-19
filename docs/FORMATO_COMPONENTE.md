@@ -131,7 +131,10 @@ Textos ficam sempre na horizontal, mesmo com o componente girado.
 | `M` | D, G, S | `type` nmos/pmos, `VTO` (negativo p/ PMOS), `KP` (A/V², já inclui W/L), `LAMBDA` |
 | `LCD` | VSS, VDD, RS, RW, E, D0…D7 | `cols`, `rows`: controlador HD44780 (só lê os pinos; modos de 8 e 4 bits, CGRAM, cursor e deslocamento) |
 | `LOGIC` | entradas e depois saídas (ver abaixo) | `func`, `VDD` (nível alto, padrão 5), `ROUT` (resistência de saída, padrão 25 Ω) |
-| `MCU` | os pinos de I/O do núcleo, na ordem de `src/mcu/<núcleo>.rs` | `core` (ex.: `pic18f4550`), `firmware` (.hex/.c), `fosc` ("auto" ou valor), `VDD` |
+| `MCU` | os pinos de I/O do núcleo, na ordem de `src/mcu/<núcleo>.rs` (cada nó é o pino de mesmo nome ou um nó interno da placa) | `core` (`pic18f4550`, `pic16f877a` ou `rp2040`), `firmware` (.hex/.c no PIC, .uf2/.elf/.bin no RP2040), `fosc` ("auto" ou valor, só no PIC), `VDD` |
+| `XFMR` | P1, P2, S1, S2 | `L1`, `L2` (indutâncias do primário e do secundário), `k` (acoplamento), `R1`, `R2` (resistência dos enrolamentos) |
+| `TIMER555` | GND, TRIG, OUT, RST, CV, THR, DIS, VCC | (nenhum): NE555 com divisor 5k/5k/5k, saída em VCC−1,5 V |
+| `SERVO` | SIG, VCC, GND | `VTH` (limiar do sinal, padrão 1,5 V), `RSUP` (consumo): pulso de 1 ms = 0°, 2 ms = 180° |
 
 #### Lógica digital (`LOGIC`)
 
@@ -147,6 +150,8 @@ como fonte de VDD (ou 0 V) atrás de `ROUT`. Os flip-flops mudam na **borda de s
 | `tff` | T, CLK, Q, QN |
 | `srlatch` | S, R, Q, QN |
 | `counter4` | CLK, RST, Q0, Q1, Q2, Q3 |
+| `bcd7seg` | A, B, C, D, LT̅, BI̅, LE, a, b, c, d, e, f, g (decodificador CD4511) |
+| `dffsr` | D, CLK, PRE̅, CLR̅, Q, QN (flip-flop D com preset e clear, como o 74HC74) |
 
 Veja as peças prontas em `biblioteca/lógica/`.
 
@@ -167,12 +172,16 @@ Formas de onda (`wave`): `{"type": "dc", "value": …}`,
 | `scope` | `channels`: pinos medidos em relação ao terra; abre a janela do osciloscópio |
 | `mcu_status` | `x`, `y`: visor com o clock do microcontrolador (ou "SEM FIRMWARE") |
 | `terminal` | abre o terminal serial do microcontrolador quando ele transmite pela UART |
+| `servo` | `element` (o `SERVO`), `x`, `y`: gira o braço e mostra o ângulo |
 
 ### `interactive`
 
 - `{"type": "toggle", "param": "closed"}`: cada clique alterna 0/1.
 - `{"type": "momentary", "param": "closed"}`: vale 1 enquanto o botão do mouse está pressionado.
 - `{"type": "adjust", "param": "pos", "step": 0.05, "min": 0, "max": 1}`: o clique esquerdo aumenta e o direito diminui.
+- `{"type": "keypad", "keys": [{"param": "k1", "rect": [x, y, largura, altura]}, …]}`: cada tecla é um
+  retângulo do símbolo; o parâmetro dela vale 1 enquanto o botão do mouse está pressionado sobre ela
+  (ver `teclado_4x4.json`).
 
 O parâmetro precisa existir em `parameters`. A mudança é aplicada ao vivo, reavaliando as
 expressões do modelo (sem reiniciar a simulação).
@@ -211,9 +220,11 @@ Assim o modelo fica verificado contra o documento.
 
 | CI lógico (74HC, CD4000) | um elemento `LOGIC` por porta ou flip-flop do encapsulamento, `VDD` ligado ao parâmetro de alimentação |
 
-Microcontroladores precisam de um núcleo emulado em `src/mcu/` (hoje: `pic18f4550`); um
-componente novo da mesma família (outro encapsulamento, outra pinagem) pode reutilizar o núcleo
-com o elemento `MCU`.
+Microcontroladores precisam de um núcleo emulado em `src/mcu/` (hoje: `pic18f4550`, `pic16f877a`
+e `rp2040`); um componente novo da mesma família (outro encapsulamento, outra placa) pode
+reutilizar o núcleo com o elemento `MCU`. Numa placa, pinos do chip que não saem no conector
+ligam a nós internos (veja `raspberry_pi_pico.json`: GP25 vai ao LED da placa e GP29 ao divisor
+de VSYS).
 
 O UA741 em `docs/exemplos/ua741.json` mostra um amp-op de dois estágios feito só com
 primitivos: `G` + `R` para o ganho, diodos que limitam a corrente do primeiro estágio (dando o

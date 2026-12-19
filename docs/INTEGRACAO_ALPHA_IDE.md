@@ -35,9 +35,15 @@ EletroSim, que coloca o arquivo no microcontrolador do esquema aberto e começa 
    arquivo de firmware de cada microcontrolador. Se a IDE recompilar por cima do mesmo
    arquivo, a simulação reinicia sozinha com o firmware novo.
 
-Formatos aceitos hoje: `.hex` (Intel HEX) para o PIC18F4550 e `.c` (o EletroSim compila com
-o MPLAB XC8 se estiver instalado). Os próximos núcleos (PIC16F877A, Raspberry Pi Pico e o
-modo Arduino) usam a mesma ponte: só muda o arquivo (`.hex`, `.uf2`, `.ino`).
+Formatos aceitos hoje:
+
+| Microcontrolador | Arquivo |
+|---|---|
+| PIC18F4550, PIC16F877A | `.hex` (Intel HEX) ou `.c` (o EletroSim compila com o MPLAB XC8 se estiver instalado) |
+| Raspberry Pi Pico (RP2040) | `.uf2` do Pico SDK ou da IDE do Arduino; também `.elf` e `.bin` |
+
+Se o arquivo não combina com o microcontrolador escolhido, a resposta traz `ok: false` e diz o
+formato certo. Novos núcleos usam a mesma ponte: só muda o arquivo.
 
 ## O que a Alpha IDE precisa fazer (lado da Alpha IDE)
 
