@@ -1,4 +1,4 @@
-# Modo Arduino (Uno R4 e ESP32)
+# Modo Arduino (Uno R4 WiFi e ESP32)
 
 No Arduino Uno R4 e no ESP32 DevKit o EletroSim não emula o chip: ele roda o próprio sketch
 `.ino` num interpretador do C/C++ do Arduino, com cada função do Arduino ligada aos pinos da
@@ -28,7 +28,9 @@ com parâmetros), `#ifdef`, `enum`, `sizeof`, conversões `(int)x` e `int(x)`, c
 `readStringUntil`. `Serial`, `Serial1` e `Serial2` vão para o terminal serial do EletroSim.
 
 **Bibliotecas:** `Servo` (e `ESP32Servo`) e `LiquidCrystal` (4 e 8 bits, `createChar`,
-cursor, rolagem), ligadas ao servo e ao LCD 16×2 da biblioteca.
+cursor, rolagem), ligadas ao servo e ao LCD 16×2 da biblioteca. No Uno R4 WiFi,
+`Arduino_LED_Matrix` acende a matriz de 12×8 LEDs da placa: `begin`, `loadFrame` (três `uint32_t`)
+e `renderBitmap` (`uint8_t quadro[8][12]`).
 
 **Texto e contas:** `String` (`length`, `charAt`, `substring`, `indexOf`, `toInt`, `toFloat`,
 `trim`, `toUpperCase`, `replace`, `+`, `==`…), `sprintf`, `snprintf`, `dtostrf`, `itoa`,

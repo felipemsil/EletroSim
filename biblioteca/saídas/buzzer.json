@@ -1,153 +1,220 @@
 {
-  "id": "buzzer",
-  "name": "Buzzer ativo 5 V",
-  "category": "Saídas",
-  "prefix": "BZ",
-  "description": "Buzzer com oscilador interno: apita com tensão contínua nos terminais (consome cerca de 25 mA em 5 V). O símbolo acende enquanto ele apita.",
-  "keywords": [
-    "buzzer",
-    "bip",
-    "sirene",
-    "som",
-    "alarme",
-    "piezo"
-  ],
-  "parameters": [
-    {
-      "name": "Vnom",
-      "label": "Tensão nominal",
-      "default": "5",
-      "unit": "V",
-      "show": true
-    },
-    {
-      "name": "I",
-      "label": "Corrente nominal",
-      "default": "25m",
-      "unit": "A"
-    }
-  ],
-  "pins": [
-    {
-      "name": "+",
-      "x": -30,
-      "y": 0
-    },
-    {
-      "name": "-",
-      "x": 30,
-      "y": 0
-    }
-  ],
-  "symbol": [
-    {
-      "line": [
-        -30,
-        0,
-        -12,
-        0
-      ]
-    },
-    {
-      "line": [
-        12,
-        0,
-        30,
-        0
-      ]
-    },
-    {
-      "circle": [
-        0,
-        -4,
-        13
-      ],
-      "glow": true
-    },
-    {
-      "circle": [
-        0,
-        -4,
-        3
-      ],
-      "fill": true
-    },
-    {
-      "text": "+",
-      "x": -20,
-      "y": -8,
-      "size": 7
-    },
-    {
-      "arc": [
-        0,
-        -4,
-        18,
-        30,
-        120
-      ]
-    },
-    {
-      "arc": [
-        0,
-        -4,
-        22,
-        30,
-        120
-      ]
-    }
-  ],
-  "model": {
-    "elements": [
-      {
-        "kind": "R",
-        "name": "R",
-        "nodes": [
-          "+",
-          "j"
-        ],
-        "params": {
-          "R": "{Vnom}/{I}*0.8"
-        }
-      },
-      {
-        "kind": "D",
-        "name": "D",
-        "nodes": [
-          "j",
-          "-"
-        ],
-        "params": {
-          "IS": "1e-12",
-          "N": "2"
-        }
-      }
-    ],
-    "internal_nodes": [
-      "j"
-    ]
+ "id": "buzzer",
+ "name": "Buzzer ativo 5 V",
+ "category": "Saídas",
+ "prefix": "BZ",
+ "description": "Buzzer com oscilador interno: apita com tensão contínua nos terminais (consome cerca de 25 mA em 5 V). O símbolo acende enquanto ele apita.",
+ "keywords": [
+  "buzzer",
+  "bip",
+  "sirene",
+  "som",
+  "alarme",
+  "piezo"
+ ],
+ "parameters": [
+  {
+   "name": "Vnom",
+   "label": "Tensão nominal",
+   "default": "5",
+   "unit": "V",
+   "show": true
   },
-  "display": [
-    {
-      "type": "glow",
-      "element": "D",
-      "full": "{I}*0.6",
-      "color": "#ffd23f"
+  {
+   "name": "I",
+   "label": "Corrente nominal",
+   "default": "25m",
+   "unit": "A"
+  }
+ ],
+ "pins": [
+  {
+   "name": "+",
+   "x": -30,
+   "y": 0
+  },
+  {
+   "name": "-",
+   "x": 30,
+   "y": 0
+  }
+ ],
+ "symbol": [
+  {
+   "line": [
+    -30,
+    0,
+    -7,
+    0
+   ]
+  },
+  {
+   "line": [
+    7,
+    0,
+    30,
+    0
+   ]
+  },
+  {
+   "line": [
+    -7,
+    0,
+    -7,
+    -6
+   ]
+  },
+  {
+   "line": [
+    7,
+    0,
+    7,
+    -6
+   ]
+  },
+  {
+   "polygon": [
+    [
+     14.0,
+     -6.0
+    ],
+    [
+     13.52,
+     -9.62
+    ],
+    [
+     12.12,
+     -13.0
+    ],
+    [
+     9.9,
+     -15.9
+    ],
+    [
+     7.0,
+     -18.12
+    ],
+    [
+     3.62,
+     -19.52
+    ],
+    [
+     0.0,
+     -20.0
+    ],
+    [
+     -3.62,
+     -19.52
+    ],
+    [
+     -7.0,
+     -18.12
+    ],
+    [
+     -9.9,
+     -15.9
+    ],
+    [
+     -12.12,
+     -13.0
+    ],
+    [
+     -13.52,
+     -9.62
+    ],
+    [
+     -14.0,
+     -6.0
+    ]
+   ],
+   "fill": true,
+   "glow": true
+  },
+  {
+   "line": [
+    -16,
+    -6,
+    16,
+    -6
+   ],
+   "width": 1.4
+  },
+  {
+   "text": "+",
+   "x": -18,
+   "y": -12,
+   "size": 7
+  },
+  {
+   "arc": [
+    0,
+    -6,
+    20,
+    50,
+    80
+   ]
+  },
+  {
+   "arc": [
+    0,
+    -6,
+    25,
+    50,
+    80
+   ]
+  }
+ ],
+ "model": {
+  "elements": [
+   {
+    "kind": "R",
+    "name": "R",
+    "nodes": [
+     "+",
+     "j"
+    ],
+    "params": {
+     "R": "{Vnom}/{I}*0.8"
     }
+   },
+   {
+    "kind": "D",
+    "name": "D",
+    "nodes": [
+     "j",
+     "-"
+    ],
+    "params": {
+     "IS": "1e-12",
+     "N": "2"
+    }
+   }
   ],
-  "tests": [
-    {
-      "name": "Corrente em 5 V",
-      "pins": {
-        "+": 5,
-        "-": 0
-      },
-      "expect": {
-        "I(+)": [
-          "15m",
-          "35m"
-        ]
-      }
-    }
+  "internal_nodes": [
+   "j"
   ]
+ },
+ "display": [
+  {
+   "type": "glow",
+   "element": "D",
+   "full": "{I}*0.6",
+   "color": "#ffd23f"
+  }
+ ],
+ "tests": [
+  {
+   "name": "Corrente em 5 V",
+   "pins": {
+    "+": 5,
+    "-": 0
+   },
+   "expect": {
+    "I(+)": [
+     "15m",
+     "35m"
+    ]
+   }
+  }
+ ]
 }

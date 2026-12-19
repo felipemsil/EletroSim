@@ -1,145 +1,151 @@
 {
-  "id": "bateria",
-  "name": "Bateria",
-  "prefix": "BAT",
-  "description": "Fonte de tensão contínua com resistência interna.",
-  "keywords": [
-    "pilha",
-    "dc"
-  ],
-  "parameters": [
-    {
-      "name": "V",
-      "label": "Tensão",
-      "default": "9",
-      "unit": "V",
-      "show": true
-    },
-    {
-      "name": "Rint",
-      "label": "Resistência interna",
-      "default": "10m",
-      "unit": "Ω"
-    }
-  ],
-  "pins": [
-    {
-      "name": "+",
-      "x": 0,
-      "y": -30
-    },
-    {
-      "name": "-",
-      "x": 0,
-      "y": 30
-    }
-  ],
-  "symbol": [
-    {
-      "line": [
-        0,
-        -30,
-        0,
-        -6
-      ]
-    },
-    {
-      "line": [
-        0,
-        6,
-        0,
-        30
-      ]
-    },
-    {
-      "line": [
-        -14,
-        -6,
-        14,
-        -6
-      ],
-      "width": 2
-    },
-    {
-      "line": [
-        -7,
-        -2,
-        7,
-        -2
-      ],
-      "width": 3
-    },
-    {
-      "line": [
-        -14,
-        2,
-        14,
-        2
-      ],
-      "width": 2
-    },
-    {
-      "line": [
-        -7,
-        6,
-        7,
-        6
-      ],
-      "width": 3
-    },
-    {
-      "text": "+",
-      "x": 10,
-      "y": -16,
-      "size": 8
-    }
-  ],
-  "model": {
-    "internal_nodes": [
-      "i"
-    ],
-    "elements": [
-      {
-        "kind": "V",
-        "name": "V",
-        "nodes": [
-          "i",
-          "-"
-        ],
-        "params": {
-          "wave": {
-            "type": "dc",
-            "value": "{V}"
-          }
-        }
-      },
-      {
-        "kind": "R",
-        "name": "Rint",
-        "nodes": [
-          "i",
-          "+"
-        ],
-        "params": {
-          "R": "{Rint}"
-        }
-      }
-    ]
+ "id": "bateria",
+ "name": "Bateria",
+ "prefix": "BAT",
+ "description": "Fonte de tensão contínua com resistência interna.",
+ "keywords": [
+  "pilha",
+  "dc"
+ ],
+ "parameters": [
+  {
+   "name": "V",
+   "label": "Tensão",
+   "default": "9",
+   "unit": "V",
+   "show": true
   },
-  "tests": [
-    {
-      "name": "Tensão em aberto",
-      "pins": {
-        "+": "open",
-        "-": 0
-      },
-      "expect": {
-        "V(+)": [
-          "8.99",
-          "9.01"
-        ]
-      }
-    }
+  {
+   "name": "Rint",
+   "label": "Resistência interna",
+   "default": "10m",
+   "unit": "Ω"
+  }
+ ],
+ "pins": [
+  {
+   "name": "+",
+   "x": 0,
+   "y": -30
+  },
+  {
+   "name": "-",
+   "x": 0,
+   "y": 30
+  }
+ ],
+ "symbol": [
+  {
+   "line": [
+    0,
+    -30,
+    0,
+    -11
+   ]
+  },
+  {
+   "line": [
+    0,
+    11,
+    0,
+    30
+   ]
+  },
+  {
+   "line": [
+    -14,
+    -11,
+    14,
+    -11
+   ],
+   "width": 1.2
+  },
+  {
+   "line": [
+    -7,
+    -5,
+    7,
+    -5
+   ],
+   "width": 2.6
+  },
+  {
+   "line": [
+    -14,
+    5,
+    14,
+    5
+   ],
+   "width": 1.2
+  },
+  {
+   "line": [
+    -7,
+    11,
+    7,
+    11
+   ],
+   "width": 2.6
+  },
+  {
+   "text": "+",
+   "x": 12,
+   "y": -20,
+   "size": 8
+  },
+  {
+   "text": "−",
+   "x": 12,
+   "y": 20,
+   "size": 8
+  }
+ ],
+ "model": {
+  "internal_nodes": [
+   "i"
   ],
-  "category": "Fontes"
+  "elements": [
+   {
+    "kind": "V",
+    "name": "V",
+    "nodes": [
+     "i",
+     "-"
+    ],
+    "params": {
+     "wave": {
+      "type": "dc",
+      "value": "{V}"
+     }
+    }
+   },
+   {
+    "kind": "R",
+    "name": "Rint",
+    "nodes": [
+     "i",
+     "+"
+    ],
+    "params": {
+     "R": "{Rint}"
+    }
+   }
+  ]
+ },
+ "tests": [
+  {
+   "name": "Tensão em aberto",
+   "pins": {
+    "+": "open",
+    "-": 0
+   },
+   "expect": {
+    "V(+)": [
+     "8.99",
+     "9.01"
+    ]
+   }
+  }
+ ],
+ "category": "Fontes"
 }

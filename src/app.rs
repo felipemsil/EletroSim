@@ -4274,9 +4274,10 @@ impl App {
                 egui::Grid::new("atalhos").num_columns(2).striped(true).spacing([16.0, 4.0]).show(ui, |ui| {
                     for (k, v) in [
                         ("Clique na biblioteca", "Escolhe a peça; cada clique no esquema coloca uma"),
-                        ("R · M", "Gira 90° · espelha (a peça a colocar ou a seleção)"),
+                        ("Espaço ou R · M", "Gira 90° · espelha (a peça a colocar ou a seleção)"),
                         ("Clique num pino", "Começa um fio; cada clique faz um canto"),
-                        ("W", "Ferramenta de fio (começa em qualquer ponto)"),
+                        ("W · Alt+W", "Ferramenta de fio (começa em qualquer ponto)"),
+                        ("Dois cliques num fio", "Escolhe só aquele trecho; arraste para movê-lo"),
                         ("Pino, outro fio, duplo clique ou Enter", "Termina o fio"),
                         ("Esc · botão direito", "Cancela o fio ou a colocação"),
                         ("Arrastar", "Move a seleção (os fios ligados acompanham)"),
@@ -4284,7 +4285,8 @@ impl App {
                         ("Delete", "Apaga a seleção"),
                         ("Ctrl+C · Ctrl+V · Ctrl+D", "Copiar · colar · duplicar"),
                         ("Ctrl+Z · Ctrl+Y", "Desfazer · refazer"),
-                        ("Roda · botão do meio · Espaço", "Zoom no cursor · arrastar a vista"),
+                        ("Roda · botão do meio · Espaço + arrastar", "Zoom no cursor · arrastar a vista"),
+                        ("Ctrl+K", "Procurar componentes e fontes (Enter coloca o primeiro)"),
                         ("F", "Enquadrar o esquema"),
                         ("F5 · Shift+F5", "Simular / pausar · parar"),
                         ("Clique (simulando)", "Liga chaves, aperta botões, gira potenciômetros (direito diminui)"),

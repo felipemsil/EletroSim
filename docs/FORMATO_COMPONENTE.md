@@ -171,6 +171,7 @@ Formas de onda (`wave`): `{"type": "dc", "value": …}`,
 | `probe` | `pin`, `label_param`: traço no gráfico transiente |
 | `scope` | `channels`: pinos medidos em relação ao terra; abre a janela do osciloscópio |
 | `mcu_status` | `x`, `y`: visor com o clock do microcontrolador (ou "SEM FIRMWARE") |
+| `led_matrix` | `rect`: matriz de 12×8 LEDs acesa pelo sketch (Uno R4 WiFi) |
 | `terminal` | abre o terminal serial do microcontrolador quando ele transmite pela UART |
 | `servo` | `element` (o `SERVO`), `x`, `y`: gira o braço e mostra o ângulo |
 

@@ -1,210 +1,210 @@
 {
-  "id": "led",
-  "name": "LED",
-  "prefix": "LED",
-  "description": "Diodo emissor de luz. Acende proporcional à corrente (100 % em Inom). Vf é a tensão direta em Inom (datasheet).",
-  "keywords": [
-    "led",
-    "luz",
-    "indicador"
-  ],
-  "parameters": [
-    {
-      "name": "cor",
-      "label": "Cor",
-      "type": "choice",
-      "default": "vermelho",
-      "options": [
-        "vermelho",
-        "verde",
-        "amarelo",
-        "azul",
-        "branco",
-        "laranja"
-      ],
-      "show": false
-    },
-    {
-      "name": "Vf",
-      "label": "Tensão direta em Inom",
-      "default": "2.0",
-      "unit": "V"
-    },
-    {
-      "name": "Inom",
-      "label": "Corrente nominal",
-      "default": "20m",
-      "unit": "A"
-    },
-    {
-      "name": "N",
-      "label": "Fator de idealidade",
-      "default": "2"
-    }
-  ],
-  "pins": [
-    {
-      "name": "A",
-      "x": -30,
-      "y": 0
-    },
-    {
-      "name": "K",
-      "x": 30,
-      "y": 0
-    }
-  ],
-  "symbol": [
-    {
-      "line": [
-        -30,
-        0,
-        -10,
-        0
-      ]
-    },
-    {
-      "line": [
-        10,
-        0,
-        30,
-        0
-      ]
-    },
-    {
-      "polygon": [
-        [
-          -10,
-          -9
-        ],
-        [
-          -10,
-          9
-        ],
-        [
-          8,
-          0
-        ]
-      ],
-      "fill": true,
-      "glow": true
-    },
-    {
-      "line": [
-        9,
-        -9,
-        9,
-        9
-      ],
-      "width": 2
-    },
-    {
-      "line": [
-        0,
-        -12,
-        6,
-        -20
-      ]
-    },
-    {
-      "polygon": [
-        [
-          6,
-          -20
-        ],
-        [
-          1,
-          -18
-        ],
-        [
-          5,
-          -15
-        ]
-      ],
-      "fill": true
-    },
-    {
-      "line": [
-        6,
-        -10,
-        12,
-        -18
-      ]
-    },
-    {
-      "polygon": [
-        [
-          12,
-          -18
-        ],
-        [
-          7,
-          -16
-        ],
-        [
-          11,
-          -13
-        ]
-      ],
-      "fill": true
-    }
-  ],
-  "model": {
-    "elements": [
-      {
-        "kind": "D",
-        "name": "D",
-        "nodes": [
-          "A",
-          "K"
-        ],
-        "params": {
-          "IS": "{Inom}/exp({Vf}/({N}*0.025852))",
-          "N": "{N}"
-        }
-      }
-    ]
+ "id": "led",
+ "name": "LED",
+ "prefix": "LED",
+ "description": "Diodo emissor de luz. Acende proporcional à corrente (100 % em Inom). Vf é a tensão direta em Inom (datasheet).",
+ "keywords": [
+  "led",
+  "luz",
+  "indicador"
+ ],
+ "parameters": [
+  {
+   "name": "cor",
+   "label": "Cor",
+   "type": "choice",
+   "default": "vermelho",
+   "options": [
+    "vermelho",
+    "verde",
+    "amarelo",
+    "azul",
+    "branco",
+    "laranja"
+   ],
+   "show": false
   },
-  "display": [
-    {
-      "type": "glow",
-      "element": "D",
-      "full": "{Inom}",
-      "color_param": "cor"
+  {
+   "name": "Vf",
+   "label": "Tensão direta em Inom",
+   "default": "2.0",
+   "unit": "V"
+  },
+  {
+   "name": "Inom",
+   "label": "Corrente nominal",
+   "default": "20m",
+   "unit": "A"
+  },
+  {
+   "name": "N",
+   "label": "Fator de idealidade",
+   "default": "2"
+  }
+ ],
+ "pins": [
+  {
+   "name": "A",
+   "x": -30,
+   "y": 0
+  },
+  {
+   "name": "K",
+   "x": 30,
+   "y": 0
+  }
+ ],
+ "symbol": [
+  {
+   "line": [
+    -30,
+    0,
+    -9,
+    0
+   ]
+  },
+  {
+   "line": [
+    9,
+    0,
+    30,
+    0
+   ]
+  },
+  {
+   "polygon": [
+    [
+     -9,
+     -9
+    ],
+    [
+     -9,
+     9
+    ],
+    [
+     8,
+     0
+    ]
+   ],
+   "fill": true,
+   "glow": true
+  },
+  {
+   "line": [
+    9,
+    -9,
+    9,
+    9
+   ],
+   "width": 1.6
+  },
+  {
+   "line": [
+    -1,
+    -12,
+    5,
+    -18
+   ]
+  },
+  {
+   "polygon": [
+    [
+     6,
+     -19
+    ],
+    [
+     1,
+     -18
+    ],
+    [
+     5,
+     -14
+    ]
+   ],
+   "fill": true
+  },
+  {
+   "line": [
+    6,
+    -9,
+    12,
+    -15
+   ]
+  },
+  {
+   "polygon": [
+    [
+     13,
+     -16
+    ],
+    [
+     8,
+     -15
+    ],
+    [
+     12,
+     -11
+    ]
+   ],
+   "fill": true
+  }
+ ],
+ "model": {
+  "elements": [
+   {
+    "kind": "D",
+    "name": "D",
+    "nodes": [
+     "A",
+     "K"
+    ],
+    "params": {
+     "IS": "{Inom}/exp({Vf}/({N}*0.025852))",
+     "N": "{N}"
     }
-  ],
-  "tests": [
-    {
-      "name": "Vf na corrente nominal",
-      "pins": {
-        "A": {
-          "current": "20m"
-        },
-        "K": 0
-      },
-      "expect": {
-        "V(A,K)": [
-          "1.99",
-          "2.01"
-        ]
-      }
+   }
+  ]
+ },
+ "display": [
+  {
+   "type": "glow",
+   "element": "D",
+   "full": "{Inom}",
+   "color_param": "cor"
+  }
+ ],
+ "tests": [
+  {
+   "name": "Vf na corrente nominal",
+   "pins": {
+    "A": {
+     "current": "20m"
     },
-    {
-      "name": "5 V com 150 Ω",
-      "pins": {
-        "A": {
-          "resistor": "150",
-          "to": 5
-        },
-        "K": 0
-      },
-      "expect": {
-        "I(A)": [
-          "15m",
-          "25m"
-        ]
-      }
-    }
-  ],
-  "category": "Semicondutores"
+    "K": 0
+   },
+   "expect": {
+    "V(A,K)": [
+     "1.99",
+     "2.01"
+    ]
+   }
+  },
+  {
+   "name": "5 V com 150 Ω",
+   "pins": {
+    "A": {
+     "resistor": "150",
+     "to": 5
+    },
+    "K": 0
+   },
+   "expect": {
+    "I(A)": [
+     "15m",
+     "25m"
+    ]
+   }
+  }
+ ],
+ "category": "Semicondutores"
 }
