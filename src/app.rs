@@ -565,9 +565,11 @@ impl App {
             return;
         }
         self.splash = None;
-        ctx.send_viewport_cmd(egui::ViewportCommand::Decorations(true));
+        // A barra do app faz o papel da barra de título do Windows (sem decorações nativas).
         ctx.send_viewport_cmd(egui::ViewportCommand::Resizable(true));
         ctx.send_viewport_cmd(egui::ViewportCommand::MinInnerSize(vec2(900.0, 560.0)));
+        // No Linux (X11) o limite máximo da janelinha fica preso depois de liberar o redimensionamento.
+        ctx.send_viewport_cmd(egui::ViewportCommand::MaxInnerSize(vec2(16384.0, 16384.0)));
         let monitor = ctx
             .input(|i| i.viewport().monitor_size)
             .filter(|m| m.x > 0.0 && m.y > 0.0);
@@ -1542,72 +1544,112 @@ impl App {
 
     // ------------------------------------------------------------------ cabeçalho
 
+    /// Barra única do topo, no lugar da barra de título do Windows (como no PneumaCAD): logo e nome
+    /// (abrem o menu), esquema aberto, pesquisa no meio, desfazer/refazer, ajuda e os botões da janela.
+    /// Arrastar o fundo move a janela e dois cliques maximizam ou restauram.
     fn header(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
+        let bar = ui.max_rect();
+        let bg = ui.interact(bar, egui::Id::unique("barra_janela"), Sense::click_and_drag());
+        let maximized = ctx.input(|i| i.viewport().maximized).unwrap_or(false);
+        if bg.double_clicked() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized));
+        } else if bg.drag_started_by(PointerButton::Primary) {
+            ctx.send_viewport_cmd(egui::ViewportCommand::StartDrag);
+        }
         ui.horizontal_centered(|ui| {
             ui.spacing_mut().item_spacing.x = 4.0;
-            let menu = icon_button(ui, Icon::Menu, true).on_hover_text("Menu");
-            egui::Popup::menu(&menu).show(|ui| {
-                ui.set_min_width(240.0);
-                if ui.add(egui::Button::new("Novo esquema").shortcut_text("Ctrl+N")).clicked() {
-                    self.request(&ctx, Pending::New);
-                    ui.close();
-                }
-                if ui.add(egui::Button::new("Abrir…").shortcut_text("Ctrl+O")).clicked() {
-                    self.request(&ctx, Pending::Open);
-                    ui.close();
-                }
-                if ui.button("Ver exemplos…").clicked() {
-                    self.examples_open = true;
-                    ui.close();
-                }
-                ui.separator();
-                let has = self.doc.is_some();
-                if ui.add_enabled(has, egui::Button::new("Salvar").shortcut_text("Ctrl+S")).clicked() {
-                    self.save(false);
-                    ui.close();
-                }
-                if ui.add_enabled(has, egui::Button::new("Salvar como…").shortcut_text("Ctrl+Shift+S")).clicked() {
-                    self.save(true);
-                    ui.close();
-                }
-                if ui.add_enabled(has, egui::Button::new("Exportar netlist SPICE…")).clicked() {
-                    self.export_spice();
-                    ui.close();
-                }
-                ui.separator();
-                if ui.button("Importar componente…").on_hover_text("Peça em JSON (feita à mão ou por um agente de IA a partir do datasheet)").clicked() {
-                    self.pick_import();
-                    ui.close();
-                }
-                if ui.button("Recarregar biblioteca").on_hover_text("Lê de novo as peças da pasta de componentes do usuário").clicked() {
-                    self.lib.reload();
-                    self.message = format!("Biblioteca recarregada: {} componentes.", self.lib.parts.len());
-                    for e in &self.lib.errors {
-                        log::warn!(target: "eletrosim::biblioteca", "{e}");
-                    }
-                    ui.close();
-                }
-                if ui.button("Abrir pasta de componentes").on_hover_text("Coloque aqui arquivos .json de peças novas").clicked() {
-                    if let Some(dir) = crate::library::user_dir() {
-                        let _ = std::fs::create_dir_all(&dir);
-                        logs::open_folder(&dir);
-                    }
-                    ui.close();
-                }
-                ui.separator();
-                if ui.button("Registro de eventos").clicked() {
-                    self.log_open = true;
-                    ui.close();
-                }
-                if ui.button("Sair").clicked() {
-                    self.request(&ctx, Pending::Quit);
-                    ui.close();
-                }
-            });
+            ui.add_space(6.0);
             self.header_left(ui);
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.menu_button(RichText::new("?").size(15.0), |ui| {
+            self.header_right(ui, maximized, bar.center().x);
+        });
+    }
+
+    /// Menu principal: abre no logo e no nome do app.
+    fn main_menu(&mut self, ui: &mut egui::Ui, ctx: &egui::Context) {
+        ui.set_min_width(240.0);
+        if ui.add_enabled(self.page != Page::Start, egui::Button::new("Início")).clicked() {
+            self.page = Page::Start;
+            ui.close();
+        }
+        ui.separator();
+        ui.set_min_width(240.0);
+        if ui.add(egui::Button::new("Novo esquema").shortcut_text("Ctrl+N")).clicked() {
+            self.request(ctx, Pending::New);
+            ui.close();
+        }
+        if ui.add(egui::Button::new("Abrir…").shortcut_text("Ctrl+O")).clicked() {
+            self.request(ctx, Pending::Open);
+            ui.close();
+        }
+        if ui.button("Ver exemplos…").clicked() {
+            self.examples_open = true;
+            ui.close();
+        }
+        ui.separator();
+        let has = self.doc.is_some();
+        if ui.add_enabled(has, egui::Button::new("Salvar").shortcut_text("Ctrl+S")).clicked() {
+            self.save(false);
+            ui.close();
+        }
+        if ui.add_enabled(has, egui::Button::new("Salvar como…").shortcut_text("Ctrl+Shift+S")).clicked() {
+            self.save(true);
+            ui.close();
+        }
+        if ui.add_enabled(has, egui::Button::new("Exportar netlist SPICE…")).clicked() {
+            self.export_spice();
+            ui.close();
+        }
+        ui.separator();
+        if ui.button("Importar componente…").on_hover_text("Peça em JSON (feita à mão ou por um agente de IA a partir do datasheet)").clicked() {
+            self.pick_import();
+            ui.close();
+        }
+        if ui.button("Recarregar biblioteca").on_hover_text("Lê de novo as peças da pasta de componentes do usuário").clicked() {
+            self.lib.reload();
+            self.message = format!("Biblioteca recarregada: {} componentes.", self.lib.parts.len());
+            for e in &self.lib.errors {
+                log::warn!(target: "eletrosim::biblioteca", "{e}");
+            }
+            ui.close();
+        }
+        if ui.button("Abrir pasta de componentes").on_hover_text("Coloque aqui arquivos .json de peças novas").clicked() {
+            if let Some(dir) = crate::library::user_dir() {
+                let _ = std::fs::create_dir_all(&dir);
+                logs::open_folder(&dir);
+            }
+            ui.close();
+        }
+        ui.separator();
+        if ui.button("Registro de eventos").clicked() {
+            self.log_open = true;
+            ui.close();
+        }
+        if ui.button("Sair").clicked() {
+            self.request(ctx, Pending::Quit);
+            ui.close();
+        }
+    }
+
+    fn header_right(&mut self, ui: &mut egui::Ui, maximized: bool, bar_center: f32) {
+        let ctx = ui.ctx().clone();
+        // Da borda para dentro: botões da janela, ajuda, desfazer/refazer e a pesquisa no meio.
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            ui.spacing_mut().item_spacing.x = 0.0;
+            if ui.add(WindowButton(WindowAction::Close)).on_hover_text("Fechar").clicked() {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            }
+            let (kind, tip) = if maximized { (WindowAction::Restore, "Restaurar") } else { (WindowAction::Maximize, "Maximizar") };
+            if ui.add(WindowButton(kind)).on_hover_text(tip).clicked() {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(!maximized));
+            }
+            if ui.add(WindowButton(WindowAction::Minimize)).on_hover_text("Minimizar").clicked() {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(true));
+            }
+            ui.add_space(14.0);
+            ui.spacing_mut().item_spacing.x = 8.0;
+            let help = ui.add(HelpButton).on_hover_text("Ajuda");
+            egui::Popup::menu(&help).show(|ui| {
                     ui.set_min_width(220.0);
                     if ui.button("Atalhos").clicked() {
                         self.help_open = true;
@@ -1636,22 +1678,48 @@ impl App {
                     }
                     ui.separator();
                     ui.label(RichText::new(format!("EletroSim {} · código aberto (MIT)", env!("CARGO_PKG_VERSION"))).color(theme::TEXT_MUTED));
-                });
-                let (can_redo, can_undo) = self.doc.as_ref().map(|d| (!d.redo.is_empty(), !d.undo.is_empty())).unwrap_or((false, false));
-                let redo_tip = self.doc.as_ref().and_then(|d| d.redo.last()).map(|(l, _)| format!("Refazer: {l} (Ctrl+Y)"));
-                if ui.add(IconButton(Icon::Redo, can_redo)).on_hover_text(redo_tip.unwrap_or_else(|| "Refazer (Ctrl+Y)".into())).clicked() {
-                    self.redo();
-                }
-                let undo_tip = self.doc.as_ref().and_then(|d| d.undo.last()).map(|(l, _)| format!("Desfazer: {l} (Ctrl+Z)"));
-                if ui.add(IconButton(Icon::Undo, can_undo)).on_hover_text(undo_tip.unwrap_or_else(|| "Desfazer (Ctrl+Z)".into())).clicked() {
-                    self.undo();
-                }
-                ui.add_space(8.0);
-                let width = (ui.available_width() - 40.0).clamp(200.0, 460.0);
-                let pad = ((ui.available_width() - width) / 2.0).max(0.0);
-                ui.add_space(pad);
-                self.search_box(ui, width);
             });
+            // Desfazer | refazer numa pílula só.
+            let (can_redo, can_undo) = self.doc.as_ref().map(|d| (!d.redo.is_empty(), !d.undo.is_empty())).unwrap_or((false, false));
+            let redo_tip = self.doc.as_ref().and_then(|d| d.redo.last()).map(|(l, _)| format!("Refazer: {l} (Ctrl+Y)"));
+            let undo_tip = self.doc.as_ref().and_then(|d| d.undo.last()).map(|(l, _)| format!("Desfazer: {l} (Ctrl+Z)"));
+            let (undo, redo) = ui
+                .allocate_ui_with_layout(vec2(72.0, 30.0), Layout::right_to_left(Align::Center), |ui| {
+                    egui::Frame::new()
+                        .fill(theme::FIELD)
+                        .stroke(Stroke::new(1.0, theme::EDGE))
+                        .corner_radius(CornerRadius::same(15))
+                        .inner_margin(Margin::symmetric(4, 1))
+                        .show(ui, |ui| {
+                            ui.spacing_mut().item_spacing.x = 0.0;
+                            let redo = ui.add(IconButton(Icon::Redo, can_redo)).on_hover_text(redo_tip.unwrap_or_else(|| "Refazer (Ctrl+Y)".into()));
+                            let (r, _) = ui.allocate_exact_size(vec2(9.0, 26.0), Sense::hover());
+                            ui.painter().vline(r.center().x, r.shrink2(vec2(0.0, 6.0)).y_range(), Stroke::new(1.0, theme::EDGE));
+                            let undo = ui.add(IconButton(Icon::Undo, can_undo)).on_hover_text(undo_tip.unwrap_or_else(|| "Desfazer (Ctrl+Z)".into()));
+                            (undo, redo)
+                        })
+                        .inner
+                })
+                .inner;
+            if undo.clicked() {
+                self.undo();
+            }
+            if redo.clicked() {
+                self.redo();
+            }
+            // Pesquisa centrada na barra inteira, encolhendo se faltar espaço.
+            let free = ui.available_rect_before_wrap();
+            let half = (bar_center - free.left() - 16.0).min(free.right() - bar_center - 16.0);
+            let width = (2.0 * half).min(480.0);
+            if width >= 200.0 {
+                let rect = Rect::from_center_size(pos2(bar_center, free.center().y), vec2(width, 32.0));
+                ui.scope_builder(egui::UiBuilder::new().max_rect(rect).layout(Layout::left_to_right(Align::Center)), |ui| {
+                    self.search_box(ui, width)
+                });
+            } else {
+                let width = (free.width() - 24.0).max(140.0);
+                self.search_box(ui, width);
+            }
         });
     }
 
@@ -1659,14 +1727,13 @@ impl App {
     /// com o menu dele.
     fn header_left(&mut self, ui: &mut egui::Ui) {
         let ctx = ui.ctx().clone();
-        ui.add_space(2.0);
-        ui.add(egui::Image::new(&self.small_logo).fit_to_exact_size(vec2(20.0, 20.0)));
-        ui.add_space(6.0);
-        if ui.add(HomeButton(self.page == Page::Start)).on_hover_text("Início: seus esquemas").clicked() {
-            self.page = Page::Start;
-        }
+        let logo = self.small_logo.clone();
+        let brand = ui.add(BrandButton { logo: &logo }).on_hover_text("Menu");
+        egui::Popup::menu(&brand).show(|ui| self.main_menu(ui, &ctx));
         if let Some(d) = &self.doc {
-            ui.label(RichText::new("/").color(theme::DISABLED).size(15.0));
+            ui.add_space(4.0);
+            ui.label(RichText::new("/").color(theme::DISABLED).size(16.0));
+            ui.add_space(2.0);
             let title = d.title();
             let dirty = d.dirty;
             let active = self.page == Page::Editor;
@@ -1699,11 +1766,6 @@ impl App {
                     ui.close();
                 }
             });
-        } else {
-            ui.add_space(4.0);
-            if ui.add(egui::Button::new(RichText::new("+ Novo esquema").size(12.5).color(theme::TEXT_MUTED)).frame(false)).clicked() {
-                self.request(&ctx, Pending::New);
-            }
         }
     }
 
@@ -1721,23 +1783,34 @@ impl App {
         let r = egui::Frame::new()
             .fill(theme::FIELD)
             .stroke(Stroke::new(1.0, if focused { theme::ACCENT } else { theme::EDGE }))
-            .corner_radius(CornerRadius::same(6))
-            .inner_margin(Margin::symmetric(8, 3))
+            .corner_radius(CornerRadius::same(15))
+            .inner_margin(Margin { left: 12, right: 6, top: 4, bottom: 4 })
             .show(ui, |ui| {
                 ui.allocate_ui_with_layout(vec2(width - 18.0, 22.0), Layout::left_to_right(Align::Center), |ui| {
-                    ui.label(RichText::new("›").color(theme::ACCENT).strong());
+                    ui.label(RichText::new(">").color(theme::ACCENT).strong().size(13.0));
+                    ui.add_space(4.0);
                     let (text, hint) = if editor {
-                        (&mut self.palette_filter, "Procurar componentes e fontes · Ctrl+K")
+                        (&mut self.palette_filter, "Procurar componentes e fontes")
                     } else {
-                        (&mut self.recent_filter, "Procurar esquema · Ctrl+K")
+                        (&mut self.recent_filter, "Procurar esquema")
                     };
-                    ui.add(
+                    let edit = ui.add(
                         TextEdit::singleline(text)
                             .id(id)
                             .frame(egui::Frame::NONE)
                             .hint_text(hint)
-                            .desired_width(width - 40.0),
-                    )
+                            .desired_width(width - 92.0),
+                    );
+                    // atalho no canto direito, como uma tecla
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        egui::Frame::new()
+                            .fill(theme::RIBBON)
+                            .stroke(Stroke::new(1.0, theme::EDGE))
+                            .corner_radius(CornerRadius::same(5))
+                            .inner_margin(Margin::symmetric(6, 1))
+                            .show(ui, |ui| ui.label(RichText::new("Ctrl+K").monospace().size(11.0).color(theme::TEXT_MUTED)));
+                    });
+                    edit
                 })
                 .inner
             })
@@ -4383,6 +4456,7 @@ impl eframe::App for App {
             self.splash_screen(ui);
             return;
         }
+        resize_edges(&ctx);
         self.shortcuts(&ctx);
         self.handle_close(&ctx);
         self.update_title(&ctx);
@@ -4394,11 +4468,11 @@ impl eframe::App for App {
         }
 
         egui::Panel::top("cabecalho")
-            .exact_size(44.0)
+            .exact_size(48.0)
             .frame(
                 egui::Frame::new()
                     .fill(theme::CHROME)
-                    .inner_margin(Margin::symmetric(8, 4))
+                    .inner_margin(Margin { left: 8, right: 0, top: 0, bottom: 0 })
                     .stroke(Stroke::new(1.0, theme::RIBBON_LINE)),
             )
             .show(ui, |ui| self.header(ui));
@@ -4770,7 +4844,6 @@ fn palette_row(
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Icon {
-    Menu,
     Undo,
     Redo,
 }
@@ -4802,10 +4875,6 @@ impl egui::Widget for IconButton {
     }
 }
 
-fn icon_button(ui: &mut egui::Ui, icon: Icon, enabled: bool) -> egui::Response {
-    ui.add(IconButton(icon, enabled))
-}
-
 fn arc_pts(center: Vec2, r: f32, a0: f32, a1: f32) -> Vec<Vec2> {
     (0..=16)
         .map(|i| {
@@ -4827,11 +4896,6 @@ fn paint_icon(p: &egui::Painter, c: Pos2, icon: Icon, color: Color32) {
         }
     };
     match icon {
-        Icon::Menu => {
-            for y in [-5.0, 0.0, 5.0] {
-                line(vec2(-7.0, y), vec2(7.0, y));
-            }
-        }
         Icon::Undo | Icon::Redo => {
             let flip = if icon == Icon::Undo { 1.0 } else { -1.0 };
             let pts: Vec<Vec2> = arc_pts(vec2(0.0, 1.0), 6.0, -2.6, 1.6)
@@ -5362,29 +5426,117 @@ fn when_text(t: std::time::SystemTime) -> String {
         )
     }
 }
-/// Botão da casinha: leva à tela de início; fica azul quando ela está aberta.
-struct HomeButton(bool);
+/// Sem a moldura do Windows, a janela se redimensiona pelas bordas: perto delas o cursor
+/// muda e o clique passa o arraste ao sistema. Maximizada, não há o que redimensionar.
+fn resize_edges(ctx: &egui::Context) {
+    use egui::{CursorIcon, ResizeDirection as D};
+    const GRIP: f32 = 5.0;
+    let (maximized, pos, pressed) =
+        ctx.input(|i| (i.viewport().maximized.unwrap_or(false), i.pointer.hover_pos(), i.pointer.primary_pressed()));
+    let Some(p) = pos else { return };
+    if maximized {
+        return;
+    }
+    let r = ctx.content_rect();
+    let (l, rt, t, b) = (p.x - r.left() < GRIP, r.right() - p.x < GRIP, p.y - r.top() < GRIP, r.bottom() - p.y < GRIP);
+    let dir = match (l, rt, t, b) {
+        (true, _, true, _) => D::NorthWest,
+        (_, true, true, _) => D::NorthEast,
+        (true, _, _, true) => D::SouthWest,
+        (_, true, _, true) => D::SouthEast,
+        (true, ..) => D::West,
+        (_, true, ..) => D::East,
+        (_, _, true, _) => D::North,
+        (.., true) => D::South,
+        _ => return,
+    };
+    let cursor = match dir {
+        D::North | D::South => CursorIcon::ResizeVertical,
+        D::East | D::West => CursorIcon::ResizeHorizontal,
+        D::NorthWest | D::SouthEast => CursorIcon::ResizeNwSe,
+        D::NorthEast | D::SouthWest => CursorIcon::ResizeNeSw,
+    };
+    ctx.set_cursor_icon(cursor);
+    if pressed {
+        ctx.send_viewport_cmd(egui::ViewportCommand::BeginResize(dir));
+    }
+}
 
-impl egui::Widget for HomeButton {
+/// Logo e nome do app no começo da barra; o clique abre o menu principal.
+struct BrandButton<'a> {
+    logo: &'a egui::TextureHandle,
+}
+
+impl egui::Widget for BrandButton<'_> {
     fn ui(self, ui: &mut egui::Ui) -> egui::Response {
-        let (rect, resp) = ui.allocate_exact_size(vec2(28.0, 28.0), Sense::click());
+        let galley = ui.painter().layout_no_wrap("EletroSim".into(), FontId::proportional(14.0), theme::TEXT);
+        let size = vec2(galley.size().x + 44.0, 32.0);
+        let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
         let p = ui.painter();
-        if self.0 {
-            p.rect_filled(rect, 6.0, theme::RIBBON);
-        } else if resp.hovered() {
+        if resp.hovered() {
             p.rect_filled(rect, 6.0, theme::HOVER);
         }
-        let color = if self.0 { theme::ACCENT } else if resp.hovered() { theme::TEXT } else { theme::TEXT_MUTED };
+        let icon = Rect::from_center_size(pos2(rect.left() + 17.0, rect.center().y), vec2(22.0, 22.0));
+        p.image(self.logo.id(), icon, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
+        let color = if resp.hovered() { theme::TEXT } else { theme::mix(theme::TEXT, theme::TEXT_MUTED, 0.5) };
+        p.galley(pos2(rect.left() + 34.0, rect.center().y - galley.size().y / 2.0), galley, color);
+        resp.on_hover_cursor(egui::CursorIcon::PointingHand)
+    }
+}
+
+/// "?" num círculo, que abre a ajuda.
+struct HelpButton;
+
+impl egui::Widget for HelpButton {
+    fn ui(self, ui: &mut egui::Ui) -> egui::Response {
+        let (rect, resp) = ui.allocate_exact_size(vec2(30.0, 30.0), Sense::click());
+        let p = ui.painter();
         let c = rect.center();
-        let s = Stroke::new(1.6, color);
-        let pts: Vec<Pos2> = [vec2(-7.0, -1.0), vec2(0.0, -7.5), vec2(7.0, -1.0), vec2(5.0, -1.0), vec2(5.0, 7.0), vec2(-5.0, 7.0), vec2(-5.0, -1.0)]
-            .iter()
-            .map(|v| c + *v)
-            .collect();
-        p.add(Shape::closed_line(pts, s));
-        p.line_segment([c + vec2(-1.6, 7.0), c + vec2(-1.6, 2.5)], s);
-        p.line_segment([c + vec2(1.6, 7.0), c + vec2(1.6, 2.5)], s);
-        p.line_segment([c + vec2(-1.6, 2.5), c + vec2(1.6, 2.5)], s);
+        p.circle(c, 13.0, if resp.hovered() { theme::HOVER } else { theme::FIELD }, Stroke::new(1.0, theme::EDGE));
+        p.text(c, Align2::CENTER_CENTER, "?", FontId::proportional(13.0), if resp.hovered() { theme::TEXT } else { theme::TEXT_MUTED });
+        resp
+    }
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum WindowAction {
+    Minimize,
+    Maximize,
+    Restore,
+    Close,
+}
+
+/// Botões da janela no canto direito, como os do Windows: largos, sem moldura; fechar fica vermelho.
+struct WindowButton(WindowAction);
+
+impl egui::Widget for WindowButton {
+    fn ui(self, ui: &mut egui::Ui) -> egui::Response {
+        let h = ui.available_height().max(32.0);
+        let (rect, resp) = ui.allocate_exact_size(vec2(46.0, h), Sense::click());
+        let p = ui.painter();
+        let close = self.0 == WindowAction::Close;
+        if resp.hovered() {
+            p.rect_filled(rect, 0.0, if close { Color32::from_rgb(0xc4, 0x2b, 0x1c) } else { theme::HOVER });
+        }
+        let ink = if resp.hovered() { Color32::WHITE } else { theme::TEXT };
+        let s = Stroke::new(1.0, ink);
+        let c = rect.center();
+        match self.0 {
+            WindowAction::Minimize => {
+                p.hline(c.x - 5.0..=c.x + 5.0, c.y, s);
+            }
+            WindowAction::Maximize => {
+                p.rect_stroke(Rect::from_center_size(c, vec2(10.0, 10.0)), 1.0, s, egui::StrokeKind::Middle);
+            }
+            WindowAction::Restore => {
+                p.rect_stroke(Rect::from_center_size(c + vec2(-1.5, 1.5), vec2(8.0, 8.0)), 1.0, s, egui::StrokeKind::Middle);
+                p.line(vec![c + vec2(-2.5, -2.5), c + vec2(-2.5, -4.5), c + vec2(5.5, -4.5), c + vec2(5.5, 3.5), c + vec2(3.5, 3.5)], s);
+            }
+            WindowAction::Close => {
+                p.line_segment([c + vec2(-5.0, -5.0), c + vec2(5.0, 5.0)], s);
+                p.line_segment([c + vec2(5.0, -5.0), c + vec2(-5.0, 5.0)], s);
+            }
+        }
         resp
     }
 }
