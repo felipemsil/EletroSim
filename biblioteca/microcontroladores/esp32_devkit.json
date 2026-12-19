@@ -209,543 +209,1057 @@
   {
    "rect": [
     -60,
-    -90,
+    -150,
     120,
-    170
+    250
    ],
-   "fill": "#1d1d1f",
-   "color": "#0b2a3a"
+   "fill": "#1e1f22",
+   "color": "#000000",
+   "radius": 5
   },
   {
    "rect": [
-    -16,
-    -102,
-    32,
-    16
+    -36,
+    -146,
+    72,
+    84
    ],
-   "fill": "#b9bcc2",
-   "color": "#7d8087"
+   "fill": "#123257",
+   "color": "#0b1f38",
+   "radius": 2
+  },
+  {
+   "polyline": [
+    [
+     -28,
+     -138
+    ],
+    [
+     -28,
+     -126
+    ],
+    [
+     -18,
+     -126
+    ],
+    [
+     -18,
+     -138
+    ],
+    [
+     -8,
+     -138
+    ],
+    [
+     -8,
+     -126
+    ],
+    [
+     2,
+     -126
+    ],
+    [
+     2,
+     -138
+    ],
+    [
+     12,
+     -138
+    ],
+    [
+     12,
+     -126
+    ],
+    [
+     22,
+     -126
+    ],
+    [
+     22,
+     -138
+    ],
+    [
+     28,
+     -138
+    ]
+   ],
+   "color": "#d4af37",
+   "width": 1.4
   },
   {
    "rect": [
-    -20,
-    -20,
-    40,
-    34
+    -32,
+    -118,
+    64,
+    52
    ],
-   "fill": "#202226",
-   "color": "#111"
+   "fill": "#c3c7cd",
+   "color": "#8a8e95",
+   "radius": 2
   },
   {
-   "text": "ESP32",
+   "text": "ESP-WROOM-32",
    "x": 0,
-   "y": -3,
-   "size": 5.5,
-   "color": "#d8d8d8"
+   "y": -104,
+   "size": 4.6,
+   "align": "center",
+   "color": "#2b2b2b"
   },
   {
-   "text": "ESP32 DevKit",
+   "text": "Wi-Fi + BT",
    "x": 0,
-   "y": 30,
-   "size": 7,
-   "color": "#ffffff"
+   "y": -94,
+   "size": 3.6,
+   "align": "center",
+   "color": "#2b2b2b"
+  },
+  {
+   "text": "ESPRESSIF",
+   "x": 0,
+   "y": -80,
+   "size": 3.8,
+   "align": "center",
+   "color": "#2b2b2b"
   },
   {
    "rect": [
-    30,
-    -84,
-    10,
-    6
+    -12,
+    26,
+    24,
+    22
    ],
-   "fill": "#3a3a3a",
+   "fill": "#262626",
+   "color": "#111111",
+   "radius": 1
+  },
+  {
+   "text": "CP2102",
+   "x": 0,
+   "y": 37,
+   "size": 3.4,
+   "align": "center",
+   "color": "#cfcfcf"
+  },
+  {
+   "rect": [
+    -26,
+    4,
+    18,
+    12
+   ],
+   "fill": "#2b2b2b",
+   "color": "#111111"
+  },
+  {
+   "text": "AMS1117",
+   "x": -17,
+   "y": -2,
+   "size": 2.8,
+   "align": "center",
+   "color": "#bbbbbb"
+  },
+  {
+   "rect": [
+    14,
+    6,
+    8,
+    5
+   ],
+   "fill": "#2c3e6b",
+   "color": "#2c3e6b",
    "glow": "led"
   },
   {
-   "text": "L",
-   "x": 22,
-   "y": -81,
-   "size": 4.5,
-   "color": "#ffffff"
+   "text": "D2",
+   "x": 18,
+   "y": 16,
+   "size": 3,
+   "align": "center",
+   "color": "#f4f4f4"
   },
   {
-   "line": [
-    -80,
-    -80,
-    -60,
-    -80
-   ]
+   "rect": [
+    14,
+    -6,
+    8,
+    5
+   ],
+   "fill": "#e0453a",
+   "color": "#8c2a22"
+  },
+  {
+   "text": "PWR",
+   "x": 18,
+   "y": -12,
+   "size": 3,
+   "align": "center",
+   "color": "#f4f4f4"
+  },
+  {
+   "rect": [
+    -43,
+    66,
+    18,
+    16
+   ],
+   "fill": "#d9d9d9",
+   "color": "#9a9a9a",
+   "radius": 2
+  },
+  {
+   "circle": [
+    -34,
+    74,
+    4.5
+   ],
+   "fill": "#2d2d2d",
+   "color": "#2d2d2d"
   },
   {
    "text": "EN",
-   "x": -57,
-   "y": -80,
-   "size": 5,
-   "align": "left",
-   "color": "#ffffff"
+   "x": -34,
+   "y": 88,
+   "size": 3.4,
+   "align": "center",
+   "color": "#f4f4f4"
   },
   {
-   "line": [
-    -80,
-    -70,
-    -60,
-    -70
-   ]
+   "rect": [
+    25,
+    66,
+    18,
+    16
+   ],
+   "fill": "#d9d9d9",
+   "color": "#9a9a9a",
+   "radius": 2
   },
   {
-   "text": "VP",
-   "x": -57,
-   "y": -70,
-   "size": 5,
-   "align": "left",
-   "color": "#ffffff"
+   "circle": [
+    34,
+    74,
+    4.5
+   ],
+   "fill": "#2d2d2d",
+   "color": "#2d2d2d"
   },
   {
-   "line": [
-    -80,
-    -60,
-    -60,
-    -60
-   ]
+   "text": "BOOT",
+   "x": 34,
+   "y": 88,
+   "size": 3.4,
+   "align": "center",
+   "color": "#f4f4f4"
   },
   {
-   "text": "VN",
-   "x": -57,
-   "y": -60,
-   "size": 5,
-   "align": "left",
-   "color": "#ffffff"
-  },
-  {
-   "line": [
-    -80,
-    -50,
-    -60,
-    -50
-   ]
-  },
-  {
-   "text": "D34",
-   "x": -57,
-   "y": -50,
-   "size": 5,
-   "align": "left",
-   "color": "#ffffff"
-  },
-  {
-   "line": [
-    -80,
-    -40,
-    -60,
-    -40
-   ]
-  },
-  {
-   "text": "D35",
-   "x": -57,
-   "y": -40,
-   "size": 5,
-   "align": "left",
-   "color": "#ffffff"
-  },
-  {
-   "line": [
-    -80,
-    -30,
-    -60,
-    -30
-   ]
-  },
-  {
-   "text": "D32",
-   "x": -57,
-   "y": -30,
-   "size": 5,
-   "align": "left",
-   "color": "#ffffff"
-  },
-  {
-   "line": [
-    -80,
-    -20,
-    -60,
-    -20
-   ]
-  },
-  {
-   "text": "D33",
-   "x": -57,
-   "y": -20,
-   "size": 5,
-   "align": "left",
-   "color": "#ffffff"
-  },
-  {
-   "line": [
-    -80,
-    -10,
-    -60,
-    -10
-   ]
-  },
-  {
-   "text": "D25",
-   "x": -57,
-   "y": -10,
-   "size": 5,
-   "align": "left",
-   "color": "#ffffff"
-  },
-  {
-   "line": [
-    -80,
-    0,
-    -60,
-    0
-   ]
-  },
-  {
-   "text": "D26",
-   "x": -57,
-   "y": 0,
-   "size": 5,
-   "align": "left",
-   "color": "#ffffff"
-  },
-  {
-   "line": [
-    -80,
-    10,
-    -60,
-    10
-   ]
-  },
-  {
-   "text": "D27",
-   "x": -57,
-   "y": 10,
-   "size": 5,
-   "align": "left",
-   "color": "#ffffff"
-  },
-  {
-   "line": [
-    -80,
-    20,
-    -60,
-    20
-   ]
-  },
-  {
-   "text": "D14",
-   "x": -57,
-   "y": 20,
-   "size": 5,
-   "align": "left",
-   "color": "#ffffff"
-  },
-  {
-   "line": [
-    -80,
+   "rect": [
+    -15,
+    84,
     30,
-    -60,
-    30
-   ]
+    22
+   ],
+   "fill": "#c3c7cd",
+   "color": "#8a8e95",
+   "radius": 3
   },
   {
-   "text": "D12",
-   "x": -57,
-   "y": 30,
-   "size": 5,
-   "align": "left",
-   "color": "#ffffff"
+   "rect": [
+    -10,
+    98,
+    20,
+    5
+   ],
+   "fill": "#55595f",
+   "color": "#55595f",
+   "radius": 1
   },
   {
-   "line": [
-    -80,
-    40,
-    -60,
-    40
-   ]
-  },
-  {
-   "text": "D13",
-   "x": -57,
-   "y": 40,
-   "size": 5,
-   "align": "left",
-   "color": "#ffffff"
+   "text": "ESP32 DEVKIT V1",
+   "x": 0,
+   "y": 56,
+   "size": 4.4,
+   "align": "center",
+   "color": "#f4f4f4"
   },
   {
    "line": [
     -80,
-    50,
-    -60,
-    50
-   ]
-  },
-  {
-   "text": "GND",
-   "x": -57,
-   "y": 50,
-   "size": 5,
-   "align": "left",
-   "color": "#ffffff"
-  },
-  {
-   "line": [
     -80,
-    60,
-    -60,
-    60
-   ]
-  },
-  {
-   "text": "VIN",
-   "x": -57,
-   "y": 60,
-   "size": 5,
-   "align": "left",
-   "color": "#ffffff"
-  },
-  {
-   "line": [
-    80,
-    -80,
-    60,
+    -55,
     -80
    ]
   },
   {
-   "text": "D23",
-   "x": 57,
+   "rect": [
+    -57.5,
+    -82.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
+   "text": "EN",
+   "x": -49,
    "y": -80,
-   "size": 5,
+   "size": 4.2,
+   "align": "left",
+   "color": "#f4f4f4"
+  },
+  {
+   "line": [
+    -80,
+    -70,
+    -55,
+    -70
+   ]
+  },
+  {
+   "rect": [
+    -57.5,
+    -72.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
+   "text": "VP",
+   "x": -49,
+   "y": -70,
+   "size": 4.2,
+   "align": "left",
+   "color": "#f4f4f4"
+  },
+  {
+   "line": [
+    -80,
+    -60,
+    -55,
+    -60
+   ]
+  },
+  {
+   "rect": [
+    -57.5,
+    -62.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
+   "text": "VN",
+   "x": -49,
+   "y": -60,
+   "size": 4.2,
+   "align": "left",
+   "color": "#f4f4f4"
+  },
+  {
+   "line": [
+    -80,
+    -50,
+    -55,
+    -50
+   ]
+  },
+  {
+   "rect": [
+    -57.5,
+    -52.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
+   "text": "D34",
+   "x": -49,
+   "y": -50,
+   "size": 4.2,
+   "align": "left",
+   "color": "#f4f4f4"
+  },
+  {
+   "line": [
+    -80,
+    -40,
+    -55,
+    -40
+   ]
+  },
+  {
+   "rect": [
+    -57.5,
+    -42.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
+   "text": "D35",
+   "x": -49,
+   "y": -40,
+   "size": 4.2,
+   "align": "left",
+   "color": "#f4f4f4"
+  },
+  {
+   "line": [
+    -80,
+    -30,
+    -55,
+    -30
+   ]
+  },
+  {
+   "rect": [
+    -57.5,
+    -32.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
+   "text": "D32",
+   "x": -49,
+   "y": -30,
+   "size": 4.2,
+   "align": "left",
+   "color": "#f4f4f4"
+  },
+  {
+   "line": [
+    -80,
+    -20,
+    -55,
+    -20
+   ]
+  },
+  {
+   "rect": [
+    -57.5,
+    -22.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
+   "text": "D33",
+   "x": -49,
+   "y": -20,
+   "size": 4.2,
+   "align": "left",
+   "color": "#f4f4f4"
+  },
+  {
+   "line": [
+    -80,
+    -10,
+    -55,
+    -10
+   ]
+  },
+  {
+   "rect": [
+    -57.5,
+    -12.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
+   "text": "D25",
+   "x": -49,
+   "y": -10,
+   "size": 4.2,
+   "align": "left",
+   "color": "#f4f4f4"
+  },
+  {
+   "line": [
+    -80,
+    0,
+    -55,
+    0
+   ]
+  },
+  {
+   "rect": [
+    -57.5,
+    -2.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
+   "text": "D26",
+   "x": -49,
+   "y": 0,
+   "size": 4.2,
+   "align": "left",
+   "color": "#f4f4f4"
+  },
+  {
+   "line": [
+    -80,
+    10,
+    -55,
+    10
+   ]
+  },
+  {
+   "rect": [
+    -57.5,
+    7.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
+   "text": "D27",
+   "x": -49,
+   "y": 10,
+   "size": 4.2,
+   "align": "left",
+   "color": "#f4f4f4"
+  },
+  {
+   "line": [
+    -80,
+    20,
+    -55,
+    20
+   ]
+  },
+  {
+   "rect": [
+    -57.5,
+    17.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
+   "text": "D14",
+   "x": -49,
+   "y": 20,
+   "size": 4.2,
+   "align": "left",
+   "color": "#f4f4f4"
+  },
+  {
+   "line": [
+    -80,
+    30,
+    -55,
+    30
+   ]
+  },
+  {
+   "rect": [
+    -57.5,
+    27.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
+   "text": "D12",
+   "x": -49,
+   "y": 30,
+   "size": 4.2,
+   "align": "left",
+   "color": "#f4f4f4"
+  },
+  {
+   "line": [
+    -80,
+    40,
+    -55,
+    40
+   ]
+  },
+  {
+   "rect": [
+    -57.5,
+    37.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
+   "text": "D13",
+   "x": -49,
+   "y": 40,
+   "size": 4.2,
+   "align": "left",
+   "color": "#f4f4f4"
+  },
+  {
+   "line": [
+    -80,
+    50,
+    -55,
+    50
+   ]
+  },
+  {
+   "rect": [
+    -57.5,
+    47.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
+   "text": "GND",
+   "x": -49,
+   "y": 50,
+   "size": 4.2,
+   "align": "left",
+   "color": "#f4f4f4"
+  },
+  {
+   "line": [
+    -80,
+    60,
+    -55,
+    60
+   ]
+  },
+  {
+   "rect": [
+    -57.5,
+    57.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
+   "text": "VIN",
+   "x": -49,
+   "y": 60,
+   "size": 4.2,
+   "align": "left",
+   "color": "#f4f4f4"
+  },
+  {
+   "line": [
+    80,
+    -80,
+    55,
+    -80
+   ]
+  },
+  {
+   "rect": [
+    52.5,
+    -82.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
+   "text": "D23",
+   "x": 49,
+   "y": -80,
+   "size": 4.2,
    "align": "right",
-   "color": "#ffffff"
+   "color": "#f4f4f4"
   },
   {
    "line": [
     80,
     -70,
-    60,
+    55,
     -70
    ]
   },
   {
+   "rect": [
+    52.5,
+    -72.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
    "text": "D22",
-   "x": 57,
+   "x": 49,
    "y": -70,
-   "size": 5,
+   "size": 4.2,
    "align": "right",
-   "color": "#ffffff"
+   "color": "#f4f4f4"
   },
   {
    "line": [
     80,
     -60,
-    60,
+    55,
     -60
    ]
   },
   {
+   "rect": [
+    52.5,
+    -62.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
    "text": "TX0",
-   "x": 57,
+   "x": 49,
    "y": -60,
-   "size": 5,
+   "size": 4.2,
    "align": "right",
-   "color": "#ffffff"
+   "color": "#f4f4f4"
   },
   {
    "line": [
     80,
     -50,
-    60,
+    55,
     -50
    ]
   },
   {
+   "rect": [
+    52.5,
+    -52.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
    "text": "RX0",
-   "x": 57,
+   "x": 49,
    "y": -50,
-   "size": 5,
+   "size": 4.2,
    "align": "right",
-   "color": "#ffffff"
+   "color": "#f4f4f4"
   },
   {
    "line": [
     80,
     -40,
-    60,
+    55,
     -40
    ]
   },
   {
+   "rect": [
+    52.5,
+    -42.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
    "text": "D21",
-   "x": 57,
+   "x": 49,
    "y": -40,
-   "size": 5,
+   "size": 4.2,
    "align": "right",
-   "color": "#ffffff"
+   "color": "#f4f4f4"
   },
   {
    "line": [
     80,
     -30,
-    60,
+    55,
     -30
    ]
   },
   {
+   "rect": [
+    52.5,
+    -32.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
    "text": "D19",
-   "x": 57,
+   "x": 49,
    "y": -30,
-   "size": 5,
+   "size": 4.2,
    "align": "right",
-   "color": "#ffffff"
+   "color": "#f4f4f4"
   },
   {
    "line": [
     80,
     -20,
-    60,
+    55,
     -20
    ]
   },
   {
+   "rect": [
+    52.5,
+    -22.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
    "text": "D18",
-   "x": 57,
+   "x": 49,
    "y": -20,
-   "size": 5,
+   "size": 4.2,
    "align": "right",
-   "color": "#ffffff"
+   "color": "#f4f4f4"
   },
   {
    "line": [
     80,
     -10,
-    60,
+    55,
     -10
    ]
   },
   {
+   "rect": [
+    52.5,
+    -12.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
    "text": "D5",
-   "x": 57,
+   "x": 49,
    "y": -10,
-   "size": 5,
+   "size": 4.2,
    "align": "right",
-   "color": "#ffffff"
+   "color": "#f4f4f4"
   },
   {
    "line": [
     80,
     0,
-    60,
+    55,
     0
    ]
   },
   {
+   "rect": [
+    52.5,
+    -2.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
    "text": "TX2",
-   "x": 57,
+   "x": 49,
    "y": 0,
-   "size": 5,
+   "size": 4.2,
    "align": "right",
-   "color": "#ffffff"
+   "color": "#f4f4f4"
   },
   {
    "line": [
     80,
     10,
-    60,
+    55,
     10
    ]
   },
   {
+   "rect": [
+    52.5,
+    7.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
    "text": "RX2",
-   "x": 57,
+   "x": 49,
    "y": 10,
-   "size": 5,
+   "size": 4.2,
    "align": "right",
-   "color": "#ffffff"
+   "color": "#f4f4f4"
   },
   {
    "line": [
     80,
     20,
-    60,
+    55,
     20
    ]
   },
   {
+   "rect": [
+    52.5,
+    17.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
    "text": "D4",
-   "x": 57,
+   "x": 49,
    "y": 20,
-   "size": 5,
+   "size": 4.2,
    "align": "right",
-   "color": "#ffffff"
+   "color": "#f4f4f4"
   },
   {
    "line": [
     80,
     30,
-    60,
+    55,
     30
    ]
   },
   {
+   "rect": [
+    52.5,
+    27.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
    "text": "D2",
-   "x": 57,
+   "x": 49,
    "y": 30,
-   "size": 5,
+   "size": 4.2,
    "align": "right",
-   "color": "#ffffff"
+   "color": "#f4f4f4"
   },
   {
    "line": [
     80,
     40,
-    60,
+    55,
     40
    ]
   },
   {
+   "rect": [
+    52.5,
+    37.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
    "text": "D15",
-   "x": 57,
+   "x": 49,
    "y": 40,
-   "size": 5,
+   "size": 4.2,
    "align": "right",
-   "color": "#ffffff"
+   "color": "#f4f4f4"
   },
   {
    "line": [
     80,
     50,
-    60,
+    55,
     50
    ]
   },
   {
+   "rect": [
+    52.5,
+    47.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
    "text": "GND",
-   "x": 57,
+   "x": 49,
    "y": 50,
-   "size": 5,
+   "size": 4.2,
    "align": "right",
-   "color": "#ffffff"
+   "color": "#f4f4f4"
   },
   {
    "line": [
     80,
     60,
-    60,
+    55,
     60
    ]
   },
   {
+   "rect": [
+    52.5,
+    57.5,
+    5,
+    5
+   ],
+   "fill": "#d4af37",
+   "color": "#8c7322"
+  },
+  {
    "text": "3V3",
-   "x": 57,
+   "x": 49,
    "y": 60,
-   "size": 5,
+   "size": 4.2,
    "align": "right",
-   "color": "#ffffff"
+   "color": "#f4f4f4"
   }
  ],
  "model": {
@@ -916,7 +1430,7 @@
   {
    "type": "mcu_status",
    "x": 0,
-   "y": -118
+   "y": -162
   },
   {
    "type": "terminal"

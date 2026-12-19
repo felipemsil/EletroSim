@@ -82,6 +82,14 @@ pub fn color_from(value: Option<&str>, default: Color32) -> Color32 {
         return theme::hex(n);
     }
     let h = v.trim_start_matches('#');
+    // #abc vale #aabbcc
+    let long: String;
+    let h = if h.len() == 3 {
+        long = h.chars().flat_map(|c| [c, c]).collect();
+        long.as_str()
+    } else {
+        h
+    };
     if h.len() == 6 {
         if let Ok(n) = u32::from_str_radix(h, 16) {
             return theme::hex(n);
@@ -309,8 +317,14 @@ pub fn draw_symbol(
             let n = nums(Some(r));
             if n.len() >= 4 {
                 let rect = Rect::from_two_pos(sp(n[0], n[1]), sp(n[0] + n[2], n[1] + n[3]));
+                // "radius": cantos arredondados (em unidades do esquema)
+                let radius = s
+                    .get("radius")
+                    .and_then(Value::as_f64)
+                    .map(|r| r as f32 * z)
+                    .unwrap_or(1.2 * z);
                 if let Some(f) = fill {
-                    p.rect_filled(rect, 1.2 * z, f);
+                    p.rect_filled(rect, radius, f);
                 }
                 if dash {
                     path(
@@ -323,7 +337,7 @@ pub fn draw_symbol(
                         true,
                     );
                 } else {
-                    p.rect_stroke(rect, 1.2 * z, st, StrokeKind::Middle);
+                    p.rect_stroke(rect, radius, st, StrokeKind::Middle);
                 }
             }
         } else if let Some(c) = s.get("circle") {

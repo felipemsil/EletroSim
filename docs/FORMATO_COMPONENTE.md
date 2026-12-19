@@ -86,7 +86,7 @@ qualquer forma: `width` (espessura relativa), `color`, `fill` (`true` = cor do t
 | `line` | `[x1, y1, x2, y2]` |
 | `polyline` | `[[x,y], …]` |
 | `polygon` | `[[x,y], …]` (fechado) |
-| `rect` | `[x, y, largura, altura]` (preenchido com a cor de corpo por padrão) |
+| `rect` | `[x, y, largura, altura]` (preenchido com a cor de corpo por padrão); `radius` arredonda os cantos |
 | `circle` | `[cx, cy, r]` |
 | `arc` | `[cx, cy, r, inicio_graus, extensao_graus]` (0° = 3 h, positivo = anti-horário na tela) |
 | `text` | `{"text": "+", "x": 0, "y": 0, "size": 8, "align": "center"}`; aceita `{param}` |
