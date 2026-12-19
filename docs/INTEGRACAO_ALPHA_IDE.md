@@ -12,7 +12,7 @@ EletroSim, que coloca o arquivo no microcontrolador do esquema aberto e começa 
    |---|---|
    | `{"cmd": "carregar", "firmware": "C:\\proj\\build\\main.hex"}` | `{"ok": true, "ref": "U1", "mensagem": "Firmware main.hex recebido em U1; simulação iniciada."}` |
    | `{"cmd": "carregar", "firmware": "...", "ref": "U2", "esquema": "C:\\proj\\placa.esim", "simular": false}` | idem, sem iniciar a simulação |
-   | `{"cmd": "status"}` | `{"ok": true, "versao": "0.3.1", "esquema": "...", "simulando": true, "microcontroladores": [{"ref": "U1", "peca": "pic18f4550", "firmware": "..."}]}` |
+   | `{"cmd": "status"}` | `{"ok": true, "versao": "0.3.2", "esquema": "...", "simulando": true, "microcontroladores": [{"ref": "U1", "peca": "pic18f4550", "firmware": "..."}]}` |
    | `{"cmd": "parar"}` | `{"ok": true, "mensagem": "Simulação parada."}` |
 
    Erros voltam como `{"ok": false, "erro": "texto para mostrar ao usuário"}`, por exemplo
