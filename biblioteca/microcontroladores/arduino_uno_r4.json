@@ -1,0 +1,937 @@
+{
+ "id": "arduino_uno_r4",
+ "name": "Arduino Uno R4 (modo Arduino)",
+ "category": "Microcontroladores",
+ "prefix": "U",
+ "description": "Placa Arduino Uno R4 (Minima/WiFi). O sketch .ino roda no modo Arduino do EletroSim: um interpretador do C/C++ do Arduino com pinMode, digitalWrite/Read, analogRead (10 bits; até 14 com analogReadResolution), analogWrite (PWM de 490 Hz nos pinos ~ e DAC no A0), delay, millis, tone, attachInterrupt, Serial (terminal), Servo e LiquidCrystal. Não é a emulação do chip RA4M1: bibliotecas fora dessa lista, ponteiros e classes próprias ainda não funcionam. Já vem alimentada pelo USB (5V e 3V3 ativos) e tem o LED L no D13.",
+ "keywords": [
+  "arduino",
+  "uno",
+  "r4",
+  "renesas",
+  "ra4m1",
+  "ino",
+  "microcontrolador"
+ ],
+ "datasheet": "https://docs.arduino.cc/hardware/uno-r4-minima/",
+ "parameters": [
+  {
+   "name": "firmware",
+   "label": "Sketch (.ino)",
+   "type": "file",
+   "default": "",
+   "description": "O sketch do Arduino (.ino); roda no modo Arduino do EletroSim",
+   "show": true
+  }
+ ],
+ "pins": [
+  {
+   "name": "IOREF",
+   "x": -90,
+   "y": -90,
+   "optional": true
+  },
+  {
+   "name": "RESET",
+   "x": -90,
+   "y": -80,
+   "optional": true
+  },
+  {
+   "name": "3V3",
+   "x": -90,
+   "y": -70,
+   "optional": true
+  },
+  {
+   "name": "5V",
+   "x": -90,
+   "y": -60,
+   "optional": true
+  },
+  {
+   "name": "GND1",
+   "x": -90,
+   "y": -50,
+   "optional": true
+  },
+  {
+   "name": "GND2",
+   "x": -90,
+   "y": -40,
+   "optional": true
+  },
+  {
+   "name": "VIN",
+   "x": -90,
+   "y": -30,
+   "optional": true
+  },
+  {
+   "name": "A0",
+   "x": -90,
+   "y": -10,
+   "optional": true
+  },
+  {
+   "name": "A1",
+   "x": -90,
+   "y": 0,
+   "optional": true
+  },
+  {
+   "name": "A2",
+   "x": -90,
+   "y": 10,
+   "optional": true
+  },
+  {
+   "name": "A3",
+   "x": -90,
+   "y": 20,
+   "optional": true
+  },
+  {
+   "name": "A4",
+   "x": -90,
+   "y": 30,
+   "optional": true
+  },
+  {
+   "name": "A5",
+   "x": -90,
+   "y": 40,
+   "optional": true
+  },
+  {
+   "name": "AREF",
+   "x": 90,
+   "y": -90,
+   "optional": true
+  },
+  {
+   "name": "GND3",
+   "x": 90,
+   "y": -80,
+   "optional": true
+  },
+  {
+   "name": "D13",
+   "x": 90,
+   "y": -70,
+   "optional": true
+  },
+  {
+   "name": "D12",
+   "x": 90,
+   "y": -60,
+   "optional": true
+  },
+  {
+   "name": "D11",
+   "x": 90,
+   "y": -50,
+   "optional": true
+  },
+  {
+   "name": "D10",
+   "x": 90,
+   "y": -40,
+   "optional": true
+  },
+  {
+   "name": "D9",
+   "x": 90,
+   "y": -30,
+   "optional": true
+  },
+  {
+   "name": "D8",
+   "x": 90,
+   "y": -20,
+   "optional": true
+  },
+  {
+   "name": "D7",
+   "x": 90,
+   "y": 0,
+   "optional": true
+  },
+  {
+   "name": "D6",
+   "x": 90,
+   "y": 10,
+   "optional": true
+  },
+  {
+   "name": "D5",
+   "x": 90,
+   "y": 20,
+   "optional": true
+  },
+  {
+   "name": "D4",
+   "x": 90,
+   "y": 30,
+   "optional": true
+  },
+  {
+   "name": "D3",
+   "x": 90,
+   "y": 40,
+   "optional": true
+  },
+  {
+   "name": "D2",
+   "x": 90,
+   "y": 50,
+   "optional": true
+  },
+  {
+   "name": "D1",
+   "x": 90,
+   "y": 60,
+   "optional": true
+  },
+  {
+   "name": "D0",
+   "x": 90,
+   "y": 70,
+   "optional": true
+  }
+ ],
+ "symbol": [
+  {
+   "rect": [
+    -70,
+    -100,
+    140,
+    190
+   ],
+   "fill": "#00878f",
+   "color": "#0b2a3a"
+  },
+  {
+   "rect": [
+    -16,
+    -112,
+    32,
+    16
+   ],
+   "fill": "#b9bcc2",
+   "color": "#7d8087"
+  },
+  {
+   "rect": [
+    -20,
+    -20,
+    40,
+    34
+   ],
+   "fill": "#202226",
+   "color": "#111"
+  },
+  {
+   "text": "RA4M1",
+   "x": 0,
+   "y": -3,
+   "size": 5.5,
+   "color": "#d8d8d8"
+  },
+  {
+   "text": "Arduino Uno R4",
+   "x": 0,
+   "y": 30,
+   "size": 7,
+   "color": "#ffffff"
+  },
+  {
+   "rect": [
+    40,
+    -94,
+    10,
+    6
+   ],
+   "fill": "#3a3a3a",
+   "glow": "led"
+  },
+  {
+   "text": "L",
+   "x": 32,
+   "y": -91,
+   "size": 4.5,
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -90,
+    -90,
+    -70,
+    -90
+   ]
+  },
+  {
+   "text": "IOREF",
+   "x": -67,
+   "y": -90,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -90,
+    -80,
+    -70,
+    -80
+   ]
+  },
+  {
+   "text": "RESET",
+   "x": -67,
+   "y": -80,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -90,
+    -70,
+    -70,
+    -70
+   ]
+  },
+  {
+   "text": "3V3",
+   "x": -67,
+   "y": -70,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -90,
+    -60,
+    -70,
+    -60
+   ]
+  },
+  {
+   "text": "5V",
+   "x": -67,
+   "y": -60,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -90,
+    -50,
+    -70,
+    -50
+   ]
+  },
+  {
+   "text": "GND",
+   "x": -67,
+   "y": -50,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -90,
+    -40,
+    -70,
+    -40
+   ]
+  },
+  {
+   "text": "GND",
+   "x": -67,
+   "y": -40,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -90,
+    -30,
+    -70,
+    -30
+   ]
+  },
+  {
+   "text": "VIN",
+   "x": -67,
+   "y": -30,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -90,
+    -10,
+    -70,
+    -10
+   ]
+  },
+  {
+   "text": "A0/DAC",
+   "x": -67,
+   "y": -10,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -90,
+    0,
+    -70,
+    0
+   ]
+  },
+  {
+   "text": "A1",
+   "x": -67,
+   "y": 0,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -90,
+    10,
+    -70,
+    10
+   ]
+  },
+  {
+   "text": "A2",
+   "x": -67,
+   "y": 10,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -90,
+    20,
+    -70,
+    20
+   ]
+  },
+  {
+   "text": "A3",
+   "x": -67,
+   "y": 20,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -90,
+    30,
+    -70,
+    30
+   ]
+  },
+  {
+   "text": "A4/SDA",
+   "x": -67,
+   "y": 30,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -90,
+    40,
+    -70,
+    40
+   ]
+  },
+  {
+   "text": "A5/SCL",
+   "x": -67,
+   "y": 40,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    90,
+    -90,
+    70,
+    -90
+   ]
+  },
+  {
+   "text": "AREF",
+   "x": 67,
+   "y": -90,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    90,
+    -80,
+    70,
+    -80
+   ]
+  },
+  {
+   "text": "GND",
+   "x": 67,
+   "y": -80,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    90,
+    -70,
+    70,
+    -70
+   ]
+  },
+  {
+   "text": "D13",
+   "x": 67,
+   "y": -70,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    90,
+    -60,
+    70,
+    -60
+   ]
+  },
+  {
+   "text": "D12",
+   "x": 67,
+   "y": -60,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    90,
+    -50,
+    70,
+    -50
+   ]
+  },
+  {
+   "text": "~D11",
+   "x": 67,
+   "y": -50,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    90,
+    -40,
+    70,
+    -40
+   ]
+  },
+  {
+   "text": "~D10",
+   "x": 67,
+   "y": -40,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    90,
+    -30,
+    70,
+    -30
+   ]
+  },
+  {
+   "text": "~D9",
+   "x": 67,
+   "y": -30,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    90,
+    -20,
+    70,
+    -20
+   ]
+  },
+  {
+   "text": "D8",
+   "x": 67,
+   "y": -20,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    90,
+    0,
+    70,
+    0
+   ]
+  },
+  {
+   "text": "D7",
+   "x": 67,
+   "y": 0,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    90,
+    10,
+    70,
+    10
+   ]
+  },
+  {
+   "text": "~D6",
+   "x": 67,
+   "y": 10,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    90,
+    20,
+    70,
+    20
+   ]
+  },
+  {
+   "text": "~D5",
+   "x": 67,
+   "y": 20,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    90,
+    30,
+    70,
+    30
+   ]
+  },
+  {
+   "text": "D4",
+   "x": 67,
+   "y": 30,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    90,
+    40,
+    70,
+    40
+   ]
+  },
+  {
+   "text": "~D3",
+   "x": 67,
+   "y": 40,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    90,
+    50,
+    70,
+    50
+   ]
+  },
+  {
+   "text": "D2",
+   "x": 67,
+   "y": 50,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    90,
+    60,
+    70,
+    60
+   ]
+  },
+  {
+   "text": "D1/TX",
+   "x": 67,
+   "y": 60,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    90,
+    70,
+    70,
+    70
+   ]
+  },
+  {
+   "text": "D0/RX",
+   "x": 67,
+   "y": 70,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  }
+ ],
+ "model": {
+  "internal_nodes": [
+   "v5",
+   "v3",
+   "la"
+  ],
+  "elements": [
+   {
+    "kind": "MCU",
+    "name": "CPU",
+    "nodes": [
+     "D0",
+     "D1",
+     "D2",
+     "D3",
+     "D4",
+     "D5",
+     "D6",
+     "D7",
+     "D8",
+     "D9",
+     "D10",
+     "D11",
+     "D12",
+     "D13",
+     "A0",
+     "A1",
+     "A2",
+     "A3",
+     "A4",
+     "A5"
+    ],
+    "params": {
+     "core": "arduino_uno_r4",
+     "firmware": "{firmware}",
+     "VDD": "5"
+    }
+   },
+   {
+    "kind": "V",
+    "name": "VUSB",
+    "nodes": [
+     "v5",
+     "0"
+    ],
+    "params": {
+     "wave": {
+      "type": "dc",
+      "value": "5"
+     }
+    }
+   },
+   {
+    "kind": "R",
+    "name": "R5V",
+    "nodes": [
+     "v5",
+     "5V"
+    ],
+    "params": {
+     "R": "0.2"
+    }
+   },
+   {
+    "kind": "V",
+    "name": "VREG",
+    "nodes": [
+     "v3",
+     "0"
+    ],
+    "params": {
+     "wave": {
+      "type": "dc",
+      "value": "3.3"
+     }
+    }
+   },
+   {
+    "kind": "R",
+    "name": "R3V3",
+    "nodes": [
+     "v3",
+     "3V3"
+    ],
+    "params": {
+     "R": "0.3"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RIOREF",
+    "nodes": [
+     "5V",
+     "IOREF"
+    ],
+    "params": {
+     "R": "1"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RRESET",
+    "nodes": [
+     "5V",
+     "RESET"
+    ],
+    "params": {
+     "R": "10k"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RAREF",
+    "nodes": [
+     "5V",
+     "AREF"
+    ],
+    "params": {
+     "R": "100k"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RVIN",
+    "nodes": [
+     "VIN",
+     "0"
+    ],
+    "params": {
+     "R": "1000k"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RGND1",
+    "nodes": [
+     "GND1",
+     "0"
+    ],
+    "params": {
+     "R": "1m"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RGND2",
+    "nodes": [
+     "GND2",
+     "0"
+    ],
+    "params": {
+     "R": "1m"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RGND3",
+    "nodes": [
+     "GND3",
+     "0"
+    ],
+    "params": {
+     "R": "1m"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RLED",
+    "nodes": [
+     "D13",
+     "la"
+    ],
+    "params": {
+     "R": "1k"
+    }
+   },
+   {
+    "kind": "D",
+    "name": "DLED",
+    "nodes": [
+     "la",
+     "0"
+    ],
+    "params": {
+     "IS": "0.002/exp(1.9/(2*0.025852))",
+     "N": "2"
+    }
+   }
+  ]
+ },
+ "display": [
+  {
+   "type": "mcu_status",
+   "x": 0,
+   "y": -128
+  },
+  {
+   "type": "terminal"
+  },
+  {
+   "type": "glow",
+   "element": "DLED",
+   "full": "0.003",
+   "color": "#ffb12e",
+   "group": "led"
+  }
+ ]
+}

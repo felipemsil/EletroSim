@@ -1,0 +1,932 @@
+{
+ "id": "esp32_devkit",
+ "name": "ESP32 DevKit (modo Arduino)",
+ "category": "Microcontroladores",
+ "prefix": "U",
+ "description": "Placa ESP32 DevKit V1 (30 pinos). O sketch .ino roda no modo Arduino do EletroSim: um interpretador do C/C++ do Arduino com pinMode, digitalWrite/Read, analogRead (12 bits), analogWrite e ledcSetup/ledcAttachPin/ledcWrite (PWM), dacWrite (GPIO25 e GPIO26), delay, millis, attachInterrupt, Serial e Serial.printf (terminal), Servo (ESP32Servo) e LiquidCrystal. Sem WiFi, Bluetooth e as tarefas do FreeRTOS. Não é a emulação do chip: bibliotecas fora dessa lista, ponteiros e classes próprias ainda não funcionam. Já vem alimentada pelo USB e tem o LED azul no GPIO2.",
+ "keywords": [
+  "esp32",
+  "espressif",
+  "devkit",
+  "ino",
+  "arduino",
+  "microcontrolador"
+ ],
+ "datasheet": "https://www.espressif.com/en/products/devkits/esp32-devkitc",
+ "parameters": [
+  {
+   "name": "firmware",
+   "label": "Sketch (.ino)",
+   "type": "file",
+   "default": "",
+   "description": "O sketch do Arduino (.ino); roda no modo Arduino do EletroSim",
+   "show": true
+  }
+ ],
+ "pins": [
+  {
+   "name": "EN",
+   "x": -80,
+   "y": -80,
+   "optional": true
+  },
+  {
+   "name": "GPIO36",
+   "x": -80,
+   "y": -70,
+   "optional": true
+  },
+  {
+   "name": "GPIO39",
+   "x": -80,
+   "y": -60,
+   "optional": true
+  },
+  {
+   "name": "GPIO34",
+   "x": -80,
+   "y": -50,
+   "optional": true
+  },
+  {
+   "name": "GPIO35",
+   "x": -80,
+   "y": -40,
+   "optional": true
+  },
+  {
+   "name": "GPIO32",
+   "x": -80,
+   "y": -30,
+   "optional": true
+  },
+  {
+   "name": "GPIO33",
+   "x": -80,
+   "y": -20,
+   "optional": true
+  },
+  {
+   "name": "GPIO25",
+   "x": -80,
+   "y": -10,
+   "optional": true
+  },
+  {
+   "name": "GPIO26",
+   "x": -80,
+   "y": 0,
+   "optional": true
+  },
+  {
+   "name": "GPIO27",
+   "x": -80,
+   "y": 10,
+   "optional": true
+  },
+  {
+   "name": "GPIO14",
+   "x": -80,
+   "y": 20,
+   "optional": true
+  },
+  {
+   "name": "GPIO12",
+   "x": -80,
+   "y": 30,
+   "optional": true
+  },
+  {
+   "name": "GPIO13",
+   "x": -80,
+   "y": 40,
+   "optional": true
+  },
+  {
+   "name": "GND1",
+   "x": -80,
+   "y": 50,
+   "optional": true
+  },
+  {
+   "name": "VIN",
+   "x": -80,
+   "y": 60,
+   "optional": true
+  },
+  {
+   "name": "GPIO23",
+   "x": 80,
+   "y": -80,
+   "optional": true
+  },
+  {
+   "name": "GPIO22",
+   "x": 80,
+   "y": -70,
+   "optional": true
+  },
+  {
+   "name": "GPIO1",
+   "x": 80,
+   "y": -60,
+   "optional": true
+  },
+  {
+   "name": "GPIO3",
+   "x": 80,
+   "y": -50,
+   "optional": true
+  },
+  {
+   "name": "GPIO21",
+   "x": 80,
+   "y": -40,
+   "optional": true
+  },
+  {
+   "name": "GPIO19",
+   "x": 80,
+   "y": -30,
+   "optional": true
+  },
+  {
+   "name": "GPIO18",
+   "x": 80,
+   "y": -20,
+   "optional": true
+  },
+  {
+   "name": "GPIO5",
+   "x": 80,
+   "y": -10,
+   "optional": true
+  },
+  {
+   "name": "GPIO17",
+   "x": 80,
+   "y": 0,
+   "optional": true
+  },
+  {
+   "name": "GPIO16",
+   "x": 80,
+   "y": 10,
+   "optional": true
+  },
+  {
+   "name": "GPIO4",
+   "x": 80,
+   "y": 20,
+   "optional": true
+  },
+  {
+   "name": "GPIO2",
+   "x": 80,
+   "y": 30,
+   "optional": true
+  },
+  {
+   "name": "GPIO15",
+   "x": 80,
+   "y": 40,
+   "optional": true
+  },
+  {
+   "name": "GND2",
+   "x": 80,
+   "y": 50,
+   "optional": true
+  },
+  {
+   "name": "3V3",
+   "x": 80,
+   "y": 60,
+   "optional": true
+  }
+ ],
+ "symbol": [
+  {
+   "rect": [
+    -60,
+    -90,
+    120,
+    170
+   ],
+   "fill": "#1d1d1f",
+   "color": "#0b2a3a"
+  },
+  {
+   "rect": [
+    -16,
+    -102,
+    32,
+    16
+   ],
+   "fill": "#b9bcc2",
+   "color": "#7d8087"
+  },
+  {
+   "rect": [
+    -20,
+    -20,
+    40,
+    34
+   ],
+   "fill": "#202226",
+   "color": "#111"
+  },
+  {
+   "text": "ESP32",
+   "x": 0,
+   "y": -3,
+   "size": 5.5,
+   "color": "#d8d8d8"
+  },
+  {
+   "text": "ESP32 DevKit",
+   "x": 0,
+   "y": 30,
+   "size": 7,
+   "color": "#ffffff"
+  },
+  {
+   "rect": [
+    30,
+    -84,
+    10,
+    6
+   ],
+   "fill": "#3a3a3a",
+   "glow": "led"
+  },
+  {
+   "text": "L",
+   "x": 22,
+   "y": -81,
+   "size": 4.5,
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -80,
+    -80,
+    -60,
+    -80
+   ]
+  },
+  {
+   "text": "EN",
+   "x": -57,
+   "y": -80,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -80,
+    -70,
+    -60,
+    -70
+   ]
+  },
+  {
+   "text": "VP",
+   "x": -57,
+   "y": -70,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -80,
+    -60,
+    -60,
+    -60
+   ]
+  },
+  {
+   "text": "VN",
+   "x": -57,
+   "y": -60,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -80,
+    -50,
+    -60,
+    -50
+   ]
+  },
+  {
+   "text": "D34",
+   "x": -57,
+   "y": -50,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -80,
+    -40,
+    -60,
+    -40
+   ]
+  },
+  {
+   "text": "D35",
+   "x": -57,
+   "y": -40,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -80,
+    -30,
+    -60,
+    -30
+   ]
+  },
+  {
+   "text": "D32",
+   "x": -57,
+   "y": -30,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -80,
+    -20,
+    -60,
+    -20
+   ]
+  },
+  {
+   "text": "D33",
+   "x": -57,
+   "y": -20,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -80,
+    -10,
+    -60,
+    -10
+   ]
+  },
+  {
+   "text": "D25",
+   "x": -57,
+   "y": -10,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -80,
+    0,
+    -60,
+    0
+   ]
+  },
+  {
+   "text": "D26",
+   "x": -57,
+   "y": 0,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -80,
+    10,
+    -60,
+    10
+   ]
+  },
+  {
+   "text": "D27",
+   "x": -57,
+   "y": 10,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -80,
+    20,
+    -60,
+    20
+   ]
+  },
+  {
+   "text": "D14",
+   "x": -57,
+   "y": 20,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -80,
+    30,
+    -60,
+    30
+   ]
+  },
+  {
+   "text": "D12",
+   "x": -57,
+   "y": 30,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -80,
+    40,
+    -60,
+    40
+   ]
+  },
+  {
+   "text": "D13",
+   "x": -57,
+   "y": 40,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -80,
+    50,
+    -60,
+    50
+   ]
+  },
+  {
+   "text": "GND",
+   "x": -57,
+   "y": 50,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    -80,
+    60,
+    -60,
+    60
+   ]
+  },
+  {
+   "text": "VIN",
+   "x": -57,
+   "y": 60,
+   "size": 5,
+   "align": "left",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    80,
+    -80,
+    60,
+    -80
+   ]
+  },
+  {
+   "text": "D23",
+   "x": 57,
+   "y": -80,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    80,
+    -70,
+    60,
+    -70
+   ]
+  },
+  {
+   "text": "D22",
+   "x": 57,
+   "y": -70,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    80,
+    -60,
+    60,
+    -60
+   ]
+  },
+  {
+   "text": "TX0",
+   "x": 57,
+   "y": -60,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    80,
+    -50,
+    60,
+    -50
+   ]
+  },
+  {
+   "text": "RX0",
+   "x": 57,
+   "y": -50,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    80,
+    -40,
+    60,
+    -40
+   ]
+  },
+  {
+   "text": "D21",
+   "x": 57,
+   "y": -40,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    80,
+    -30,
+    60,
+    -30
+   ]
+  },
+  {
+   "text": "D19",
+   "x": 57,
+   "y": -30,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    80,
+    -20,
+    60,
+    -20
+   ]
+  },
+  {
+   "text": "D18",
+   "x": 57,
+   "y": -20,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    80,
+    -10,
+    60,
+    -10
+   ]
+  },
+  {
+   "text": "D5",
+   "x": 57,
+   "y": -10,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    80,
+    0,
+    60,
+    0
+   ]
+  },
+  {
+   "text": "TX2",
+   "x": 57,
+   "y": 0,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    80,
+    10,
+    60,
+    10
+   ]
+  },
+  {
+   "text": "RX2",
+   "x": 57,
+   "y": 10,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    80,
+    20,
+    60,
+    20
+   ]
+  },
+  {
+   "text": "D4",
+   "x": 57,
+   "y": 20,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    80,
+    30,
+    60,
+    30
+   ]
+  },
+  {
+   "text": "D2",
+   "x": 57,
+   "y": 30,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    80,
+    40,
+    60,
+    40
+   ]
+  },
+  {
+   "text": "D15",
+   "x": 57,
+   "y": 40,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    80,
+    50,
+    60,
+    50
+   ]
+  },
+  {
+   "text": "GND",
+   "x": 57,
+   "y": 50,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  },
+  {
+   "line": [
+    80,
+    60,
+    60,
+    60
+   ]
+  },
+  {
+   "text": "3V3",
+   "x": 57,
+   "y": 60,
+   "size": 5,
+   "align": "right",
+   "color": "#ffffff"
+  }
+ ],
+ "model": {
+  "internal_nodes": [
+   "v5",
+   "v3",
+   "g0",
+   "la"
+  ],
+  "elements": [
+   {
+    "kind": "MCU",
+    "name": "CPU",
+    "nodes": [
+     "g0",
+     "GPIO1",
+     "GPIO2",
+     "GPIO3",
+     "GPIO4",
+     "GPIO5",
+     "GPIO12",
+     "GPIO13",
+     "GPIO14",
+     "GPIO15",
+     "GPIO16",
+     "GPIO17",
+     "GPIO18",
+     "GPIO19",
+     "GPIO21",
+     "GPIO22",
+     "GPIO23",
+     "GPIO25",
+     "GPIO26",
+     "GPIO27",
+     "GPIO32",
+     "GPIO33",
+     "GPIO34",
+     "GPIO35",
+     "GPIO36",
+     "GPIO39"
+    ],
+    "params": {
+     "core": "esp32_devkit",
+     "firmware": "{firmware}",
+     "VDD": "3.3"
+    }
+   },
+   {
+    "kind": "V",
+    "name": "VUSB",
+    "nodes": [
+     "v5",
+     "0"
+    ],
+    "params": {
+     "wave": {
+      "type": "dc",
+      "value": "5"
+     }
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RVIN",
+    "nodes": [
+     "v5",
+     "VIN"
+    ],
+    "params": {
+     "R": "0.5"
+    }
+   },
+   {
+    "kind": "V",
+    "name": "VREG",
+    "nodes": [
+     "v3",
+     "0"
+    ],
+    "params": {
+     "wave": {
+      "type": "dc",
+      "value": "3.3"
+     }
+    }
+   },
+   {
+    "kind": "R",
+    "name": "R3V3",
+    "nodes": [
+     "v3",
+     "3V3"
+    ],
+    "params": {
+     "R": "0.2"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "REN",
+    "nodes": [
+     "3V3",
+     "EN"
+    ],
+    "params": {
+     "R": "10k"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RBOOT",
+    "nodes": [
+     "3V3",
+     "g0"
+    ],
+    "params": {
+     "R": "10k"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RGND1",
+    "nodes": [
+     "GND1",
+     "0"
+    ],
+    "params": {
+     "R": "1m"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RGND2",
+    "nodes": [
+     "GND2",
+     "0"
+    ],
+    "params": {
+     "R": "1m"
+    }
+   },
+   {
+    "kind": "R",
+    "name": "RLED",
+    "nodes": [
+     "GPIO2",
+     "la"
+    ],
+    "params": {
+     "R": "1k"
+    }
+   },
+   {
+    "kind": "D",
+    "name": "DLED",
+    "nodes": [
+     "la",
+     "0"
+    ],
+    "params": {
+     "IS": "0.002/exp(1.9/(2*0.025852))",
+     "N": "2"
+    }
+   }
+  ]
+ },
+ "display": [
+  {
+   "type": "mcu_status",
+   "x": 0,
+   "y": -118
+  },
+  {
+   "type": "terminal"
+  },
+  {
+   "type": "glow",
+   "element": "DLED",
+   "full": "0.003",
+   "color": "#4f9dff",
+   "group": "led"
+  }
+ ]
+}

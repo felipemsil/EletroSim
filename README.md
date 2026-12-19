@@ -2,7 +2,7 @@
 
 # EletroSim
 
-Simulador de circuitos eletrônicos para Windows, de código aberto, escrito em Rust com [egui/eframe](https://github.com/emilk/egui). Você monta o esquema, aperta F5 e o circuito funciona na tela: chaves e botões respondem ao clique, LEDs acendem, os fios mostram a tensão em cores, e o seu firmware roda de verdade num PIC18F4550, num PIC16F877A ou num Raspberry Pi Pico.
+Simulador de circuitos eletrônicos para Windows, de código aberto, escrito em Rust com [egui/eframe](https://github.com/emilk/egui). Você monta o esquema, aperta F5 e o circuito funciona na tela: chaves e botões respondem ao clique, LEDs acendem, os fios mostram a tensão em cores, e o seu firmware roda de verdade num PIC18F4550, num PIC16F877A ou num Raspberry Pi Pico. O sketch de um Arduino Uno R4 ou de um ESP32 roda no modo Arduino.
 
 É a reescrita em Rust da versão original do EletroSim em Python, com o mesmo formato de esquema `.esim`.
 
@@ -13,7 +13,8 @@ Simulador de circuitos eletrônicos para Windows, de código aberto, escrito em 
 - **Simulação interativa em tempo real (F5):** clique nas chaves, segure os botões, gire os potenciômetros (botão direito diminui). Os fios ficam vermelhos com tensão positiva e azuis com negativa.
 - **Microcontroladores PIC18F4550 e PIC16F877A** emulados instrução por instrução, com GPIO, timers, ADC de 10 bits, PWM (CCP1/CCP2), EUSART, EEPROM e interrupções. Carregam o `.hex` (Intel HEX) do seu compilador, ou um `.c`, que o EletroSim compila sozinho com o MPLAB XC8 se estiver instalado.
 - **Raspberry Pi Pico (RP2040)** com os dois núcleos Cortex-M0+ a 125 MHz. Roda o `.uf2` do Pico SDK ou da IDE do Arduino, com GPIO, interrupções, timer, UART, ADC de 12 bits, PWM, divisor, FIFO entre núcleos, DMA e as funções da ROM (memória, flash e ponto flutuante). Sem PIO, USB, I2C e SPI de verdade por enquanto.
-- **Integração com a Alpha IDE** (e qualquer outra IDE): `eletrosim carregar firmware.uf2` manda o firmware para o esquema aberto e a simulação reinicia sozinha quando o arquivo é recompilado. Detalhes em [`docs/INTEGRACAO_ALPHA_IDE.md`](docs/INTEGRACAO_ALPHA_IDE.md).
+- **Arduino Uno R4 e ESP32 no modo Arduino:** o sketch `.ino` roda direto, sem compilador, com `digitalWrite`, `analogRead`, `analogWrite`, `delay`, `millis`, interrupções, `Serial`, `Servo` e `LiquidCrystal` ligados aos pinos da placa. A lista completa está em [`docs/MODO_ARDUINO.md`](docs/MODO_ARDUINO.md).
+- **Integração com a Alpha IDE** (e qualquer outra IDE): `eletrosim carregar firmware.uf2` (ou `.hex`, `.ino`) manda o firmware para o esquema aberto e a simulação reinicia sozinha quando o arquivo é recompilado. Detalhes em [`docs/INTEGRACAO_ALPHA_IDE.md`](docs/INTEGRACAO_ALPHA_IDE.md).
 - **Lógica digital:** portas AND, OR, NAND, NOR, XOR, XNOR, NOT e buffer, latch SR, flip-flops D, JK e T, contador binário de 4 bits e os CIs 74HC00, 74HC04, 74HC08, 74HC32, 74HC74, 74HC86 e CD4511, misturáveis com o resto do circuito.
 - **Analógicos e potência:** LM358, LM324, LM393, UA741, NE555, reguladores 7805, LM317 e TL431, BC337, 2N2222, TIP120, IRFZ44N, 1N5819, ponte retificadora, optoacoplador PC817 e transformador.
 - **Sensores e entradas:** LDR, NTC 10k, LM35, botão NF, fim de curso e teclado matricial 4×4 (clicável).
@@ -22,7 +23,7 @@ Simulador de circuitos eletrônicos para Windows, de código aberto, escrito em 
 - **Análises:** ponto de operação (F8), transiente com gráfico e exportação CSV (F9), verificação elétrica (F7) e lista de materiais.
 - **Motor de simulação** próprio (análise nodal modificada com Newton-Raphson, integração trapezoidal e estratégias de convergência) para resistores, capacitores, indutores, fontes, diodos, LEDs, transistores BJT e MOSFET, amplificador operacional, relés e chaves.
 - **Exportar netlist SPICE** (`.cir`) para conferir em outro simulador.
-- **13 exemplos** prontos, do divisor de tensão ao PIC com LCD, ao PIC16F877A com ADC e ao Raspberry Pi Pico com servo e PWM, no menu ☰ › Ver exemplos.
+- **15 exemplos** prontos, do divisor de tensão ao PIC com LCD, ao Raspberry Pi Pico com servo e PWM, ao Arduino Uno R4 com LCD e servo e ao ESP32 com PWM e DAC, no menu ☰ › Ver exemplos.
 
 ## Atalhos principais
 

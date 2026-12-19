@@ -32,6 +32,31 @@ pub struct Mcu {
     deliveries: Vec<(usize, usize, u8)>,
 }
 
+/// Lê o sketch (.ino) do modo Arduino.
+fn load_sketch(path: &str) -> Result<(Firmware, String), String> {
+    let p = std::path::PathBuf::from(path.trim());
+    if path.trim().is_empty() {
+        return Err("nenhum firmware escolhido".into());
+    }
+    let ext = p
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("")
+        .to_lowercase();
+    if !matches!(ext.as_str(), "ino" | "cpp" | "c") {
+        return Err("no modo Arduino o firmware é o sketch .ino".into());
+    }
+    let src = std::fs::read(&p).map_err(|e| format!("{}: {e}", p.display()))?;
+    let f = Firmware {
+        data: Default::default(),
+        path: p.clone(),
+        hex_path: p,
+        xtal: None,
+        compiled: true,
+    };
+    Ok((f, String::from_utf8_lossy(&src).to_string()))
+}
+
 impl Mcu {
     pub fn new(name: String, idx: Vec<i32>, params: Params) -> Result<Self, String> {
         let core_id = params
@@ -55,9 +80,21 @@ impl Mcu {
             "rp2040" => "RP2040",
             _ => "18F4550",
         };
-        let (firmware, error) = match load_firmware(&fw_path, chip) {
-            Ok(f) => (Some(f), String::new()),
-            Err(e) => (None, e),
+        let is_arduino = matches!(core_id.as_str(), "arduino_uno_r4" | "esp32_devkit");
+        let mut sketch_src = None;
+        let (firmware, error) = if is_arduino {
+            match load_sketch(&fw_path) {
+                Ok((f, src)) => {
+                    sketch_src = Some(src);
+                    (Some(f), String::new())
+                }
+                Err(e) => (None, e),
+            }
+        } else {
+            match load_firmware(&fw_path, chip) {
+                Ok(f) => (Some(f), String::new()),
+                Err(e) => (None, e),
+            }
         };
         let fosc_txt = match params.get("fosc") {
             // sem mudar a caixa: "20M" é mega e "20m" seria mili
@@ -79,7 +116,13 @@ impl Mcu {
         };
         let mut core = Core::new(&core_id, fosc, vdd)
             .ok_or_else(|| format!("{name}: microcontrolador desconhecido {core_id:?}"))?;
-        if let Some(f) = &firmware {
+        let (mut firmware, mut error) = (firmware, error);
+        if let (Core::Arduino(a), Some(src)) = (&mut core, &sketch_src) {
+            if let Err(e) = a.load_source(src) {
+                error = e;
+                firmware = None;
+            }
+        } else if let Some(f) = &firmware {
             core.load_bytes(&f.data);
         }
         let pins = crate::mcu::core_pins(&core_id).unwrap_or_default();

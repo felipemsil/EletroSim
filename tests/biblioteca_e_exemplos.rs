@@ -31,7 +31,7 @@ fn todos_exemplos() -> Vec<PathBuf> {
         .filter(|p| p.extension().is_some_and(|e| e == "esim"))
         .collect();
     v.sort();
-    assert_eq!(v.len(), 13);
+    assert_eq!(v.len(), 15);
     v
 }
 
@@ -444,4 +444,75 @@ fn exemplo_pico_adc_pwm_servo_e_dois_nucleos() {
         .and_then(|e| e.as_any().downcast_ref::<eletrosim::sim::extra::Servo>())
         .map(|s| s.angle);
     assert!(a.is_some_and(|a| (a - 90.0).abs() < 3.0), "{a:?}");
+}
+
+#[test]
+fn exemplo_arduino_uno_lcd_servo() {
+    let mut sim = sim_exemplo("14_arduino_uno_lcd_servo.esim", &[]);
+    let mut uart = Vec::new();
+    for _ in 0..600 {
+        sim.step(1e-3, Method::Trap).unwrap();
+        uart.extend(mcu(&mut sim, "U1.CPU").core.uart_drain());
+    }
+    let text = String::from_utf8_lossy(&uart).to_string();
+    assert!(
+        mcu(&mut sim, "U1.CPU").error.is_empty(),
+        "{}",
+        mcu(&mut sim, "U1.CPU").error
+    );
+    assert!(text.contains("Uno R4 pronto"), "{text}");
+    // potenciômetro no meio: quase 2,5 V (o 5 V da placa cai um pouco) → 511 → 89°
+    assert!(text.contains("A0 = 511  servo = 89"), "{text}");
+    let lcd = sim
+        .element("LCD1.LCD")
+        .unwrap()
+        .as_any()
+        .downcast_ref::<Lcd>()
+        .unwrap();
+    let t = lcd.text();
+    assert_eq!(t[0].trim(), "EletroSim R4");
+    assert_eq!(t[1].trim(), "Servo: 89 graus");
+    let t_end = sim.t + 0.045;
+    sim.advance_to(t_end, 20e-6, Method::Trap).unwrap();
+    let a = sim
+        .element("M1.S")
+        .and_then(|e| e.as_any().downcast_ref::<eletrosim::sim::extra::Servo>())
+        .map(|s| s.angle)
+        .unwrap();
+    // Servo.write(89) dá 1462 µs (544 a 2400 µs), que o servo do EletroSim lê como 83°
+    assert!((a - 83.0).abs() < 3.0, "{a}");
+}
+
+#[test]
+fn exemplo_esp32_pwm_dac_e_botao() {
+    let mut sim = sim_exemplo("15_esp32_pwm_dac.esim", &[]);
+    let mut uart = Vec::new();
+    let mut led_on = 0;
+    for k in 0..1500 {
+        sim.step(1e-3, Method::Trap).unwrap();
+        uart.extend(mcu(&mut sim, "U1.CPU").core.uart_drain());
+        if sim.current("LED1.D").unwrap() > 1e-3 {
+            led_on += 1;
+        }
+        if k == 300 {
+            sim.set_param("SW1.S", "closed", json!(1)).unwrap();
+        }
+        if k == 320 {
+            sim.set_param("SW1.S", "closed", json!(0)).unwrap();
+        }
+    }
+    let text = String::from_utf8_lossy(&uart).to_string();
+    assert!(
+        mcu(&mut sim, "U1.CPU").error.is_empty(),
+        "{}",
+        mcu(&mut sim, "U1.CPU").error
+    );
+    assert!(text.starts_with("ESP32 pronto\r\n"), "{text}");
+    assert!(text.contains("botao: LED azul aceso"), "{text}");
+    assert!(text.contains("pot = 2047 (1.65 V)"), "{text}");
+    // DAC: 2047/16 = 127 → 127/255 de 3,3 V
+    let v = sim.voltage("DAC").expect("nó DAC");
+    assert!((v - 127.0 / 255.0 * 3.3).abs() < 0.05, "{v}");
+    assert!(led_on > 100 && led_on < 1400, "{led_on}");
+    assert!(sim.current("U1.DLED").unwrap() > 1e-3, "LED azul apagado");
 }

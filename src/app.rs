@@ -1019,9 +1019,9 @@ impl App {
                     .extension()
                     .map(|e| e.to_string_lossy().to_lowercase())
                     .unwrap_or_default();
-                if !["hex", "c", "uf2", "elf", "bin"].contains(&ext.as_str()) {
+                if !["hex", "c", "uf2", "elf", "bin", "ino"].contains(&ext.as_str()) {
                     return err(format!(
-                        "o EletroSim ainda não simula arquivos .{ext}; mande um .hex ou .c (PIC) ou um .uf2 (Raspberry Pi Pico)"
+                        "o EletroSim ainda não simula arquivos .{ext}; mande um .hex ou .c (PIC), um .uf2 (Raspberry Pi Pico) ou um .ino (Uno R4 e ESP32)"
                     ));
                 }
                 if let Some(esq) = body
@@ -1080,10 +1080,10 @@ impl App {
                     .map(|m| m.1.clone())
                     .unwrap_or_default();
                 let core = self.part_core(&part);
-                let accepted: &[&str] = if core == "rp2040" {
-                    &["uf2", "elf", "bin"]
-                } else {
-                    &["hex", "c"]
+                let accepted: &[&str] = match core.as_str() {
+                    "rp2040" => &["uf2", "elf", "bin"],
+                    "arduino_uno_r4" | "esp32_devkit" => &["ino"],
+                    _ => &["hex", "c"],
                 };
                 if !accepted.contains(&ext.as_str()) {
                     return err(format!(
@@ -2323,12 +2323,12 @@ impl App {
                                     );
                                     if ui
                                         .small_button("…")
-                                        .on_hover_text("Escolher o firmware (.hex ou .c para o PIC, .uf2 para o Pico)")
+                                        .on_hover_text("Escolher o firmware (.hex ou .c para o PIC, .uf2 para o Pico, .ino para o Uno R4 e o ESP32)")
                                         .clicked()
                                     {
                                         let mut dlg = rfd::FileDialog::new()
                                             .set_title("Escolher firmware")
-                                            .add_filter("Firmware", &["hex", "c", "uf2", "elf", "bin"])
+                                            .add_filter("Firmware", &["hex", "c", "uf2", "elf", "bin", "ino"])
                                             .add_filter("Todos os arquivos", &["*"]);
                                         if let Some(dir) = &d.sch.base_dir {
                                             dlg = dlg.set_directory(dir);

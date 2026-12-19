@@ -1,0 +1,461 @@
+{
+ "format": "eletrosim",
+ "version": 1,
+ "settings": {
+  "title": "Arduino Uno R4: LCD, servo e potenciômetro",
+  "description": "Modo Arduino: o sketch .ino gira o servo conforme o potenciômetro no A0, mostra o ângulo no LCD 16x2 e na serial e pisca o LED L"
+ },
+ "instances": [
+  {
+   "ref": "U1",
+   "part": "arduino_uno_r4",
+   "x": 0,
+   "y": 0,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "firmware": "firmware/uno_r4_lcd_servo.ino"
+   }
+  },
+  {
+   "ref": "LBL1",
+   "part": "rotulo",
+   "x": -130,
+   "y": -60,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "5V"
+   }
+  },
+  {
+   "ref": "GND1",
+   "part": "terra",
+   "x": -160,
+   "y": -40,
+   "rotation": 0,
+   "mirror": false,
+   "params": {}
+  },
+  {
+   "ref": "LBL2",
+   "part": "rotulo",
+   "x": -130,
+   "y": -10,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "POT"
+   }
+  },
+  {
+   "ref": "LCD1",
+   "part": "lcd_16x2",
+   "x": 330,
+   "y": -160,
+   "rotation": 0,
+   "mirror": false,
+   "params": {}
+  },
+  {
+   "ref": "GND2",
+   "part": "terra",
+   "x": 280,
+   "y": -90,
+   "rotation": 0,
+   "mirror": false,
+   "params": {}
+  },
+  {
+   "ref": "LBL3",
+   "part": "rotulo",
+   "x": 240,
+   "y": -100,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "5V"
+   }
+  },
+  {
+   "ref": "LBL4",
+   "part": "rotulo",
+   "x": 130,
+   "y": -30,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "SERVO"
+   }
+  },
+  {
+   "ref": "M1",
+   "part": "servo",
+   "x": 300,
+   "y": 120,
+   "rotation": 0,
+   "mirror": false,
+   "params": {}
+  },
+  {
+   "ref": "LBL5",
+   "part": "rotulo",
+   "x": 230,
+   "y": 120,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "SERVO"
+   }
+  },
+  {
+   "ref": "LBL6",
+   "part": "rotulo",
+   "x": 300,
+   "y": 70,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "5V"
+   }
+  },
+  {
+   "ref": "GND3",
+   "part": "terra",
+   "x": 300,
+   "y": 180,
+   "rotation": 0,
+   "mirror": false,
+   "params": {}
+  },
+  {
+   "ref": "RV1",
+   "part": "potenciometro",
+   "x": -220,
+   "y": -90,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "R": "10k",
+    "pos": "0.5"
+   }
+  },
+  {
+   "ref": "LBL7",
+   "part": "rotulo",
+   "x": -280,
+   "y": -90,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "5V"
+   }
+  },
+  {
+   "ref": "GND4",
+   "part": "terra",
+   "x": -170,
+   "y": -70,
+   "rotation": 0,
+   "mirror": false,
+   "params": {}
+  },
+  {
+   "ref": "LBL8",
+   "part": "rotulo",
+   "x": -220,
+   "y": -130,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "POT"
+   }
+  }
+ ],
+ "wires": [
+  {
+   "points": [
+    [
+     -90,
+     -60
+    ],
+    [
+     -130,
+     -60
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     -90,
+     -50
+    ],
+    [
+     -160,
+     -50
+    ],
+    [
+     -160,
+     -40
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     -90,
+     -10
+    ],
+    [
+     -130,
+     -10
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     90,
+     -60
+    ],
+    [
+     290,
+     -60
+    ],
+    [
+     290,
+     -120
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     90,
+     -50
+    ],
+    [
+     310,
+     -50
+    ],
+    [
+     310,
+     -120
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     90,
+     20
+    ],
+    [
+     360,
+     20
+    ],
+    [
+     360,
+     -120
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     90,
+     30
+    ],
+    [
+     370,
+     30
+    ],
+    [
+     370,
+     -120
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     90,
+     40
+    ],
+    [
+     380,
+     40
+    ],
+    [
+     380,
+     -120
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     90,
+     50
+    ],
+    [
+     390,
+     50
+    ],
+    [
+     390,
+     -120
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     260,
+     -120
+    ],
+    [
+     260,
+     -90
+    ],
+    [
+     280,
+     -90
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     280,
+     -120
+    ],
+    [
+     280,
+     -90
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     300,
+     -120
+    ],
+    [
+     300,
+     -90
+    ],
+    [
+     280,
+     -90
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     270,
+     -120
+    ],
+    [
+     270,
+     -100
+    ],
+    [
+     240,
+     -100
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     90,
+     -30
+    ],
+    [
+     130,
+     -30
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     260,
+     120
+    ],
+    [
+     230,
+     120
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     300,
+     80
+    ],
+    [
+     300,
+     70
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     300,
+     160
+    ],
+    [
+     300,
+     180
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     -250,
+     -90
+    ],
+    [
+     -280,
+     -90
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     -190,
+     -90
+    ],
+    [
+     -170,
+     -90
+    ],
+    [
+     -170,
+     -70
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     -220,
+     -110
+    ],
+    [
+     -220,
+     -130
+    ]
+   ]
+  }
+ ]
+}

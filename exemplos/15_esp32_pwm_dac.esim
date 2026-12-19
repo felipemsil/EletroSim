@@ -1,0 +1,369 @@
+{
+ "format": "eletrosim",
+ "version": 1,
+ "settings": {
+  "title": "ESP32: PWM, DAC e botão com interrupção",
+  "description": "Modo Arduino: o LED do GPIO18 acende e apaga com PWM, o potenciômetro no GPIO34 define a tensão do DAC no GPIO25 (voltímetro) e o botão no GPIO4 liga o LED azul"
+ },
+ "instances": [
+  {
+   "ref": "U1",
+   "part": "esp32_devkit",
+   "x": 0,
+   "y": 0,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "firmware": "firmware/esp32_pwm_dac.ino"
+   }
+  },
+  {
+   "ref": "R1",
+   "part": "resistor",
+   "x": 130,
+   "y": -50,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "R": "220"
+   }
+  },
+  {
+   "ref": "LED1",
+   "part": "led",
+   "x": 190,
+   "y": -50,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "cor": "vermelho",
+    "Vf": "1.9",
+    "Inom": "20m",
+    "N": "2"
+   }
+  },
+  {
+   "ref": "GND1",
+   "part": "terra",
+   "x": 240,
+   "y": -30,
+   "rotation": 0,
+   "mirror": false,
+   "params": {}
+  },
+  {
+   "ref": "LBL1",
+   "part": "rotulo",
+   "x": -120,
+   "y": -50,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "POT"
+   }
+  },
+  {
+   "ref": "LBL2",
+   "part": "rotulo",
+   "x": 120,
+   "y": 60,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "3V3"
+   }
+  },
+  {
+   "ref": "RV1",
+   "part": "potenciometro",
+   "x": -230,
+   "y": -140,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "R": "10k",
+    "pos": "0.5"
+   }
+  },
+  {
+   "ref": "LBL3",
+   "part": "rotulo",
+   "x": -290,
+   "y": -140,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "3V3"
+   }
+  },
+  {
+   "ref": "GND2",
+   "part": "terra",
+   "x": -180,
+   "y": -120,
+   "rotation": 0,
+   "mirror": false,
+   "params": {}
+  },
+  {
+   "ref": "LBL4",
+   "part": "rotulo",
+   "x": -230,
+   "y": -180,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "POT"
+   }
+  },
+  {
+   "ref": "LBL5",
+   "part": "rotulo",
+   "x": -120,
+   "y": -10,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "DAC"
+   }
+  },
+  {
+   "ref": "VM1",
+   "part": "voltimetro",
+   "x": -240,
+   "y": 40,
+   "rotation": 0,
+   "mirror": false,
+   "params": {}
+  },
+  {
+   "ref": "LBL6",
+   "part": "rotulo",
+   "x": -260,
+   "y": 100,
+   "rotation": 0,
+   "mirror": false,
+   "params": {
+    "nome": "DAC"
+   }
+  },
+  {
+   "ref": "GND3",
+   "part": "terra",
+   "x": -220,
+   "y": 100,
+   "rotation": 0,
+   "mirror": false,
+   "params": {}
+  },
+  {
+   "ref": "SW1",
+   "part": "botao",
+   "x": 130,
+   "y": 20,
+   "rotation": 0,
+   "mirror": false,
+   "params": {}
+  },
+  {
+   "ref": "GND4",
+   "part": "terra",
+   "x": 180,
+   "y": 40,
+   "rotation": 0,
+   "mirror": false,
+   "params": {}
+  },
+  {
+   "ref": "GND5",
+   "part": "terra",
+   "x": -100,
+   "y": 70,
+   "rotation": 0,
+   "mirror": false,
+   "params": {}
+  }
+ ],
+ "wires": [
+  {
+   "points": [
+    [
+     80,
+     -20
+    ],
+    [
+     90,
+     -20
+    ],
+    [
+     90,
+     -50
+    ],
+    [
+     100,
+     -50
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     220,
+     -50
+    ],
+    [
+     240,
+     -50
+    ],
+    [
+     240,
+     -30
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     -80,
+     -50
+    ],
+    [
+     -120,
+     -50
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     80,
+     60
+    ],
+    [
+     120,
+     60
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     -260,
+     -140
+    ],
+    [
+     -290,
+     -140
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     -200,
+     -140
+    ],
+    [
+     -180,
+     -140
+    ],
+    [
+     -180,
+     -120
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     -230,
+     -160
+    ],
+    [
+     -230,
+     -180
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     -80,
+     -10
+    ],
+    [
+     -120,
+     -10
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     -260,
+     80
+    ],
+    [
+     -260,
+     100
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     -220,
+     80
+    ],
+    [
+     -220,
+     100
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     80,
+     20
+    ],
+    [
+     100,
+     20
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     160,
+     20
+    ],
+    [
+     180,
+     20
+    ],
+    [
+     180,
+     40
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     -80,
+     50
+    ],
+    [
+     -100,
+     50
+    ],
+    [
+     -100,
+     70
+    ]
+   ]
+  }
+ ]
+}

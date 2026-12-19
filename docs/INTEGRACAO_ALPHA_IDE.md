@@ -41,6 +41,7 @@ Formatos aceitos hoje:
 |---|---|
 | PIC18F4550, PIC16F877A | `.hex` (Intel HEX) ou `.c` (o EletroSim compila com o MPLAB XC8 se estiver instalado) |
 | Raspberry Pi Pico (RP2040) | `.uf2` do Pico SDK ou da IDE do Arduino; também `.elf` e `.bin` |
+| Arduino Uno R4, ESP32 DevKit | o próprio sketch `.ino`, sem compilar (modo Arduino, ver `docs/MODO_ARDUINO.md`) |
 
 Se o arquivo não combina com o microcontrolador escolhido, a resposta traz `ok: false` e diz o
 formato certo. Novos núcleos usam a mesma ponte: só muda o arquivo.
