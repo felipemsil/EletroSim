@@ -165,6 +165,8 @@ pub struct App {
     tool: Tool,
     place_rotation: i32,
     place_mirror: bool,
+    /// Espaço segurado foi usado para arrastar a vista: ao soltar, não gira.
+    space_panned: bool,
     draft: Option<WireDraft>,
     drag: Option<Drag>,
     clipboard: Option<(Vec<Instance>, Vec<Wire>)>,
@@ -464,6 +466,7 @@ impl App {
             tool: Tool::Select,
             place_rotation: 0,
             place_mirror: false,
+            space_panned: false,
             draft: None,
             drag: None,
             clipboard: None,
@@ -735,7 +738,7 @@ impl App {
         if let Tool::Place(id) = &tool {
             if let Ok(cd) = self.lib.get(id) {
                 self.message = format!(
-                    "{}: clique para colocar · R gira · M espelha · Esc termina",
+                    "{}: clique para colocar · Espaço ou R gira · M espelha · Esc termina",
                     cd.name
                 );
             }
@@ -1444,6 +1447,13 @@ impl App {
             self.paste(2 * GRID, 2 * GRID);
         }
         let key = |k: Key| ctx.input(|i| i.key_pressed(k) && i.modifiers.is_none());
+        // Espaço: um toque gira 90°; segurado com arraste move a vista.
+        if ctx.input(|i| i.key_released(Key::Space) && i.modifiers.is_none()) {
+            if !self.space_panned {
+                self.rotate_selection(false);
+            }
+            self.space_panned = false;
+        }
         if key(Key::R) {
             self.rotate_selection(false);
         }
@@ -1662,7 +1672,7 @@ impl App {
             {
                 self.set_tool(Tool::Wire);
             }
-            if strip_button(ui, Glyph::Rotate, "Girar", "Girar 90° (R)", false, !running).clicked()
+            if strip_button(ui, Glyph::Rotate, "Girar", "Girar 90° (Espaço ou R)", false, !running).clicked()
             {
                 self.rotate_selection(false);
             }
@@ -2798,6 +2808,9 @@ impl App {
         {
             if !matches!(self.drag, Some(Drag::Box { .. }) | Some(Drag::Move { .. })) {
                 self.drag = Some(Drag::Pan);
+                if space {
+                    self.space_panned = true;
+                }
                 let delta = ctx.input(|i| i.pointer.delta());
                 d.pan += delta;
                 cursor_icon = Some(egui::CursorIcon::Grabbing);
@@ -3110,7 +3123,7 @@ impl App {
                     ui.set_min_width(170.0);
                     ui.label(RichText::new(&r).strong());
                     ui.separator();
-                    if ui.button("Girar 90°  (R)").clicked() {
+                    if ui.button("Girar 90°  (Espaço)").clicked() {
                         self.rotate_selection(false);
                         close = true;
                     }

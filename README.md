@@ -29,9 +29,10 @@ Simulador de circuitos eletrônicos para Windows, de código aberto, escrito em 
 
 | Tecla | O que faz |
 | --- | --- |
-| Clique na biblioteca, depois no esquema | Coloca a peça (R gira, M espelha, Esc termina) |
+| Clique na biblioteca, depois no esquema | Coloca a peça (Espaço ou R gira 90°, M espelha, Esc termina) |
 | Clique num pino | Começa um fio; cada clique faz um canto; termina noutro pino ou fio |
 | Arrastar | Move a seleção; os fios ligados acompanham |
+| Espaço | Gira a peça selecionada 90° (segurar Espaço e arrastar move a vista) |
 | F5 · Shift+F5 | Simular / pausar · parar |
 | F7 · F8 · F9 | Verificação · ponto de operação · transiente |
 | Ctrl+Z · Ctrl+Y | Desfazer · refazer |
