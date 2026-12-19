@@ -419,3 +419,26 @@ void loop() {
         assert!(a.error.is_none(), "sketch {k}: {:?}", a.error);
     }
 }
+
+#[test]
+fn matriz_de_led_do_uno_r4_wifi() {
+    let src = r#"
+#include "Arduino_LED_Matrix.h"
+ArduinoLEDMatrix matrix;
+const uint32_t coracao[] = {0x3184a444, 0x44042081, 0x100a0040};
+uint8_t quadro[8][12] = {0};
+void setup() {
+  matrix.begin();
+  matrix.loadFrame(coracao);
+  delay(100);
+  quadro[0][0] = 1;
+  quadro[7][11] = 1;
+  matrix.renderBitmap(quadro, 8, 12);
+}
+void loop() {}
+"#;
+    let (a, _) = run("arduino_uno_r4", src, 0.05);
+    assert_eq!(a.led_matrix(), Some([0x3184a444, 0x44042081, 0x100a0040]));
+    let (a, _) = run("arduino_uno_r4", src, 0.2);
+    assert_eq!(a.led_matrix(), Some([0x8000_0000, 0, 1]));
+}

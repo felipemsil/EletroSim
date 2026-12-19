@@ -418,6 +418,22 @@ impl Live {
                         }
                     }
                 }
+                "led_matrix" => {
+                    if let Some(e) = self.sim.element(&format!("{r}.CPU")) {
+                        if let Some(m) = e.as_any().downcast_ref::<Mcu>() {
+                            if let Some(bits) = m.led_matrix() {
+                                let v: Vec<f32> = spec
+                                    .get("rect")
+                                    .and_then(Value::as_array)
+                                    .map(|a| a.iter().map(|v| v.as_f64().unwrap_or(0.0) as f32).collect())
+                                    .unwrap_or_default();
+                                if v.len() >= 4 {
+                                    live.matrices.push(([v[0], v[1], v[2], v[3]], bits));
+                                }
+                            }
+                        }
+                    }
+                }
                 "mcu_status" => {
                     if let Some(e) = self.sim.element(&format!("{r}.CPU")) {
                         if let Some(m) = e.as_any().downcast_ref::<Mcu>() {

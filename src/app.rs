@@ -56,6 +56,8 @@ struct Doc {
     needs_fit: bool,
     sel_insts: BTreeSet<String>,
     sel_wires: BTreeSet<usize>,
+    /// Trecho de fio escolhido com dois cliques: (fio, segmento).
+    sel_seg: Option<(usize, usize)>,
     version: u64,
     conn: Option<(u64, Option<Connectivity>)>,
 }
@@ -73,6 +75,7 @@ impl Doc {
             needs_fit: true,
             sel_insts: BTreeSet::new(),
             sel_wires: BTreeSet::new(),
+            sel_seg: None,
             version: 0,
             conn: None,
         }
@@ -103,6 +106,7 @@ impl Doc {
     fn clear_selection(&mut self) {
         self.sel_insts.clear();
         self.sel_wires.clear();
+        self.sel_seg = None;
     }
 
     fn has_selection(&self) -> bool {
@@ -130,6 +134,15 @@ enum Drag {
         start: Pos2,
     },
     Pan,
+    /// Arraste de um trecho de fio (escolhido com dois cliques), na direção perpendicular a ele.
+    Segment {
+        wire: usize,
+        seg: usize,
+        start: Point,
+        before: Schematic,
+        horizontal: bool,
+        moved: bool,
+    },
 }
 
 struct WireDraft {
@@ -172,6 +185,7 @@ pub struct App {
     clipboard: Option<(Vec<Instance>, Vec<Wire>)>,
     context: Option<(String, Pos2)>,
     palette_filter: String,
+    focus_search: bool,
     live: Option<Live>,
     last_tick: Instant,
     held: Option<String>,
@@ -472,6 +486,7 @@ impl App {
             clipboard: None,
             context: None,
             palette_filter: String::new(),
+            focus_search: false,
             live: None,
             last_tick: Instant::now(),
             held: None,
@@ -1392,6 +1407,13 @@ impl App {
         let sc = |m: Modifiers, k: Key| {
             ctx.input_mut(|i| i.consume_shortcut(&KeyboardShortcut::new(m, k)))
         };
+        if sc(Modifiers::COMMAND, Key::K) {
+            self.focus_search = true;
+        }
+        if sc(Modifiers::ALT, Key::W) && self.doc.is_some() {
+            self.page = Page::Editor;
+            self.set_tool(Tool::Wire);
+        }
         if sc(Modifiers::COMMAND, Key::N) {
             self.request(ctx, Pending::New);
         }
@@ -1583,20 +1605,7 @@ impl App {
                     ui.close();
                 }
             });
-            ui.add(egui::Image::new(&self.small_logo).fit_to_exact_size(vec2(22.0, 22.0)));
-            ui.add_space(4.0);
-            if tab(ui, "Início", self.page == Page::Start).clicked() {
-                self.page = Page::Start;
-            }
-            if let Some(d) = &self.doc {
-                let title = format!("{}{}", d.title(), if d.dirty { " •" } else { "" });
-                if tab(ui, &title, self.page == Page::Editor).clicked() {
-                    self.page = Page::Editor;
-                }
-            }
-            if ui.add(egui::Button::new(RichText::new("+").size(15.0)).frame(false)).on_hover_text("Novo esquema (Ctrl+N)").clicked() {
-                self.request(&ctx, Pending::New);
-            }
+            self.header_left(ui);
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.menu_button(RichText::new("?").size(15.0), |ui| {
                     ui.set_min_width(220.0);
@@ -1637,8 +1646,115 @@ impl App {
                 if ui.add(IconButton(Icon::Undo, can_undo)).on_hover_text(undo_tip.unwrap_or_else(|| "Desfazer (Ctrl+Z)".into())).clicked() {
                     self.undo();
                 }
+                ui.add_space(8.0);
+                let width = (ui.available_width() - 40.0).clamp(200.0, 460.0);
+                let pad = ((ui.available_width() - width) / 2.0).max(0.0);
+                ui.add_space(pad);
+                self.search_box(ui, width);
             });
         });
+    }
+
+    /// Esquerda da barra, como no PneumaCAD: logo, a casinha do Início e o nome do esquema aberto
+    /// com o menu dele.
+    fn header_left(&mut self, ui: &mut egui::Ui) {
+        let ctx = ui.ctx().clone();
+        ui.add_space(2.0);
+        ui.add(egui::Image::new(&self.small_logo).fit_to_exact_size(vec2(20.0, 20.0)));
+        ui.add_space(6.0);
+        if ui.add(HomeButton(self.page == Page::Start)).on_hover_text("Início: seus esquemas").clicked() {
+            self.page = Page::Start;
+        }
+        if let Some(d) = &self.doc {
+            ui.label(RichText::new("/").color(theme::DISABLED).size(15.0));
+            let title = d.title();
+            let dirty = d.dirty;
+            let active = self.page == Page::Editor;
+            let r = ui.add(TitleChip { title: &title, dirty, active });
+            if r.clicked() && !active {
+                self.page = Page::Editor;
+            }
+            let popup = if active { egui::Popup::menu(&r) } else { egui::Popup::context_menu(&r) };
+            popup.show(|ui| {
+                ui.set_min_width(200.0);
+                if ui.add(egui::Button::new("Salvar").shortcut_text("Ctrl+S")).clicked() {
+                    self.save(false);
+                    ui.close();
+                }
+                if ui.add(egui::Button::new("Salvar como…").shortcut_text("Ctrl+Shift+S")).clicked() {
+                    self.save(true);
+                    ui.close();
+                }
+                if ui.button("Exportar netlist SPICE…").clicked() {
+                    self.export_spice();
+                    ui.close();
+                }
+                ui.separator();
+                if ui.button("Voltar ao Início").clicked() {
+                    self.page = Page::Start;
+                    ui.close();
+                }
+                if ui.button("Novo esquema").clicked() {
+                    self.request(&ctx, Pending::New);
+                    ui.close();
+                }
+            });
+        } else {
+            ui.add_space(4.0);
+            if ui.add(egui::Button::new(RichText::new("+ Novo esquema").size(12.5).color(theme::TEXT_MUTED)).frame(false)).clicked() {
+                self.request(&ctx, Pending::New);
+            }
+        }
+    }
+
+    /// Pesquisa no meio da barra: no esquema procura componentes e fontes (Enter coloca o primeiro);
+    /// no Início procura esquemas.
+    fn search_box(&mut self, ui: &mut egui::Ui, width: f32) {
+        let ctx = ui.ctx().clone();
+        let id = egui::Id::unique("pesquisa_topo");
+        let editor = self.page == Page::Editor && self.doc.is_some();
+        if ctx.memory(|m| m.has_focus(id)) && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
+            if editor { self.palette_filter.clear() } else { self.recent_filter.clear() }
+            ctx.memory_mut(|m| m.surrender_focus(id));
+        }
+        let focused = ctx.memory(|m| m.has_focus(id));
+        let r = egui::Frame::new()
+            .fill(theme::FIELD)
+            .stroke(Stroke::new(1.0, if focused { theme::ACCENT } else { theme::EDGE }))
+            .corner_radius(CornerRadius::same(6))
+            .inner_margin(Margin::symmetric(8, 3))
+            .show(ui, |ui| {
+                ui.allocate_ui_with_layout(vec2(width - 18.0, 22.0), Layout::left_to_right(Align::Center), |ui| {
+                    ui.label(RichText::new("›").color(theme::ACCENT).strong());
+                    let (text, hint) = if editor {
+                        (&mut self.palette_filter, "Procurar componentes e fontes · Ctrl+K")
+                    } else {
+                        (&mut self.recent_filter, "Procurar esquema · Ctrl+K")
+                    };
+                    ui.add(
+                        TextEdit::singleline(text)
+                            .id(id)
+                            .frame(egui::Frame::NONE)
+                            .hint_text(hint)
+                            .desired_width(width - 40.0),
+                    )
+                })
+                .inner
+            })
+            .inner;
+        if self.focus_search {
+            r.request_focus();
+            self.focus_search = false;
+        }
+        if editor && r.lost_focus() && ui.input(|i| i.key_pressed(Key::Enter)) {
+            let filter = self.palette_filter.trim().to_lowercase();
+            let first = self.lib.search(&filter).first().map(|d| d.id.clone());
+            if let Some(idp) = first {
+                if self.live.is_none() {
+                    self.set_tool(Tool::Place(idp));
+                }
+            }
+        }
     }
 
     // ------------------------------------------------------------------ faixa de ferramentas
@@ -2104,11 +2220,6 @@ impl App {
                     .size(11.0),
             );
         });
-        ui.add(
-            TextEdit::singleline(&mut self.palette_filter)
-                .hint_text("Procurar (nome, palavra-chave)…")
-                .desired_width(f32::INFINITY),
-        );
         ui.add_space(4.0);
         let filter = self.palette_filter.trim().to_lowercase();
         let running = self.live.is_some();
@@ -2537,9 +2648,8 @@ impl App {
             origin: rect.min + d.pan,
             zoom: d.zoom,
         };
-        // grade
+        // fundo azul liso, sem grade
         painter.rect_filled(rect, 0.0, theme::CANVAS);
-        draw_grid(&painter, rect, &view);
         let pointer = hover.filter(|m| rect.contains(*m));
         let world = pointer.map(|m| view.to_world(m));
         if let Some(w) = world {
@@ -2596,6 +2706,17 @@ impl App {
                         color,
                     ),
                 ));
+            }
+        }
+        if let Some((k, i)) = d.sel_seg {
+            if let Some(w) = d.sch.wires.get(k) {
+                if i + 1 < w.points.len() {
+                    let (a, b) = (w.points[i], w.points[i + 1]);
+                    painter.line_segment(
+                        [view.to_screen(a.0 as f32, a.1 as f32), view.to_screen(b.0 as f32, b.1 as f32)],
+                        Stroke::new(wire_w + 2.0, theme::SELECTED),
+                    );
+                }
             }
         }
         for j in &junctions {
@@ -2820,6 +2941,27 @@ impl App {
         }
         let snapped = world.map(snap);
         let pin_or_grid = hover_pin.as_ref().map(|h| h.2).or(snapped);
+        // trecho de fio sob o cursor (fio, segmento)
+        let seg_under = world.and_then(|w| {
+            let wt = WIRE_PX / view.zoom;
+            d.sch.wires.iter().enumerate().find_map(|(k, wire)| {
+                wire.points
+                    .windows(2)
+                    .position(|s| s[0] != s[1] && dist_to_segment(w, s[0], s[1]) <= wt)
+                    .map(|i| (k, i))
+            })
+        });
+        // dois cliques num fio escolhem só aquele trecho, que pode ser arrastado
+        if double && in_canvas && self.draft.is_none() && self.tool == Tool::Select && hover_pin.is_none() {
+            if let Some(hit) = seg_under {
+                d.sel_insts.clear();
+                d.sel_wires.clear();
+                d.sel_seg = Some(hit);
+                self.drag = None;
+                self.message = "Trecho do fio escolhido: arraste para mover, Esc solta.".into();
+            }
+        }
+        let seg_hit = seg_under.filter(|h| d.sel_seg == Some(*h) && hover_pin.is_none());
         let mut action_msg: Option<String> = None;
         if running {
             // simulação: clicar nas peças interativas
@@ -2915,8 +3057,17 @@ impl App {
                     // fio em andamento
                     if let Some(dr) = self.draft.as_mut() {
                         cursor_icon = Some(egui::CursorIcon::Crosshair);
-                        if let Some(p) = pin_or_grid {
+                        if let Some(mut p) = pin_or_grid {
                             let last = *dr.points.last().unwrap();
+                            // Fio quase reto vira reto: um desvio de até uma divisão some.
+                            if hover_pin.is_none() {
+                                let (ddx, ddy) = (p.0 - last.0, p.1 - last.1);
+                                if ddx.abs() <= GRID && ddy.abs() >= 3 * GRID {
+                                    p.0 = last.0;
+                                } else if ddy.abs() <= GRID && ddx.abs() >= 3 * GRID {
+                                    p.1 = last.1;
+                                }
+                            }
                             if dr.horizontal_first.is_none() && p != last {
                                 dr.horizontal_first =
                                     Some((p.0 - last.0).abs() >= (p.1 - last.1).abs());
@@ -2965,6 +3116,19 @@ impl App {
                             self.draft = None;
                             action_msg = Some("Fio cancelado.".into());
                         }
+                    } else if in_canvas && pressed && !space && seg_hit.is_some() && tool != Tool::Wire {
+                        let (k, i) = seg_hit.unwrap();
+                        let w = &d.sch.wires[k];
+                        if let Some(p) = snapped {
+                            self.drag = Some(Drag::Segment {
+                                wire: k,
+                                seg: i,
+                                start: p,
+                                before: d.sch.clone(),
+                                horizontal: w.points[i].1 == w.points[i + 1].1,
+                                moved: false,
+                            });
+                        }
                     } else if in_canvas && pressed && !space {
                         let start_wire = tool == Tool::Wire || hover_pin.is_some();
                         if start_wire {
@@ -3000,6 +3164,7 @@ impl App {
                                 d.sel_wires = [k].into();
                                 d.sel_insts.clear();
                             }
+                            d.sel_seg = None;
                             if let Some(p) = snapped {
                                 self.drag = Some(Drag::Move {
                                     start: p,
@@ -3062,6 +3227,60 @@ impl App {
                     cursor_icon = Some(egui::CursorIcon::Grabbing);
                 } else if moved && d.sch != before {
                     d.commit("Mover", before);
+                }
+            }
+            Some(Drag::Segment {
+                wire,
+                seg,
+                start,
+                before,
+                horizontal,
+                moved,
+            }) => {
+                if primary_down {
+                    let p = snapped.unwrap_or(start);
+                    let off = if horizontal { p.1 - start.1 } else { p.0 - start.0 };
+                    let mut pts = before.wires[wire].points.clone();
+                    let mut i = seg;
+                    // As pontas presas a pinos não saem do lugar: o trecho ganha uma perninha.
+                    if i == 0 {
+                        pts.insert(0, pts[0]);
+                        i += 1;
+                    }
+                    if i + 2 == pts.len() {
+                        let l = *pts.last().unwrap();
+                        pts.push(l);
+                    }
+                    for j in [i, i + 1] {
+                        if horizontal {
+                            pts[j].1 += off;
+                        } else {
+                            pts[j].0 += off;
+                        }
+                    }
+                    d.sch.wires = before.wires.clone();
+                    d.sch.wires[wire].points = pts;
+                    d.sel_seg = Some((wire, i));
+                    d.version += 1;
+                    self.drag = Some(Drag::Segment {
+                        wire,
+                        seg,
+                        start,
+                        before,
+                        horizontal,
+                        moved: moved || off != 0,
+                    });
+                    cursor_icon = Some(if horizontal {
+                        egui::CursorIcon::ResizeVertical
+                    } else {
+                        egui::CursorIcon::ResizeHorizontal
+                    });
+                } else if moved && d.sch != before {
+                    let w = &mut d.sch.wires[wire];
+                    let (a, b) = d.sel_seg.and_then(|(_, i)| Some((*w.points.get(i)?, *w.points.get(i + 1)?))).unwrap_or(((0, 0), (0, 0)));
+                    w.points = simplify(&w.points);
+                    d.sel_seg = w.points.windows(2).position(|s| s[0] == a && s[1] == b).map(|i| (wire, i));
+                    d.commit("Mover trecho", before);
                 }
             }
             Some(Drag::Box { start }) => {
@@ -4359,47 +4578,6 @@ fn fit_view(d: &mut Doc, lib: &Library, rect: Rect) {
     d.pan = rect.size() / 2.0 - c * d.zoom;
 }
 
-fn draw_grid(p: &egui::Painter, rect: Rect, view: &View) {
-    let step = GRID as f32 * view.zoom;
-    let (minor, every) = if step >= 7.0 {
-        (step, 5)
-    } else {
-        (step * 5.0, 5)
-    };
-    if minor < 4.0 {
-        return;
-    }
-    let (wx0, wy0) = view.to_world(rect.min);
-    let unit = minor / view.zoom;
-    let i0 = (wx0 / unit).floor() as i64;
-    let j0 = (wy0 / unit).floor() as i64;
-    let nx = (rect.width() / minor).ceil() as i64 + 2;
-    let ny = (rect.height() / minor).ceil() as i64 + 2;
-    for i in i0..i0 + nx {
-        let x = view.origin.x + i as f32 * minor;
-        let c = if i.rem_euclid(every) == 0 {
-            theme::GRID_MAJOR
-        } else {
-            theme::GRID_MINOR
-        };
-        p.line_segment(
-            [pos2(x, rect.min.y), pos2(x, rect.max.y)],
-            Stroke::new(1.0, c),
-        );
-    }
-    for j in j0..j0 + ny {
-        let y = view.origin.y + j as f32 * minor;
-        let c = if j.rem_euclid(every) == 0 {
-            theme::GRID_MAJOR
-        } else {
-            theme::GRID_MINOR
-        };
-        p.line_segment(
-            [pos2(rect.min.x, y), pos2(rect.max.x, y)],
-            Stroke::new(1.0, c),
-        );
-    }
-}
 
 fn tooltip(p: &egui::Painter, at: Pos2, text: &str) {
     let g = p.layout_no_wrap(text.to_string(), FontId::proportional(12.0), theme::TEXT);
@@ -4491,42 +4669,6 @@ fn newest_crash_after(last_exit: i64) -> Option<PathBuf> {
     (last_exit > 0 && secs > last_exit).then_some(p)
 }
 
-fn tab(ui: &mut egui::Ui, title: &str, active: bool) -> egui::Response {
-    let galley =
-        ui.painter()
-            .layout_no_wrap(title.to_string(), FontId::proportional(13.0), theme::TEXT);
-    let size = vec2(galley.size().x + 28.0, 30.0);
-    let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
-    let p = ui.painter();
-    if active {
-        p.rect_filled(
-            rect,
-            CornerRadius {
-                nw: 6,
-                ne: 6,
-                sw: 0,
-                se: 0,
-            },
-            theme::RIBBON,
-        );
-        p.line_segment(
-            [
-                rect.left_bottom() + vec2(8.0, -1.0),
-                rect.right_bottom() + vec2(-8.0, -1.0),
-            ],
-            Stroke::new(2.0, theme::ACCENT),
-        );
-    } else if resp.hovered() {
-        p.rect_filled(rect, 6.0, theme::HOVER);
-    }
-    let color = if active {
-        theme::TEXT
-    } else {
-        theme::TEXT_MUTED
-    };
-    p.galley(rect.center() - galley.size() / 2.0, galley, color);
-    resp
-}
 
 fn file_row(ui: &mut egui::Ui, name: &str, sub: &str) -> egui::Response {
     let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 42.0), Sense::click());
@@ -5053,16 +5195,6 @@ fn schematic_card(
         },
         theme::THUMB,
     );
-    let step = 16.0;
-    let mut y = thumb.min.y + step;
-    while y < thumb.max.y - 4.0 {
-        let mut x = thumb.min.x + step;
-        while x < thumb.max.x - 4.0 {
-            p.circle_filled(pos2(x, y), 0.9, theme::THUMB_DOT);
-            x += step;
-        }
-        y += step;
-    }
     match sch {
         Some(s) if !s.instances.is_empty() || !s.wires.is_empty() => draw_thumbnail(
             &p.with_clip_rect(thumb.shrink(4.0)),
@@ -5228,3 +5360,63 @@ fn when_text(t: std::time::SystemTime) -> String {
         )
     }
 }
+/// Botão da casinha: leva à tela de início; fica azul quando ela está aberta.
+struct HomeButton(bool);
+
+impl egui::Widget for HomeButton {
+    fn ui(self, ui: &mut egui::Ui) -> egui::Response {
+        let (rect, resp) = ui.allocate_exact_size(vec2(28.0, 28.0), Sense::click());
+        let p = ui.painter();
+        if self.0 {
+            p.rect_filled(rect, 6.0, theme::RIBBON);
+        } else if resp.hovered() {
+            p.rect_filled(rect, 6.0, theme::HOVER);
+        }
+        let color = if self.0 { theme::ACCENT } else if resp.hovered() { theme::TEXT } else { theme::TEXT_MUTED };
+        let c = rect.center();
+        let s = Stroke::new(1.6, color);
+        let pts: Vec<Pos2> = [vec2(-7.0, -1.0), vec2(0.0, -7.5), vec2(7.0, -1.0), vec2(5.0, -1.0), vec2(5.0, 7.0), vec2(-5.0, 7.0), vec2(-5.0, -1.0)]
+            .iter()
+            .map(|v| c + *v)
+            .collect();
+        p.add(Shape::closed_line(pts, s));
+        p.line_segment([c + vec2(-1.6, 7.0), c + vec2(-1.6, 2.5)], s);
+        p.line_segment([c + vec2(1.6, 7.0), c + vec2(1.6, 2.5)], s);
+        p.line_segment([c + vec2(-1.6, 2.5), c + vec2(1.6, 2.5)], s);
+        resp
+    }
+}
+
+/// Nome do projeto aberto, com o ponto de "não salvo" e a setinha do menu.
+struct TitleChip<'a> {
+    title: &'a str,
+    dirty: bool,
+    active: bool,
+}
+
+impl egui::Widget for TitleChip<'_> {
+    fn ui(self, ui: &mut egui::Ui) -> egui::Response {
+        let color = if self.active { theme::TEXT } else { theme::TEXT_MUTED };
+        let galley = ui.painter().layout_no_wrap(self.title.to_string(), FontId::proportional(13.5), color);
+        let extra = if self.dirty { 14.0 } else { 0.0 };
+        let size = vec2(galley.size().x + 34.0 + extra, 28.0);
+        let (rect, resp) = ui.allocate_exact_size(size, Sense::click());
+        let p = ui.painter();
+        if resp.hovered() {
+            p.rect_filled(rect, 6.0, theme::HOVER);
+        }
+        let x = rect.left() + 9.0;
+        p.galley(pos2(x, rect.center().y - galley.size().y / 2.0), galley.clone(), color);
+        let mut cx = x + galley.size().x + 8.0;
+        if self.dirty {
+            p.circle_filled(pos2(cx + 2.0, rect.center().y), 3.0, theme::ACCENT);
+            cx += 12.0;
+        }
+        let c = pos2(cx + 4.0, rect.center().y);
+        let s = Stroke::new(1.4, theme::TEXT_MUTED);
+        p.line_segment([c + vec2(-3.5, -1.5), c + vec2(0.0, 2.0)], s);
+        p.line_segment([c + vec2(0.0, 2.0), c + vec2(3.5, -1.5)], s);
+        resp.on_hover_text(if self.active { "Salvar ou voltar ao Início" } else { "Voltar ao esquema" })
+    }
+}
+

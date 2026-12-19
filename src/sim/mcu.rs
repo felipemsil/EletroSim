@@ -150,6 +150,13 @@ impl Mcu {
         Ok(m)
     }
 
+    pub fn led_matrix(&self) -> Option<[u32; 3]> {
+        match &self.core {
+            crate::mcu::Core::Arduino(a) => a.led_matrix(),
+            _ => None,
+        }
+    }
+
     pub fn status_text(&self) -> String {
         match &self.firmware {
             None if self.error.contains("nenhum") => "SEM FIRMWARE".into(),

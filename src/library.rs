@@ -28,7 +28,8 @@ pub const LITERAL_KEYS: [&str; 3] = ["type", "core", "func"];
 pub const SHAPE_KINDS: [&str; 7] = [
     "line", "polyline", "rect", "circle", "arc", "polygon", "text",
 ];
-pub const DISPLAY_KINDS: [&str; 9] = [
+pub const DISPLAY_KINDS: [&str; 10] = [
+    "led_matrix",
     "value",
     "glow",
     "scope",

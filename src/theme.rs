@@ -1,5 +1,5 @@
 //! Cores do EletroSim: moldura em grafite azulado, igual à tela de início do PneumaCAD, com o laranja do logo como destaque,
-//! e o esquema no estilo planta azul de desenho técnico: fundo azul, peças brancas e fios azul-claro.
+//! e o esquema no estilo planta azul de desenho técnico: fundo azul liso, peças e fios brancos.
 use eframe::egui;
 use egui::Color32;
 
@@ -37,13 +37,10 @@ pub const STOP: Color32 = hex(0xef4444);
 // Esquemático
 /// Fundo e pontos da miniatura na tela de início.
 pub const THUMB: Color32 = hex(0x0f2440);
-pub const THUMB_DOT: Color32 = hex(0x1d3b63);
 pub const CANVAS: Color32 = hex(0x0f2440);
-pub const GRID_MINOR: Color32 = hex(0x142d4f);
-pub const GRID_MAJOR: Color32 = hex(0x1d3b63);
 pub const STROKE: Color32 = hex(0xf2f6fb);
 pub const BODY: Color32 = hex(0x15304f);
-pub const WIRE: Color32 = hex(0x7fd8ff);
+pub const WIRE: Color32 = hex(0xeef3f9);
 pub const REF_TEXT: Color32 = hex(0xffd27a);
 pub const VALUE_TEXT: Color32 = hex(0xa9c0d8);
 pub const LIVE_TEXT: Color32 = hex(0xffd27a);

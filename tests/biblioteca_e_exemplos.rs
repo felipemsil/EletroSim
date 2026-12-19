@@ -472,7 +472,7 @@ fn exemplo_arduino_uno_lcd_servo() {
     let t = lcd.text();
     assert_eq!(t[0].trim(), "EletroSim R4");
     assert_eq!(t[1].trim(), "Servo: 89 graus");
-    let t_end = sim.t + 0.045;
+    let t_end = sim.t + 0.3;
     sim.advance_to(t_end, 20e-6, Method::Trap).unwrap();
     let a = sim
         .element("M1.S")

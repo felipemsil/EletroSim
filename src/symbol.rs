@@ -63,6 +63,8 @@ pub struct LiveState {
     pub motor_angle: Option<f32>,
     /// retângulo (x, y, largura, altura) e conteúdo da tela
     pub screens: Vec<([f32; 4], Screen)>,
+    /// retângulo e os 96 LEDs (12×8) acesos de uma matriz de LED
+    pub matrices: Vec<([f32; 4], [u32; 3])>,
 }
 
 pub fn color_from(value: Option<&str>, default: Color32) -> Color32 {
@@ -381,6 +383,17 @@ pub fn draw_symbol(
             let a = sp(r[0], r[1]);
             let b = sp(r[0] + r[2], r[1] + r[3]);
             draw_char_screen(p, Rect::from_two_pos(a, b), scr);
+        }
+        for (r, bits) in &l.matrices {
+            let (cw, ch) = (r[2] / 12.0, r[3] / 8.0);
+            for k in 0..96usize {
+                if bits[k / 32] >> (31 - k % 32) & 1 == 1 {
+                    let (cx, cy) = (r[0] + (k % 12) as f32 * cw + cw / 2.0, r[1] + (k / 12) as f32 * ch + ch / 2.0);
+                    let c = sp(cx, cy);
+                    p.circle_filled(c, cw.min(ch) * 0.9 * z, Color32::from_rgba_unmultiplied(255, 60, 40, 70));
+                    p.rect_filled(Rect::from_center_size(c, vec2(cw * 0.55 * z, ch * 0.55 * z)), 0.5 * z, theme::hex(0xff4a32));
+                }
+            }
         }
         if let Some(ang) = l.motor_angle {
             let c = sp(0.0, 0.0);

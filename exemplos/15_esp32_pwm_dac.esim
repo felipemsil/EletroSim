@@ -20,10 +20,10 @@
   {
    "ref": "R1",
    "part": "resistor",
-   "x": 130,
+   "x": -130,
    "y": -50,
    "rotation": 0,
-   "mirror": false,
+   "mirror": true,
    "params": {
     "R": "220"
    }
@@ -31,10 +31,10 @@
   {
    "ref": "LED1",
    "part": "led",
-   "x": 190,
+   "x": -190,
    "y": -50,
    "rotation": 0,
-   "mirror": false,
+   "mirror": true,
    "params": {
     "cor": "vermelho",
     "Vf": "1.9",
@@ -45,19 +45,19 @@
   {
    "ref": "GND1",
    "part": "terra",
-   "x": 240,
+   "x": -240,
    "y": -30,
    "rotation": 0,
-   "mirror": false,
+   "mirror": true,
    "params": {}
   },
   {
    "ref": "LBL1",
    "part": "rotulo",
-   "x": -120,
+   "x": 120,
    "y": -50,
    "rotation": 0,
-   "mirror": false,
+   "mirror": true,
    "params": {
     "nome": "POT"
    }
@@ -65,10 +65,10 @@
   {
    "ref": "LBL2",
    "part": "rotulo",
-   "x": 120,
+   "x": -120,
    "y": 60,
    "rotation": 0,
-   "mirror": false,
+   "mirror": true,
    "params": {
     "nome": "3V3"
    }
@@ -76,10 +76,10 @@
   {
    "ref": "RV1",
    "part": "potenciometro",
-   "x": -230,
+   "x": 230,
    "y": -140,
    "rotation": 0,
-   "mirror": false,
+   "mirror": true,
    "params": {
     "R": "10k",
     "pos": "0.5"
@@ -88,10 +88,10 @@
   {
    "ref": "LBL3",
    "part": "rotulo",
-   "x": -290,
+   "x": 290,
    "y": -140,
    "rotation": 0,
-   "mirror": false,
+   "mirror": true,
    "params": {
     "nome": "3V3"
    }
@@ -99,19 +99,19 @@
   {
    "ref": "GND2",
    "part": "terra",
-   "x": -180,
+   "x": 180,
    "y": -120,
    "rotation": 0,
-   "mirror": false,
+   "mirror": true,
    "params": {}
   },
   {
    "ref": "LBL4",
    "part": "rotulo",
-   "x": -230,
+   "x": 230,
    "y": -180,
    "rotation": 0,
-   "mirror": false,
+   "mirror": true,
    "params": {
     "nome": "POT"
    }
@@ -119,10 +119,10 @@
   {
    "ref": "LBL5",
    "part": "rotulo",
-   "x": -120,
+   "x": 120,
    "y": -10,
    "rotation": 0,
-   "mirror": false,
+   "mirror": true,
    "params": {
     "nome": "DAC"
    }
@@ -130,19 +130,19 @@
   {
    "ref": "VM1",
    "part": "voltimetro",
-   "x": -240,
+   "x": 240,
    "y": 40,
    "rotation": 0,
-   "mirror": false,
+   "mirror": true,
    "params": {}
   },
   {
    "ref": "LBL6",
    "part": "rotulo",
-   "x": -260,
+   "x": 260,
    "y": 100,
    "rotation": 0,
-   "mirror": false,
+   "mirror": true,
    "params": {
     "nome": "DAC"
    }
@@ -150,37 +150,37 @@
   {
    "ref": "GND3",
    "part": "terra",
-   "x": -220,
+   "x": 220,
    "y": 100,
    "rotation": 0,
-   "mirror": false,
+   "mirror": true,
    "params": {}
   },
   {
    "ref": "SW1",
    "part": "botao",
-   "x": 130,
+   "x": -130,
    "y": 20,
    "rotation": 0,
-   "mirror": false,
+   "mirror": true,
    "params": {}
   },
   {
    "ref": "GND4",
    "part": "terra",
-   "x": 180,
+   "x": -180,
    "y": 40,
    "rotation": 0,
-   "mirror": false,
+   "mirror": true,
    "params": {}
   },
   {
    "ref": "GND5",
    "part": "terra",
-   "x": -100,
+   "x": 100,
    "y": 70,
    "rotation": 0,
-   "mirror": false,
+   "mirror": true,
    "params": {}
   }
  ],
@@ -188,19 +188,27 @@
   {
    "points": [
     [
-     80,
+     -60,
+     0
+    ],
+    [
+     -80,
+     0
+    ],
+    [
+     -80,
      -20
     ],
     [
-     90,
+     -90,
      -20
     ],
     [
-     90,
+     -90,
      -50
     ],
     [
-     100,
+     -100,
      -50
     ]
    ]
@@ -208,15 +216,15 @@
   {
    "points": [
     [
-     220,
+     -220,
      -50
     ],
     [
-     240,
+     -240,
      -50
     ],
     [
-     240,
+     -240,
      -30
     ]
    ]
@@ -224,23 +232,39 @@
   {
    "points": [
     [
-     -80,
-     -50
+     60,
+     30
     ],
     [
-     -120,
-     -50
-    ]
-   ]
-  },
-  {
-   "points": [
+     90,
+     30
+    ],
     [
-     80,
-     60
+     90,
+     -50
     ],
     [
      120,
+     -50
+    ]
+   ]
+  },
+  {
+   "points": [
+    [
+     -60,
+     -80
+    ],
+    [
+     -110,
+     -80
+    ],
+    [
+     -110,
+     60
+    ],
+    [
+     -120,
      60
     ]
    ]
@@ -248,11 +272,11 @@
   {
    "points": [
     [
-     -260,
+     260,
      -140
     ],
     [
-     -290,
+     290,
      -140
     ]
    ]
@@ -260,15 +284,15 @@
   {
    "points": [
     [
-     -200,
+     200,
      -140
     ],
     [
-     -180,
+     180,
      -140
     ],
     [
-     -180,
+     180,
      -120
     ]
    ]
@@ -276,11 +300,11 @@
   {
    "points": [
     [
-     -230,
+     230,
      -160
     ],
     [
-     -230,
+     230,
      -180
     ]
    ]
@@ -288,11 +312,11 @@
   {
    "points": [
     [
-     -80,
+     60,
      -10
     ],
     [
-     -120,
+     120,
      -10
     ]
    ]
@@ -300,11 +324,11 @@
   {
    "points": [
     [
-     -260,
+     260,
      80
     ],
     [
-     -260,
+     260,
      100
     ]
    ]
@@ -312,11 +336,11 @@
   {
    "points": [
     [
-     -220,
+     220,
      80
     ],
     [
-     -220,
+     220,
      100
     ]
    ]
@@ -324,11 +348,15 @@
   {
    "points": [
     [
-     80,
-     20
+     -60,
+     -40
     ],
     [
-     100,
+     -100,
+     -40
+    ],
+    [
+     -100,
      20
     ]
    ]
@@ -336,15 +364,15 @@
   {
    "points": [
     [
-     160,
+     -160,
      20
     ],
     [
-     180,
+     -180,
      20
     ],
     [
-     180,
+     -180,
      40
     ]
    ]
@@ -352,15 +380,23 @@
   {
    "points": [
     [
-     -80,
+     60,
+     -70
+    ],
+    [
+     80,
+     -70
+    ],
+    [
+     80,
      50
     ],
     [
-     -100,
+     100,
      50
     ],
     [
-     -100,
+     100,
      70
     ]
    ]

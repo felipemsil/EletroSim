@@ -309,6 +309,12 @@ const NATIVES: &[&str] = &[
     "Servo.readMicroseconds",
     "Servo.attached",
     "Servo.setPeriodHertz",
+    "ArduinoLEDMatrix.new",
+    "ArduinoLEDMatrix.begin",
+    "ArduinoLEDMatrix.end",
+    "ArduinoLEDMatrix.loadFrame",
+    "ArduinoLEDMatrix.renderBitmap",
+    "ArduinoLEDMatrix.clear",
     "LiquidCrystal.new",
     "LiquidCrystal.begin",
     "LiquidCrystal.clear",
@@ -383,6 +389,7 @@ pub enum Obj {
         us: f64,
     },
     Lcd(Lcd),
+    Matrix,
 }
 
 pub struct Lcd {
@@ -411,6 +418,8 @@ pub struct Board {
     /// canais LEDC do ESP32: canal → (frequência, bits)
     ledc: HashMap<i64, (f64, u32)>,
     ledc_pins: HashMap<usize, i64>,
+    /// matriz de 12×8 LEDs do Uno R4 WiFi: 96 bits, linha a linha
+    pub led_matrix: [u32; 3],
 }
 
 impl Board {
@@ -431,6 +440,7 @@ impl Board {
             port_log: None,
             ledc: HashMap::new(),
             ledc_pins: HashMap::new(),
+            led_matrix: [0; 3],
         }
     }
 
@@ -703,6 +713,7 @@ impl Natives for Board {
                 entry: 0x06,
                 rows: 2,
             }),
+            "ArduinoLEDMatrix" => Obj::Matrix,
             _ => Obj::Serial,
         };
         self.objects.push(o);
@@ -1381,6 +1392,59 @@ impl Host for Board {
                         _ => pin.is_some() as i64,
                     });
                 }
+                ok_i(0)
+            }
+            // ---------------------------------------------------- matriz de LED do Uno R4 WiFi
+            "ArduinoLEDMatrix.new" | "ArduinoLEDMatrix.begin" | "ArduinoLEDMatrix.end" | "ArduinoLEDMatrix.clear" => {
+                if self.def.id != "arduino_uno_r4" {
+                    return Err(format!("a {} não tem matriz de LED", self.def.name));
+                }
+                if name != "ArduinoLEDMatrix.new" {
+                    self.led_matrix = [0; 3];
+                }
+                ok_i(1)
+            }
+            "ArduinoLEDMatrix.loadFrame" => {
+                // três uint32: 96 LEDs, linha a linha, o bit mais alto primeiro
+                let mut f = [0u32; 3];
+                if let V::A(h) = arg(&a, 1) {
+                    for (k, v) in vm.arrays[h as usize].data.iter().take(3).enumerate() {
+                        f[k] = v.int() as u32;
+                    }
+                }
+                self.led_matrix = f;
+                ok_i(0)
+            }
+            "ArduinoLEDMatrix.renderBitmap" => {
+                // bitmap[8][12] de 0/1 (aceita vetor plano ou vetor de linhas)
+                let rows = if a.len() > 2 { arg(&a, 2).int().clamp(0, 8) } else { 8 } as usize;
+                let cols = if a.len() > 3 { arg(&a, 3).int().clamp(0, 12) } else { 12 } as usize;
+                let mut cells = vec![0i64; 96];
+                if let V::A(h) = arg(&a, 1) {
+                    let data = &vm.arrays[h as usize].data;
+                    if data.iter().any(|v| matches!(v, V::A(_))) {
+                        for (r, row) in data.iter().take(rows).enumerate() {
+                            if let V::A(hr) = row {
+                                for (c, v) in vm.arrays[*hr as usize].data.iter().take(cols).enumerate() {
+                                    cells[r * 12 + c] = v.int();
+                                }
+                            }
+                        }
+                    } else {
+                        for r in 0..rows {
+                            for c in 0..cols {
+                                cells[r * 12 + c] = data.get(r * cols + c).map(|v| v.int()).unwrap_or(0);
+                            }
+                        }
+                    }
+                }
+                let mut f = [0u32; 3];
+                for (k, &on) in cells.iter().enumerate() {
+                    if on != 0 {
+                        f[k / 32] |= 1 << (31 - k % 32);
+                    }
+                }
+                self.led_matrix = f;
                 ok_i(0)
             }
             // ---------------------------------------------------- LCD

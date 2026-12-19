@@ -37,8 +37,9 @@ impl Ty {
 }
 
 /// Classes de biblioteca que o modo Arduino conhece.
-pub const CLASSES: [&str; 5] = [
+pub const CLASSES: [&str; 6] = [
     "Servo",
+    "ArduinoLEDMatrix",
     "LiquidCrystal",
     "Keypad",
     "HardwareSerial",

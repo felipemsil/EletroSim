@@ -63,6 +63,11 @@ impl Arduino {
         (seconds * self.board.def.clock) as i64
     }
 
+    /// Matriz de LED do Uno R4 WiFi (96 bits), se a placa tem.
+    pub fn led_matrix(&self) -> Option<[u32; 3]> {
+        (self.board.def.id == "arduino_uno_r4").then_some(self.board.led_matrix)
+    }
+
     pub fn step_limit(&self) -> Option<f64> {
         self.board.step_limit()
     }

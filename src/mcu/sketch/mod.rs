@@ -20,6 +20,7 @@ pub fn build(src: &str, def: &'static BoardDef) -> Result<(Vm, Board), String> {
                 | "Servo"
                 | "ESP32Servo"
                 | "LiquidCrystal"
+                | "Arduino_LED_Matrix"
                 | "math"
                 | "stdio"
                 | "stdlib"

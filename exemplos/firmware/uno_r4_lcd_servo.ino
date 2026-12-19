@@ -1,10 +1,14 @@
-// Arduino Uno R4 no EletroSim (modo Arduino):
-// o potenciômetro no A0 posiciona o servo no D9 e aparece no LCD 16x2 e na serial.
+// Arduino Uno R4 WiFi no EletroSim (modo Arduino):
+// o potenciômetro no A0 posiciona o servo no D9 e aparece no LCD 16x2 e na serial;
+// a matriz de LED da placa mostra um coração.
 #include <LiquidCrystal.h>
 #include <Servo.h>
+#include "Arduino_LED_Matrix.h"
 
 LiquidCrystal lcd(12, 11, 5, 4, 3, 2);  // RS, E, D4, D5, D6, D7
 Servo servo;
+ArduinoLEDMatrix matriz;
+const uint32_t coracao[] = {0x3184a444, 0x42081100, 0xa0040000};
 
 const int POT = A0;
 unsigned long ultimo = 0;
@@ -14,6 +18,8 @@ void setup() {
   Serial.begin(9600);
   pinMode(LED_BUILTIN, OUTPUT);
   servo.attach(9);
+  matriz.begin();
+  matriz.loadFrame(coracao);
   lcd.begin(16, 2);
   lcd.print("EletroSim R4");
   Serial.println("Uno R4 pronto");
