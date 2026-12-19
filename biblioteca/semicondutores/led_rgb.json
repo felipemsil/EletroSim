@@ -1,0 +1,235 @@
+{
+  "id": "led_rgb",
+  "name": "LED RGB (cátodo comum)",
+  "category": "Semicondutores",
+  "prefix": "LED",
+  "description": "LED com vermelho, verde e azul no mesmo encapsulamento e cátodo comum. Cada cor acende pela sua corrente; misturando dá outras cores.",
+  "keywords": [
+    "led",
+    "rgb",
+    "cores",
+    "cátodo comum"
+  ],
+  "parameters": [
+    {
+      "name": "Inom",
+      "label": "Corrente nominal por cor",
+      "default": "20m",
+      "unit": "A"
+    },
+    {
+      "name": "VfR",
+      "label": "Vf do vermelho",
+      "default": "2.0",
+      "unit": "V"
+    },
+    {
+      "name": "VfG",
+      "label": "Vf do verde",
+      "default": "3.0",
+      "unit": "V"
+    },
+    {
+      "name": "VfB",
+      "label": "Vf do azul",
+      "default": "3.1",
+      "unit": "V"
+    }
+  ],
+  "pins": [
+    {
+      "name": "R",
+      "x": -40,
+      "y": -20
+    },
+    {
+      "name": "G",
+      "x": -40,
+      "y": 0
+    },
+    {
+      "name": "B",
+      "x": -40,
+      "y": 20
+    },
+    {
+      "name": "K",
+      "x": 40,
+      "y": 0
+    }
+  ],
+  "symbol": [
+    {
+      "circle": [
+        0,
+        0,
+        18
+      ]
+    },
+    {
+      "line": [
+        -40,
+        -20,
+        -16,
+        -20
+      ]
+    },
+    {
+      "line": [
+        -40,
+        0,
+        -18,
+        0
+      ]
+    },
+    {
+      "line": [
+        -40,
+        20,
+        -16,
+        20
+      ]
+    },
+    {
+      "line": [
+        18,
+        0,
+        40,
+        0
+      ]
+    },
+    {
+      "circle": [
+        -6,
+        -6,
+        5
+      ],
+      "fill": true,
+      "glow": "r"
+    },
+    {
+      "circle": [
+        6,
+        -6,
+        5
+      ],
+      "fill": true,
+      "glow": "g"
+    },
+    {
+      "circle": [
+        0,
+        5,
+        5
+      ],
+      "fill": true,
+      "glow": "b"
+    },
+    {
+      "text": "R",
+      "x": -30,
+      "y": -26,
+      "size": 6
+    },
+    {
+      "text": "G",
+      "x": -30,
+      "y": -6,
+      "size": 6
+    },
+    {
+      "text": "B",
+      "x": -30,
+      "y": 14,
+      "size": 6
+    },
+    {
+      "text": "K",
+      "x": 30,
+      "y": -6,
+      "size": 6
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "D",
+        "name": "DR",
+        "nodes": [
+          "R",
+          "K"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({VfR}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "DG",
+        "nodes": [
+          "G",
+          "K"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({VfG}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "DB",
+        "nodes": [
+          "B",
+          "K"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({VfB}/(2*0.025852))",
+          "N": "2"
+        }
+      }
+    ]
+  },
+  "display": [
+    {
+      "type": "glow",
+      "element": "DR",
+      "full": "{Inom}",
+      "color": "#ff2a1a",
+      "group": "r"
+    },
+    {
+      "type": "glow",
+      "element": "DG",
+      "full": "{Inom}",
+      "color": "#25e03a",
+      "group": "g"
+    },
+    {
+      "type": "glow",
+      "element": "DB",
+      "full": "{Inom}",
+      "color": "#2a7bff",
+      "group": "b"
+    }
+  ],
+  "tests": [
+    {
+      "name": "Vermelho a 20 mA",
+      "pins": {
+        "R": {
+          "current": "20m"
+        },
+        "G": "open",
+        "B": "open",
+        "K": 0
+      },
+      "expect": {
+        "V(R,K)": [
+          "1.95",
+          "2.05"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1877 @@
+{
+  "id": "display_7seg_4dig",
+  "name": "Display 7 segmentos com 4 dígitos",
+  "category": "Displays",
+  "prefix": "DISP",
+  "description": "Quatro dígitos de cátodo comum com os segmentos ligados em paralelo (A–G e DP) e um comum por dígito (D1–D4). Acenda um dígito por vez, bem rápido (multiplexação), com resistor em cada segmento.",
+  "keywords": [
+    "display",
+    "7 segmentos",
+    "4 dígitos",
+    "multiplexado",
+    "relógio",
+    "5641"
+  ],
+  "parameters": [
+    {
+      "name": "cor",
+      "label": "Cor",
+      "default": "vermelho",
+      "type": "choice",
+      "options": [
+        "vermelho",
+        "verde",
+        "amarelo",
+        "azul",
+        "branco",
+        "laranja"
+      ]
+    },
+    {
+      "name": "Vf",
+      "label": "Tensão direta em Inom",
+      "default": "2.0",
+      "unit": "V"
+    },
+    {
+      "name": "Inom",
+      "label": "Corrente nominal por segmento",
+      "default": "10m",
+      "unit": "A"
+    }
+  ],
+  "pins": [
+    {
+      "name": "A",
+      "x": -40,
+      "y": 60
+    },
+    {
+      "name": "B",
+      "x": -30,
+      "y": 60
+    },
+    {
+      "name": "C",
+      "x": -20,
+      "y": 60
+    },
+    {
+      "name": "D",
+      "x": -10,
+      "y": 60
+    },
+    {
+      "name": "E",
+      "x": 0,
+      "y": 60
+    },
+    {
+      "name": "F",
+      "x": 10,
+      "y": 60
+    },
+    {
+      "name": "G",
+      "x": 20,
+      "y": 60
+    },
+    {
+      "name": "DP",
+      "x": 30,
+      "y": 60
+    },
+    {
+      "name": "D1",
+      "x": -30,
+      "y": -60
+    },
+    {
+      "name": "D2",
+      "x": -10,
+      "y": -60
+    },
+    {
+      "name": "D3",
+      "x": 10,
+      "y": -60
+    },
+    {
+      "name": "D4",
+      "x": 30,
+      "y": -60
+    }
+  ],
+  "symbol": [
+    {
+      "rect": [
+        -100,
+        -46,
+        200,
+        92
+      ],
+      "fill": "#2b2b2b"
+    },
+    {
+      "polygon": [
+        [
+          -85.9,
+          -32.4
+        ],
+        [
+          -83.6,
+          -34.6
+        ],
+        [
+          -68.2,
+          -34.6
+        ],
+        [
+          -65.9,
+          -32.4
+        ],
+        [
+          -68.2,
+          -30.2
+        ],
+        [
+          -83.6,
+          -30.2
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "1a"
+    },
+    {
+      "polygon": [
+        [
+          -65.1,
+          -31.6
+        ],
+        [
+          -62.9,
+          -29.3
+        ],
+        [
+          -62.9,
+          -6.7
+        ],
+        [
+          -65.1,
+          -4.4
+        ],
+        [
+          -67.3,
+          -6.7
+        ],
+        [
+          -67.3,
+          -29.3
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "1b"
+    },
+    {
+      "polygon": [
+        [
+          -65.1,
+          -2.8
+        ],
+        [
+          -62.9,
+          -0.5
+        ],
+        [
+          -62.9,
+          22.1
+        ],
+        [
+          -65.1,
+          24.4
+        ],
+        [
+          -67.3,
+          22.1
+        ],
+        [
+          -67.3,
+          -0.5
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "1c"
+    },
+    {
+      "polygon": [
+        [
+          -85.9,
+          25.2
+        ],
+        [
+          -83.6,
+          22.9
+        ],
+        [
+          -68.2,
+          22.9
+        ],
+        [
+          -65.9,
+          25.2
+        ],
+        [
+          -68.2,
+          27.4
+        ],
+        [
+          -83.6,
+          27.4
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "1d"
+    },
+    {
+      "polygon": [
+        [
+          -86.7,
+          -2.8
+        ],
+        [
+          -84.5,
+          -0.5
+        ],
+        [
+          -84.5,
+          22.1
+        ],
+        [
+          -86.7,
+          24.4
+        ],
+        [
+          -89.0,
+          22.1
+        ],
+        [
+          -89.0,
+          -0.5
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "1e"
+    },
+    {
+      "polygon": [
+        [
+          -86.7,
+          -31.6
+        ],
+        [
+          -84.5,
+          -29.3
+        ],
+        [
+          -84.5,
+          -6.7
+        ],
+        [
+          -86.7,
+          -4.4
+        ],
+        [
+          -89.0,
+          -6.7
+        ],
+        [
+          -89.0,
+          -29.3
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "1f"
+    },
+    {
+      "polygon": [
+        [
+          -85.9,
+          -3.6
+        ],
+        [
+          -83.6,
+          -5.9
+        ],
+        [
+          -68.2,
+          -5.9
+        ],
+        [
+          -65.9,
+          -3.6
+        ],
+        [
+          -68.2,
+          -1.4
+        ],
+        [
+          -83.6,
+          -1.4
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "1g"
+    },
+    {
+      "circle": [
+        -59.7,
+        25.2,
+        2.6
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "1DP"
+    },
+    {
+      "line": [
+        -30,
+        -60,
+        -30,
+        -46
+      ]
+    },
+    {
+      "text": "D1",
+      "x": -24,
+      "y": -52,
+      "size": 5,
+      "align": "left"
+    },
+    {
+      "polygon": [
+        [
+          -35.9,
+          -32.4
+        ],
+        [
+          -33.6,
+          -34.6
+        ],
+        [
+          -18.2,
+          -34.6
+        ],
+        [
+          -15.9,
+          -32.4
+        ],
+        [
+          -18.2,
+          -30.2
+        ],
+        [
+          -33.6,
+          -30.2
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "2a"
+    },
+    {
+      "polygon": [
+        [
+          -15.1,
+          -31.6
+        ],
+        [
+          -12.8,
+          -29.3
+        ],
+        [
+          -12.8,
+          -6.7
+        ],
+        [
+          -15.1,
+          -4.4
+        ],
+        [
+          -17.4,
+          -6.7
+        ],
+        [
+          -17.4,
+          -29.3
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "2b"
+    },
+    {
+      "polygon": [
+        [
+          -15.1,
+          -2.8
+        ],
+        [
+          -12.8,
+          -0.5
+        ],
+        [
+          -12.8,
+          22.1
+        ],
+        [
+          -15.1,
+          24.4
+        ],
+        [
+          -17.4,
+          22.1
+        ],
+        [
+          -17.4,
+          -0.5
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "2c"
+    },
+    {
+      "polygon": [
+        [
+          -35.9,
+          25.2
+        ],
+        [
+          -33.6,
+          22.9
+        ],
+        [
+          -18.2,
+          22.9
+        ],
+        [
+          -15.9,
+          25.2
+        ],
+        [
+          -18.2,
+          27.4
+        ],
+        [
+          -33.6,
+          27.4
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "2d"
+    },
+    {
+      "polygon": [
+        [
+          -36.7,
+          -2.8
+        ],
+        [
+          -34.5,
+          -0.5
+        ],
+        [
+          -34.5,
+          22.1
+        ],
+        [
+          -36.7,
+          24.4
+        ],
+        [
+          -39.0,
+          22.1
+        ],
+        [
+          -39.0,
+          -0.5
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "2e"
+    },
+    {
+      "polygon": [
+        [
+          -36.7,
+          -31.6
+        ],
+        [
+          -34.5,
+          -29.3
+        ],
+        [
+          -34.5,
+          -6.7
+        ],
+        [
+          -36.7,
+          -4.4
+        ],
+        [
+          -39.0,
+          -6.7
+        ],
+        [
+          -39.0,
+          -29.3
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "2f"
+    },
+    {
+      "polygon": [
+        [
+          -35.9,
+          -3.6
+        ],
+        [
+          -33.6,
+          -5.9
+        ],
+        [
+          -18.2,
+          -5.9
+        ],
+        [
+          -15.9,
+          -3.6
+        ],
+        [
+          -18.2,
+          -1.4
+        ],
+        [
+          -33.6,
+          -1.4
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "2g"
+    },
+    {
+      "circle": [
+        -9.7,
+        25.2,
+        2.6
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "2DP"
+    },
+    {
+      "line": [
+        -10,
+        -60,
+        -10,
+        -46
+      ]
+    },
+    {
+      "text": "D2",
+      "x": -4,
+      "y": -52,
+      "size": 5,
+      "align": "left"
+    },
+    {
+      "polygon": [
+        [
+          14.1,
+          -32.4
+        ],
+        [
+          16.4,
+          -34.6
+        ],
+        [
+          31.8,
+          -34.6
+        ],
+        [
+          34.1,
+          -32.4
+        ],
+        [
+          31.8,
+          -30.2
+        ],
+        [
+          16.4,
+          -30.2
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "3a"
+    },
+    {
+      "polygon": [
+        [
+          34.9,
+          -31.6
+        ],
+        [
+          37.1,
+          -29.3
+        ],
+        [
+          37.1,
+          -6.7
+        ],
+        [
+          34.9,
+          -4.4
+        ],
+        [
+          32.6,
+          -6.7
+        ],
+        [
+          32.6,
+          -29.3
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "3b"
+    },
+    {
+      "polygon": [
+        [
+          34.9,
+          -2.8
+        ],
+        [
+          37.1,
+          -0.5
+        ],
+        [
+          37.1,
+          22.1
+        ],
+        [
+          34.9,
+          24.4
+        ],
+        [
+          32.6,
+          22.1
+        ],
+        [
+          32.6,
+          -0.5
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "3c"
+    },
+    {
+      "polygon": [
+        [
+          14.1,
+          25.2
+        ],
+        [
+          16.4,
+          22.9
+        ],
+        [
+          31.8,
+          22.9
+        ],
+        [
+          34.1,
+          25.2
+        ],
+        [
+          31.8,
+          27.4
+        ],
+        [
+          16.4,
+          27.4
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "3d"
+    },
+    {
+      "polygon": [
+        [
+          13.3,
+          -2.8
+        ],
+        [
+          15.5,
+          -0.5
+        ],
+        [
+          15.5,
+          22.1
+        ],
+        [
+          13.3,
+          24.4
+        ],
+        [
+          11.0,
+          22.1
+        ],
+        [
+          11.0,
+          -0.5
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "3e"
+    },
+    {
+      "polygon": [
+        [
+          13.3,
+          -31.6
+        ],
+        [
+          15.5,
+          -29.3
+        ],
+        [
+          15.5,
+          -6.7
+        ],
+        [
+          13.3,
+          -4.4
+        ],
+        [
+          11.0,
+          -6.7
+        ],
+        [
+          11.0,
+          -29.3
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "3f"
+    },
+    {
+      "polygon": [
+        [
+          14.1,
+          -3.6
+        ],
+        [
+          16.4,
+          -5.9
+        ],
+        [
+          31.8,
+          -5.9
+        ],
+        [
+          34.1,
+          -3.6
+        ],
+        [
+          31.8,
+          -1.4
+        ],
+        [
+          16.4,
+          -1.4
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "3g"
+    },
+    {
+      "circle": [
+        40.3,
+        25.2,
+        2.6
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "3DP"
+    },
+    {
+      "line": [
+        10,
+        -60,
+        10,
+        -46
+      ]
+    },
+    {
+      "text": "D3",
+      "x": 16,
+      "y": -52,
+      "size": 5,
+      "align": "left"
+    },
+    {
+      "polygon": [
+        [
+          64.1,
+          -32.4
+        ],
+        [
+          66.4,
+          -34.6
+        ],
+        [
+          81.8,
+          -34.6
+        ],
+        [
+          84.1,
+          -32.4
+        ],
+        [
+          81.8,
+          -30.2
+        ],
+        [
+          66.4,
+          -30.2
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "4a"
+    },
+    {
+      "polygon": [
+        [
+          84.9,
+          -31.6
+        ],
+        [
+          87.2,
+          -29.3
+        ],
+        [
+          87.2,
+          -6.7
+        ],
+        [
+          84.9,
+          -4.4
+        ],
+        [
+          82.7,
+          -6.7
+        ],
+        [
+          82.7,
+          -29.3
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "4b"
+    },
+    {
+      "polygon": [
+        [
+          84.9,
+          -2.8
+        ],
+        [
+          87.2,
+          -0.5
+        ],
+        [
+          87.2,
+          22.1
+        ],
+        [
+          84.9,
+          24.4
+        ],
+        [
+          82.7,
+          22.1
+        ],
+        [
+          82.7,
+          -0.5
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "4c"
+    },
+    {
+      "polygon": [
+        [
+          64.1,
+          25.2
+        ],
+        [
+          66.4,
+          22.9
+        ],
+        [
+          81.8,
+          22.9
+        ],
+        [
+          84.1,
+          25.2
+        ],
+        [
+          81.8,
+          27.4
+        ],
+        [
+          66.4,
+          27.4
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "4d"
+    },
+    {
+      "polygon": [
+        [
+          63.3,
+          -2.8
+        ],
+        [
+          65.5,
+          -0.5
+        ],
+        [
+          65.5,
+          22.1
+        ],
+        [
+          63.3,
+          24.4
+        ],
+        [
+          61.0,
+          22.1
+        ],
+        [
+          61.0,
+          -0.5
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "4e"
+    },
+    {
+      "polygon": [
+        [
+          63.3,
+          -31.6
+        ],
+        [
+          65.5,
+          -29.3
+        ],
+        [
+          65.5,
+          -6.7
+        ],
+        [
+          63.3,
+          -4.4
+        ],
+        [
+          61.0,
+          -6.7
+        ],
+        [
+          61.0,
+          -29.3
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "4f"
+    },
+    {
+      "polygon": [
+        [
+          64.1,
+          -3.6
+        ],
+        [
+          66.4,
+          -5.9
+        ],
+        [
+          81.8,
+          -5.9
+        ],
+        [
+          84.1,
+          -3.6
+        ],
+        [
+          81.8,
+          -1.4
+        ],
+        [
+          66.4,
+          -1.4
+        ]
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "4g"
+    },
+    {
+      "circle": [
+        90.3,
+        25.2,
+        2.6
+      ],
+      "fill": "#4a3c3c",
+      "width": 0.3,
+      "color": "#5a4a4a",
+      "glow": "4DP"
+    },
+    {
+      "line": [
+        30,
+        -60,
+        30,
+        -46
+      ]
+    },
+    {
+      "text": "D4",
+      "x": 36,
+      "y": -52,
+      "size": 5,
+      "align": "left"
+    },
+    {
+      "line": [
+        -40,
+        46,
+        -40,
+        60
+      ]
+    },
+    {
+      "text": "a",
+      "x": -39,
+      "y": 52,
+      "size": 5,
+      "align": "left"
+    },
+    {
+      "line": [
+        -30,
+        46,
+        -30,
+        60
+      ]
+    },
+    {
+      "text": "b",
+      "x": -29,
+      "y": 52,
+      "size": 5,
+      "align": "left"
+    },
+    {
+      "line": [
+        -20,
+        46,
+        -20,
+        60
+      ]
+    },
+    {
+      "text": "c",
+      "x": -19,
+      "y": 52,
+      "size": 5,
+      "align": "left"
+    },
+    {
+      "line": [
+        -10,
+        46,
+        -10,
+        60
+      ]
+    },
+    {
+      "text": "d",
+      "x": -9,
+      "y": 52,
+      "size": 5,
+      "align": "left"
+    },
+    {
+      "line": [
+        0,
+        46,
+        0,
+        60
+      ]
+    },
+    {
+      "text": "e",
+      "x": 1,
+      "y": 52,
+      "size": 5,
+      "align": "left"
+    },
+    {
+      "line": [
+        10,
+        46,
+        10,
+        60
+      ]
+    },
+    {
+      "text": "f",
+      "x": 11,
+      "y": 52,
+      "size": 5,
+      "align": "left"
+    },
+    {
+      "line": [
+        20,
+        46,
+        20,
+        60
+      ]
+    },
+    {
+      "text": "g",
+      "x": 21,
+      "y": 52,
+      "size": 5,
+      "align": "left"
+    },
+    {
+      "line": [
+        30,
+        46,
+        30,
+        60
+      ]
+    },
+    {
+      "text": "dp",
+      "x": 31,
+      "y": 52,
+      "size": 5,
+      "align": "left"
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "D",
+        "name": "D1a",
+        "nodes": [
+          "A",
+          "D1"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D1b",
+        "nodes": [
+          "B",
+          "D1"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D1c",
+        "nodes": [
+          "C",
+          "D1"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D1d",
+        "nodes": [
+          "D",
+          "D1"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D1e",
+        "nodes": [
+          "E",
+          "D1"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D1f",
+        "nodes": [
+          "F",
+          "D1"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D1g",
+        "nodes": [
+          "G",
+          "D1"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D1dp",
+        "nodes": [
+          "DP",
+          "D1"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D2a",
+        "nodes": [
+          "A",
+          "D2"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D2b",
+        "nodes": [
+          "B",
+          "D2"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D2c",
+        "nodes": [
+          "C",
+          "D2"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D2d",
+        "nodes": [
+          "D",
+          "D2"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D2e",
+        "nodes": [
+          "E",
+          "D2"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D2f",
+        "nodes": [
+          "F",
+          "D2"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D2g",
+        "nodes": [
+          "G",
+          "D2"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D2dp",
+        "nodes": [
+          "DP",
+          "D2"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D3a",
+        "nodes": [
+          "A",
+          "D3"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D3b",
+        "nodes": [
+          "B",
+          "D3"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D3c",
+        "nodes": [
+          "C",
+          "D3"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D3d",
+        "nodes": [
+          "D",
+          "D3"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D3e",
+        "nodes": [
+          "E",
+          "D3"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D3f",
+        "nodes": [
+          "F",
+          "D3"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D3g",
+        "nodes": [
+          "G",
+          "D3"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D3dp",
+        "nodes": [
+          "DP",
+          "D3"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D4a",
+        "nodes": [
+          "A",
+          "D4"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D4b",
+        "nodes": [
+          "B",
+          "D4"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D4c",
+        "nodes": [
+          "C",
+          "D4"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D4d",
+        "nodes": [
+          "D",
+          "D4"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D4e",
+        "nodes": [
+          "E",
+          "D4"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D4f",
+        "nodes": [
+          "F",
+          "D4"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D4g",
+        "nodes": [
+          "G",
+          "D4"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D4dp",
+        "nodes": [
+          "DP",
+          "D4"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      }
+    ]
+  },
+  "display": [
+    {
+      "type": "glow",
+      "element": "D1a",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "1a"
+    },
+    {
+      "type": "glow",
+      "element": "D1b",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "1b"
+    },
+    {
+      "type": "glow",
+      "element": "D1c",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "1c"
+    },
+    {
+      "type": "glow",
+      "element": "D1d",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "1d"
+    },
+    {
+      "type": "glow",
+      "element": "D1e",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "1e"
+    },
+    {
+      "type": "glow",
+      "element": "D1f",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "1f"
+    },
+    {
+      "type": "glow",
+      "element": "D1g",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "1g"
+    },
+    {
+      "type": "glow",
+      "element": "D1dp",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "1dp"
+    },
+    {
+      "type": "glow",
+      "element": "D2a",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "2a"
+    },
+    {
+      "type": "glow",
+      "element": "D2b",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "2b"
+    },
+    {
+      "type": "glow",
+      "element": "D2c",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "2c"
+    },
+    {
+      "type": "glow",
+      "element": "D2d",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "2d"
+    },
+    {
+      "type": "glow",
+      "element": "D2e",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "2e"
+    },
+    {
+      "type": "glow",
+      "element": "D2f",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "2f"
+    },
+    {
+      "type": "glow",
+      "element": "D2g",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "2g"
+    },
+    {
+      "type": "glow",
+      "element": "D2dp",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "2dp"
+    },
+    {
+      "type": "glow",
+      "element": "D3a",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "3a"
+    },
+    {
+      "type": "glow",
+      "element": "D3b",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "3b"
+    },
+    {
+      "type": "glow",
+      "element": "D3c",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "3c"
+    },
+    {
+      "type": "glow",
+      "element": "D3d",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "3d"
+    },
+    {
+      "type": "glow",
+      "element": "D3e",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "3e"
+    },
+    {
+      "type": "glow",
+      "element": "D3f",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "3f"
+    },
+    {
+      "type": "glow",
+      "element": "D3g",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "3g"
+    },
+    {
+      "type": "glow",
+      "element": "D3dp",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "3dp"
+    },
+    {
+      "type": "glow",
+      "element": "D4a",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "4a"
+    },
+    {
+      "type": "glow",
+      "element": "D4b",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "4b"
+    },
+    {
+      "type": "glow",
+      "element": "D4c",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "4c"
+    },
+    {
+      "type": "glow",
+      "element": "D4d",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "4d"
+    },
+    {
+      "type": "glow",
+      "element": "D4e",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "4e"
+    },
+    {
+      "type": "glow",
+      "element": "D4f",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "4f"
+    },
+    {
+      "type": "glow",
+      "element": "D4g",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "4g"
+    },
+    {
+      "type": "glow",
+      "element": "D4dp",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "4dp"
+    }
+  ],
+  "tests": [
+    {
+      "name": "Segmento A do dígito 1",
+      "pins": {
+        "A": {
+          "current": "10m"
+        },
+        "B": "open",
+        "C": "open",
+        "D": "open",
+        "E": "open",
+        "F": "open",
+        "G": "open",
+        "DP": "open",
+        "D1": 0,
+        "D2": "open",
+        "D3": "open",
+        "D4": "open"
+      },
+      "expect": {
+        "V(A,D1)": [
+          "1.95",
+          "2.05"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "id": "servo",
+  "name": "Servo motor (SG90)",
+  "category": "Saídas",
+  "prefix": "M",
+  "description": "Servo de modelismo: o braço vai de 0° a 180° conforme a largura do pulso em SIG (1 ms = 0°, 1,5 ms = 90°, 2 ms = 180°), repetido a cada 20 ms. Alimente com 5 V.",
+  "keywords": [
+    "servo",
+    "sg90",
+    "mg995",
+    "servomotor",
+    "pwm",
+    "motor"
+  ],
+  "parameters": [],
+  "pins": [
+    {
+      "name": "SIG",
+      "x": -40,
+      "y": 0
+    },
+    {
+      "name": "VCC",
+      "x": 0,
+      "y": -40
+    },
+    {
+      "name": "GND",
+      "x": 0,
+      "y": 40
+    }
+  ],
+  "symbol": [
+    {
+      "rect": [
+        -25,
+        -20,
+        50,
+        40
+      ]
+    },
+    {
+      "line": [
+        -40,
+        0,
+        -25,
+        0
+      ]
+    },
+    {
+      "line": [
+        0,
+        -40,
+        0,
+        -20
+      ]
+    },
+    {
+      "line": [
+        0,
+        20,
+        0,
+        40
+      ]
+    },
+    {
+      "circle": [
+        0,
+        0,
+        6
+      ]
+    },
+    {
+      "text": "SIG",
+      "x": -22,
+      "y": -8,
+      "size": 6,
+      "align": "left"
+    },
+    {
+      "text": "SERVO",
+      "x": 0,
+      "y": 14,
+      "size": 6
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "SERVO",
+        "name": "S",
+        "nodes": [
+          "SIG",
+          "VCC",
+          "GND"
+        ],
+        "params": {}
+      }
+    ]
+  },
+  "display": [
+    {
+      "type": "servo",
+      "element": "S",
+      "x": 0,
+      "y": -12
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "id": "botao_nf",
+  "name": "Botão (push-button NF)",
+  "prefix": "BTN",
+  "description": "Fica fechado e abre só enquanto o botão do mouse está pressionado sobre ele (normalmente fechado).",
+  "keywords": [
+    "botao",
+    "pushbutton",
+    "nf",
+    "normalmente fechado",
+    "emergência"
+  ],
+  "parameters": [
+    {
+      "name": "pressed",
+      "label": "Pressionado",
+      "default": "0",
+      "type": "bool"
+    },
+    {
+      "name": "Ron",
+      "label": "Resistência fechada",
+      "default": "10m",
+      "unit": "Ω"
+    }
+  ],
+  "pins": [
+    {
+      "name": "1",
+      "x": -30,
+      "y": 0
+    },
+    {
+      "name": "2",
+      "x": 30,
+      "y": 0
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        -30,
+        0,
+        -14,
+        0
+      ]
+    },
+    {
+      "line": [
+        14,
+        0,
+        30,
+        0
+      ]
+    },
+    {
+      "circle": [
+        -12,
+        0,
+        2
+      ],
+      "fill": true
+    },
+    {
+      "circle": [
+        12,
+        0,
+        2
+      ],
+      "fill": true
+    },
+    {
+      "line": [
+        -14,
+        2,
+        14,
+        2
+      ],
+      "width": 2,
+      "state": "open"
+    },
+    {
+      "line": [
+        0,
+        2,
+        0,
+        -12
+      ],
+      "state": "open"
+    },
+    {
+      "line": [
+        -14,
+        -8,
+        14,
+        -8
+      ],
+      "width": 2,
+      "state": "closed"
+    },
+    {
+      "line": [
+        0,
+        -8,
+        0,
+        -18
+      ],
+      "state": "closed"
+    },
+    {
+      "line": [
+        -6,
+        -18,
+        6,
+        -18
+      ],
+      "width": 2,
+      "state": "open"
+    },
+    {
+      "line": [
+        -6,
+        -18,
+        6,
+        -18
+      ],
+      "width": 2,
+      "state": "closed"
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "SW",
+        "name": "S",
+        "nodes": [
+          "1",
+          "2"
+        ],
+        "params": {
+          "closed": "1-{pressed}",
+          "RON": "{Ron}",
+          "ROFF": "1G"
+        }
+      }
+    ]
+  },
+  "interactive": {
+    "type": "momentary",
+    "param": "pressed"
+  },
+  "category": "Chaves e relés",
+  "tests": [
+    {
+      "name": "Solto: fechado",
+      "pins": {
+        "1": {
+          "current": "1m"
+        },
+        "2": 0
+      },
+      "expect": {
+        "V(1)": [
+          "0",
+          "0.001"
+        ]
+      }
+    }
+  ]
+}

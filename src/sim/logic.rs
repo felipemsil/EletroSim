@@ -13,6 +13,9 @@
 //! - `tff`: [T, CLK, Q, /Q] — inverte na subida do clock quando T = 1
 //! - `srlatch`: [S, R, Q, /Q] — S liga, R desliga (S e R juntos: Q = 0)
 //! - `counter4`: [CLK, RST, Q0, Q1, Q2, Q3] — conta na subida do clock; RST = 1 zera
+//! - `dffsr`: [D, CLK, /PRE, /CLR, Q, /Q] — flip-flop D com preset e clear ativos em 0 (74HC74)
+//! - `bcd7seg`: [A, B, C, D, LT, BI, LE, a, b, c, d, e, f, g] — decodificador BCD para 7 segmentos
+//!   (CD4511): LT = 0 acende tudo, BI = 0 apaga, LE = 1 trava o número; acima de 9 apaga
 use super::elements::{Ctx, Element, Mode, Params};
 use super::wave::num;
 use serde_json::Value;
@@ -33,6 +36,8 @@ enum Func {
     Tff,
     SrLatch,
     Counter4,
+    Bcd7seg,
+    DffSr,
 }
 
 impl Func {
@@ -51,6 +56,8 @@ impl Func {
             "tff" => Func::Tff,
             "srlatch" => Func::SrLatch,
             "counter4" => Func::Counter4,
+            "bcd7seg" => Func::Bcd7seg,
+            "dffsr" => Func::DffSr,
             _ => return None,
         })
     }
@@ -64,6 +71,8 @@ impl Func {
             Func::Tff => (Some(2), 2),
             Func::SrLatch => (Some(2), 2),
             Func::Counter4 => (Some(2), 4),
+            Func::Bcd7seg => (Some(7), 7),
+            Func::DffSr => (Some(4), 2),
         }
     }
 }
@@ -124,7 +133,35 @@ impl Logic {
                 vec![self.q == 1, self.q == 0 && !both]
             }
             Func::Counter4 => (0..4).map(|b| self.q >> b & 1 == 1).collect(),
+            Func::Bcd7seg => {
+                if !i[6] {
+                    self.q = i[0] as u8 | (i[1] as u8) << 1 | (i[2] as u8) << 2 | (i[3] as u8) << 3;
+                }
+                // segmentos a..g de 0 a 9 (bit 0 = a)
+                const SEG: [u8; 10] = [0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f];
+                let bits = if !i[4] {
+                    0x7f
+                } else if !i[5] {
+                    0
+                } else {
+                    SEG.get(self.q as usize).copied().unwrap_or(0)
+                };
+                (0..7).map(|b| bits >> b & 1 == 1).collect()
+            }
             Func::Dff | Func::Jkff | Func::Tff => vec![self.q == 1, self.q == 0],
+            Func::DffSr => {
+                let (pre, clr) = (!i[2], !i[3]);
+                if pre && clr {
+                    vec![true, true]
+                } else {
+                    if pre {
+                        self.q = 1;
+                    } else if clr {
+                        self.q = 0;
+                    }
+                    vec![self.q == 1, self.q == 0]
+                }
+            }
         };
         if new != self.outputs {
             self.outputs = new;
@@ -136,6 +173,11 @@ impl Logic {
         let i = self.inputs.clone();
         match self.func {
             Func::Dff => self.q = i[0] as u8,
+            Func::DffSr => {
+                if i[2] && i[3] {
+                    self.q = i[0] as u8
+                }
+            }
             Func::Jkff => {
                 self.q = match (i[0], i[1]) {
                     (false, false) => self.q,
@@ -156,20 +198,19 @@ impl Logic {
 
     fn clk_index(&self) -> Option<usize> {
         match self.func {
-            Func::Dff | Func::Tff => Some(1),
+            Func::Dff | Func::Tff | Func::DffSr => Some(1),
             Func::Jkff => Some(2),
             Func::Counter4 => Some(0),
             _ => None,
         }
     }
 
-    /// Verdadeiro se alguma saída mudou desde a última consulta (o ponto de operação repete).
-    pub fn take_changed(&mut self) -> bool {
-        std::mem::take(&mut self.changed)
-    }
 }
 
 impl Element for Logic {
+    fn take_changed(&mut self) -> bool {
+        std::mem::take(&mut self.changed)
+    }
     fn name(&self) -> &str {
         &self.name
     }

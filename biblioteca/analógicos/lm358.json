@@ -1,0 +1,569 @@
+{
+  "id": "lm358",
+  "name": "LM358 (2 amp-ops)",
+  "category": "Analógicos",
+  "prefix": "U",
+  "description": "Dois amp-ops de alimentação simples (DIP-8): entrada e saída chegam perto do GND. Ganho 100 V/mV, GBW 1 MHz, saída alta até VCC − 1,5 V. Não modela slew rate nem offset.",
+  "keywords": [
+    "lm358",
+    "358",
+    "amp-op",
+    "opamp",
+    "duplo",
+    "alimentação simples"
+  ],
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lm358.pdf",
+  "parameters": [
+    {
+      "name": "A",
+      "label": "Ganho em malha aberta",
+      "default": "100k"
+    },
+    {
+      "name": "GBW",
+      "label": "Produto ganho-banda",
+      "default": "1M",
+      "unit": "Hz"
+    },
+    {
+      "name": "Vsath",
+      "label": "Saída alta: queda até V+",
+      "default": "1.5",
+      "unit": "V"
+    },
+    {
+      "name": "Vsatl",
+      "label": "Saída baixa: acima de V−",
+      "default": "20m",
+      "unit": "V"
+    },
+    {
+      "name": "Rout",
+      "label": "Resistência de saída",
+      "default": "50",
+      "unit": "Ω"
+    },
+    {
+      "name": "Iq",
+      "label": "Corrente de repouso",
+      "default": "0.7m",
+      "unit": "A"
+    }
+  ],
+  "pins": [
+    {
+      "name": "OUT1",
+      "x": -60.0,
+      "y": -30
+    },
+    {
+      "name": "IN1-",
+      "x": -60.0,
+      "y": -10
+    },
+    {
+      "name": "IN1+",
+      "x": -60.0,
+      "y": 10
+    },
+    {
+      "name": "GND",
+      "x": -60.0,
+      "y": 30
+    },
+    {
+      "name": "VCC",
+      "x": 60.0,
+      "y": -30
+    },
+    {
+      "name": "OUT2",
+      "x": 60.0,
+      "y": -10
+    },
+    {
+      "name": "IN2-",
+      "x": 60.0,
+      "y": 10
+    },
+    {
+      "name": "IN2+",
+      "x": 60.0,
+      "y": 30
+    }
+  ],
+  "symbol": [
+    {
+      "rect": [
+        -40.0,
+        -45.0,
+        80,
+        90
+      ]
+    },
+    {
+      "line": [
+        -40.0,
+        -30,
+        -60.0,
+        -30
+      ]
+    },
+    {
+      "text": "1OUT",
+      "x": -36.0,
+      "y": -30,
+      "size": 7,
+      "align": "left"
+    },
+    {
+      "text": "1",
+      "x": -50.0,
+      "y": -35,
+      "size": 6
+    },
+    {
+      "line": [
+        -40.0,
+        -10,
+        -60.0,
+        -10
+      ]
+    },
+    {
+      "text": "1IN−",
+      "x": -36.0,
+      "y": -10,
+      "size": 7,
+      "align": "left"
+    },
+    {
+      "text": "2",
+      "x": -50.0,
+      "y": -15,
+      "size": 6
+    },
+    {
+      "line": [
+        -40.0,
+        10,
+        -60.0,
+        10
+      ]
+    },
+    {
+      "text": "1IN+",
+      "x": -36.0,
+      "y": 10,
+      "size": 7,
+      "align": "left"
+    },
+    {
+      "text": "3",
+      "x": -50.0,
+      "y": 5,
+      "size": 6
+    },
+    {
+      "line": [
+        -40.0,
+        30,
+        -60.0,
+        30
+      ]
+    },
+    {
+      "text": "GND",
+      "x": -36.0,
+      "y": 30,
+      "size": 7,
+      "align": "left"
+    },
+    {
+      "text": "4",
+      "x": -50.0,
+      "y": 25,
+      "size": 6
+    },
+    {
+      "line": [
+        40.0,
+        -30,
+        60.0,
+        -30
+      ]
+    },
+    {
+      "text": "VCC",
+      "x": 36.0,
+      "y": -30,
+      "size": 7,
+      "align": "right"
+    },
+    {
+      "text": "8",
+      "x": 50.0,
+      "y": -35,
+      "size": 6
+    },
+    {
+      "line": [
+        40.0,
+        -10,
+        60.0,
+        -10
+      ]
+    },
+    {
+      "text": "2OUT",
+      "x": 36.0,
+      "y": -10,
+      "size": 7,
+      "align": "right"
+    },
+    {
+      "text": "7",
+      "x": 50.0,
+      "y": -15,
+      "size": 6
+    },
+    {
+      "line": [
+        40.0,
+        10,
+        60.0,
+        10
+      ]
+    },
+    {
+      "text": "2IN−",
+      "x": 36.0,
+      "y": 10,
+      "size": 7,
+      "align": "right"
+    },
+    {
+      "text": "6",
+      "x": 50.0,
+      "y": 5,
+      "size": 6
+    },
+    {
+      "line": [
+        40.0,
+        30,
+        60.0,
+        30
+      ]
+    },
+    {
+      "text": "2IN+",
+      "x": 36.0,
+      "y": 30,
+      "size": 7,
+      "align": "right"
+    },
+    {
+      "text": "5",
+      "x": 50.0,
+      "y": 25,
+      "size": 6
+    },
+    {
+      "text": "LM358",
+      "x": 0,
+      "y": -52.0,
+      "size": 8
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "G",
+        "name": "Gin1",
+        "nodes": [
+          "GND",
+          "n1",
+          "IN1+",
+          "IN1-"
+        ],
+        "params": {
+          "gm": "1m"
+        }
+      },
+      {
+        "kind": "R",
+        "name": "R1",
+        "nodes": [
+          "n1",
+          "GND"
+        ],
+        "params": {
+          "R": "{A}/1m"
+        }
+      },
+      {
+        "kind": "C",
+        "name": "C1",
+        "nodes": [
+          "n1",
+          "GND"
+        ],
+        "params": {
+          "C": "1m/(2*pi*{GBW})"
+        }
+      },
+      {
+        "kind": "V",
+        "name": "Vhi1",
+        "nodes": [
+          "VCC",
+          "hi1"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "{Vsath}+0.65"
+          }
+        }
+      },
+      {
+        "kind": "V",
+        "name": "Vlo1",
+        "nodes": [
+          "lo1",
+          "GND"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "{Vsatl}+0.65"
+          }
+        }
+      },
+      {
+        "kind": "D",
+        "name": "Dhi1",
+        "nodes": [
+          "n1",
+          "hi1"
+        ],
+        "params": {
+          "IS": "1e-14"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "Dlo1",
+        "nodes": [
+          "lo1",
+          "n1"
+        ],
+        "params": {
+          "IS": "1e-14"
+        }
+      },
+      {
+        "kind": "E",
+        "name": "Eo1",
+        "nodes": [
+          "o1",
+          "GND",
+          "n1",
+          "GND"
+        ],
+        "params": {
+          "gain": "1"
+        }
+      },
+      {
+        "kind": "R",
+        "name": "Ro1",
+        "nodes": [
+          "o1",
+          "OUT1"
+        ],
+        "params": {
+          "R": "{Rout}"
+        }
+      },
+      {
+        "kind": "G",
+        "name": "Gin2",
+        "nodes": [
+          "GND",
+          "n2",
+          "IN2+",
+          "IN2-"
+        ],
+        "params": {
+          "gm": "1m"
+        }
+      },
+      {
+        "kind": "R",
+        "name": "R2",
+        "nodes": [
+          "n2",
+          "GND"
+        ],
+        "params": {
+          "R": "{A}/1m"
+        }
+      },
+      {
+        "kind": "C",
+        "name": "C2",
+        "nodes": [
+          "n2",
+          "GND"
+        ],
+        "params": {
+          "C": "1m/(2*pi*{GBW})"
+        }
+      },
+      {
+        "kind": "V",
+        "name": "Vhi2",
+        "nodes": [
+          "VCC",
+          "hi2"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "{Vsath}+0.65"
+          }
+        }
+      },
+      {
+        "kind": "V",
+        "name": "Vlo2",
+        "nodes": [
+          "lo2",
+          "GND"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "{Vsatl}+0.65"
+          }
+        }
+      },
+      {
+        "kind": "D",
+        "name": "Dhi2",
+        "nodes": [
+          "n2",
+          "hi2"
+        ],
+        "params": {
+          "IS": "1e-14"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "Dlo2",
+        "nodes": [
+          "lo2",
+          "n2"
+        ],
+        "params": {
+          "IS": "1e-14"
+        }
+      },
+      {
+        "kind": "E",
+        "name": "Eo2",
+        "nodes": [
+          "o2",
+          "GND",
+          "n2",
+          "GND"
+        ],
+        "params": {
+          "gain": "1"
+        }
+      },
+      {
+        "kind": "R",
+        "name": "Ro2",
+        "nodes": [
+          "o2",
+          "OUT2"
+        ],
+        "params": {
+          "R": "{Rout}"
+        }
+      },
+      {
+        "kind": "I",
+        "name": "Iq",
+        "nodes": [
+          "VCC",
+          "GND"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "{Iq}"
+          }
+        }
+      }
+    ],
+    "internal_nodes": [
+      "n1",
+      "hi1",
+      "lo1",
+      "o1",
+      "n2",
+      "hi2",
+      "lo2",
+      "o2"
+    ]
+  },
+  "tests": [
+    {
+      "name": "Saída alta com VCC 12 V (datasheet: VCC − 1,5 V)",
+      "pins": {
+        "IN1+": 1,
+        "IN1-": 0,
+        "OUT1": "open",
+        "VCC": 12,
+        "GND": 0,
+        "IN2+": 0,
+        "IN2-": 1,
+        "OUT2": "open"
+      },
+      "expect": {
+        "V(OUT1)": [
+          "10.0",
+          "11.0"
+        ],
+        "V(OUT2)": [
+          "-0.1",
+          "0.2"
+        ]
+      }
+    },
+    {
+      "name": "Corrente de repouso",
+      "pins": {
+        "IN1+": 2,
+        "IN1-": 2,
+        "OUT1": "open",
+        "VCC": 5,
+        "GND": 0,
+        "IN2+": 2,
+        "IN2-": 2,
+        "OUT2": "open"
+      },
+      "expect": {
+        "I(VCC)": [
+          "0.5m",
+          "1.2m"
+        ]
+      }
+    }
+  ]
+}

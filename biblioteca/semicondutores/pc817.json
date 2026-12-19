@@ -1,0 +1,359 @@
+{
+  "id": "pc817",
+  "name": "Optoacoplador PC817",
+  "category": "Semicondutores",
+  "prefix": "U",
+  "description": "LED infravermelho e fototransistor no mesmo encapsulamento, isolados. A corrente do coletor é CTR × corrente do LED (CTR 100 % no modelo; o datasheet dá 50–600 %). Vf ≈ 1,2 V a 20 mA.",
+  "keywords": [
+    "pc817",
+    "optoacoplador",
+    "acoplador óptico",
+    "opto",
+    "4n25",
+    "isolador"
+  ],
+  "datasheet": "https://www.farnell.com/datasheets/73758.pdf",
+  "parameters": [
+    {
+      "name": "CTR",
+      "label": "Taxa de transferência (CTR)",
+      "default": "1"
+    },
+    {
+      "name": "BF",
+      "label": "Ganho do fototransistor",
+      "default": "300"
+    }
+  ],
+  "pins": [
+    {
+      "name": "A",
+      "x": -40,
+      "y": -20
+    },
+    {
+      "name": "K",
+      "x": -40,
+      "y": 20
+    },
+    {
+      "name": "C",
+      "x": 40,
+      "y": -20
+    },
+    {
+      "name": "E",
+      "x": 40,
+      "y": 20
+    }
+  ],
+  "symbol": [
+    {
+      "rect": [
+        -30,
+        -30,
+        60,
+        60
+      ]
+    },
+    {
+      "line": [
+        -40,
+        -20,
+        -14,
+        -20
+      ]
+    },
+    {
+      "line": [
+        -14,
+        -20,
+        -14,
+        -8
+      ]
+    },
+    {
+      "line": [
+        -40,
+        20,
+        -14,
+        20
+      ]
+    },
+    {
+      "line": [
+        -14,
+        20,
+        -14,
+        8
+      ]
+    },
+    {
+      "polygon": [
+        [
+          -20,
+          -8
+        ],
+        [
+          -8,
+          -8
+        ],
+        [
+          -14,
+          4
+        ]
+      ],
+      "fill": true,
+      "glow": true
+    },
+    {
+      "line": [
+        -20,
+        4,
+        -8,
+        4
+      ]
+    },
+    {
+      "line": [
+        -4,
+        -4,
+        4,
+        -4
+      ]
+    },
+    {
+      "polygon": [
+        [
+          4,
+          -4
+        ],
+        [
+          0,
+          -7
+        ],
+        [
+          0,
+          -1
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "line": [
+        -4,
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "polygon": [
+        [
+          4,
+          4
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          7
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "line": [
+        10,
+        -10,
+        10,
+        10
+      ],
+      "width": 2
+    },
+    {
+      "line": [
+        10,
+        -4,
+        22,
+        -16
+      ]
+    },
+    {
+      "line": [
+        22,
+        -16,
+        22,
+        -20
+      ]
+    },
+    {
+      "line": [
+        22,
+        -20,
+        40,
+        -20
+      ]
+    },
+    {
+      "line": [
+        10,
+        4,
+        22,
+        16
+      ]
+    },
+    {
+      "line": [
+        22,
+        16,
+        22,
+        20
+      ]
+    },
+    {
+      "line": [
+        22,
+        20,
+        40,
+        20
+      ]
+    },
+    {
+      "polygon": [
+        [
+          22,
+          16
+        ],
+        [
+          16,
+          15
+        ],
+        [
+          19,
+          11
+        ]
+      ],
+      "fill": true
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "D",
+        "name": "D",
+        "nodes": [
+          "A",
+          "s"
+        ],
+        "params": {
+          "IS": "1.7e-12",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "R",
+        "name": "Rs",
+        "nodes": [
+          "s",
+          "K"
+        ],
+        "params": {
+          "R": "1"
+        }
+      },
+      {
+        "kind": "G",
+        "name": "Gph",
+        "nodes": [
+          "C",
+          "b",
+          "s",
+          "K"
+        ],
+        "params": {
+          "gm": "{CTR}/{BF}"
+        }
+      },
+      {
+        "kind": "R",
+        "name": "Rbe",
+        "nodes": [
+          "b",
+          "E"
+        ],
+        "params": {
+          "R": "1M"
+        }
+      },
+      {
+        "kind": "Q",
+        "name": "Q",
+        "nodes": [
+          "C",
+          "b",
+          "E"
+        ],
+        "params": {
+          "type": "npn",
+          "IS": "1e-14",
+          "BF": "{BF}"
+        }
+      }
+    ],
+    "internal_nodes": [
+      "s",
+      "b"
+    ]
+  },
+  "display": [
+    {
+      "type": "glow",
+      "element": "D",
+      "full": "20m",
+      "color": "#ff5a4f"
+    }
+  ],
+  "tests": [
+    {
+      "name": "LED com 10 mA: transistor satura (1 kΩ em 5 V)",
+      "pins": {
+        "A": {
+          "current": "10m"
+        },
+        "K": 0,
+        "C": {
+          "resistor": "1k",
+          "to": 5
+        },
+        "E": 0
+      },
+      "expect": {
+        "V(C)": [
+          "0",
+          "0.4"
+        ]
+      }
+    },
+    {
+      "name": "LED apagado: transistor corta",
+      "pins": {
+        "A": "open",
+        "K": 0,
+        "C": {
+          "resistor": "1k",
+          "to": 5
+        },
+        "E": 0
+      },
+      "expect": {
+        "V(C)": [
+          "4.9",
+          "5.01"
+        ]
+      }
+    }
+  ]
+}

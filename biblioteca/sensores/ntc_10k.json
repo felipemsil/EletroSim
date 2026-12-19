@@ -1,0 +1,156 @@
+{
+  "id": "ntc_10k",
+  "name": "Termistor NTC 10 kΩ",
+  "category": "Sensores",
+  "prefix": "TH",
+  "description": "NTC de 10 kΩ a 25 °C com B = 3950: R = R25 × exp(B × (1/T − 1/298,15 K)). Clique durante a simulação para mudar a temperatura (passos de 5 °C).",
+  "keywords": [
+    "ntc",
+    "termistor",
+    "temperatura",
+    "sensor",
+    "10k",
+    "3950"
+  ],
+  "parameters": [
+    {
+      "name": "R25",
+      "label": "Resistência a 25 °C",
+      "default": "10k",
+      "unit": "Ω",
+      "show": true
+    },
+    {
+      "name": "B",
+      "label": "Constante B",
+      "default": "3950",
+      "unit": "K"
+    },
+    {
+      "name": "temp",
+      "label": "Temperatura",
+      "default": "25",
+      "unit": "°C",
+      "min": "-40",
+      "max": "150",
+      "show": true
+    }
+  ],
+  "pins": [
+    {
+      "name": "1",
+      "x": -30,
+      "y": 0
+    },
+    {
+      "name": "2",
+      "x": 30,
+      "y": 0
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        -30,
+        0,
+        -15,
+        0
+      ]
+    },
+    {
+      "line": [
+        15,
+        0,
+        30,
+        0
+      ]
+    },
+    {
+      "rect": [
+        -15,
+        -6,
+        30,
+        12
+      ]
+    },
+    {
+      "line": [
+        -16,
+        12,
+        16,
+        -12
+      ]
+    },
+    {
+      "line": [
+        -16,
+        12,
+        -22,
+        12
+      ]
+    },
+    {
+      "text": "−t°",
+      "x": 10,
+      "y": 14,
+      "size": 6
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "R",
+        "name": "R",
+        "nodes": [
+          "1",
+          "2"
+        ],
+        "params": {
+          "R": "{R25}*exp({B}*(1/({temp}+273.15)-1/298.15))"
+        }
+      }
+    ]
+  },
+  "interactive": {
+    "type": "adjust",
+    "param": "temp",
+    "step": 5,
+    "min": -40,
+    "max": 150
+  },
+  "tests": [
+    {
+      "name": "10 kΩ a 25 °C",
+      "pins": {
+        "1": {
+          "current": "100u"
+        },
+        "2": 0
+      },
+      "expect": {
+        "V(1)": [
+          "0.99",
+          "1.01"
+        ]
+      }
+    },
+    {
+      "name": "Cerca de 3,6 kΩ a 50 °C",
+      "pins": {
+        "1": {
+          "current": "100u"
+        },
+        "2": 0
+      },
+      "params": {
+        "temp": "50"
+      },
+      "expect": {
+        "V(1)": [
+          "0.33",
+          "0.39"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,545 @@
+{
+  "id": "cd4511",
+  "name": "CD4511 (decodificador BCD para 7 segmentos)",
+  "category": "Lógica",
+  "prefix": "U",
+  "description": "Recebe um número de 0 a 9 em BCD (A é o bit menos significativo) e acende os segmentos de um display de cátodo comum. LT̅ = 0 acende tudo, BI̅ = 0 apaga, LE = 1 trava o número. Use resistor em cada segmento.",
+  "keywords": [
+    "cd4511",
+    "4511",
+    "decodificador",
+    "bcd",
+    "7 segmentos",
+    "display",
+    "ci",
+    "lógica"
+  ],
+  "parameters": [
+    {
+      "name": "VDDL",
+      "label": "Nível alto das saídas",
+      "default": "5",
+      "unit": "V",
+      "description": "Use o mesmo valor do VDD"
+    }
+  ],
+  "pins": [
+    {
+      "name": "B",
+      "x": -60.0,
+      "y": -70
+    },
+    {
+      "name": "C",
+      "x": -60.0,
+      "y": -50
+    },
+    {
+      "name": "LT",
+      "x": -60.0,
+      "y": -30
+    },
+    {
+      "name": "BI",
+      "x": -60.0,
+      "y": -10
+    },
+    {
+      "name": "LE",
+      "x": -60.0,
+      "y": 10
+    },
+    {
+      "name": "D",
+      "x": -60.0,
+      "y": 30
+    },
+    {
+      "name": "A",
+      "x": -60.0,
+      "y": 50
+    },
+    {
+      "name": "VSS",
+      "x": -60.0,
+      "y": 70
+    },
+    {
+      "name": "VDD",
+      "x": 60.0,
+      "y": -70
+    },
+    {
+      "name": "f",
+      "x": 60.0,
+      "y": -50
+    },
+    {
+      "name": "g",
+      "x": 60.0,
+      "y": -30
+    },
+    {
+      "name": "a",
+      "x": 60.0,
+      "y": -10
+    },
+    {
+      "name": "b",
+      "x": 60.0,
+      "y": 10
+    },
+    {
+      "name": "c",
+      "x": 60.0,
+      "y": 30
+    },
+    {
+      "name": "d",
+      "x": 60.0,
+      "y": 50
+    },
+    {
+      "name": "e",
+      "x": 60.0,
+      "y": 70
+    }
+  ],
+  "symbol": [
+    {
+      "rect": [
+        -40.0,
+        -85.0,
+        80,
+        170
+      ]
+    },
+    {
+      "line": [
+        -40.0,
+        -70,
+        -60.0,
+        -70
+      ]
+    },
+    {
+      "text": "B",
+      "x": -36.0,
+      "y": -70,
+      "size": 7,
+      "align": "left"
+    },
+    {
+      "text": "1",
+      "x": -50.0,
+      "y": -75,
+      "size": 6
+    },
+    {
+      "line": [
+        -40.0,
+        -50,
+        -60.0,
+        -50
+      ]
+    },
+    {
+      "text": "C",
+      "x": -36.0,
+      "y": -50,
+      "size": 7,
+      "align": "left"
+    },
+    {
+      "text": "2",
+      "x": -50.0,
+      "y": -55,
+      "size": 6
+    },
+    {
+      "line": [
+        -40.0,
+        -30,
+        -60.0,
+        -30
+      ]
+    },
+    {
+      "text": "LT̅",
+      "x": -36.0,
+      "y": -30,
+      "size": 7,
+      "align": "left"
+    },
+    {
+      "text": "3",
+      "x": -50.0,
+      "y": -35,
+      "size": 6
+    },
+    {
+      "line": [
+        -40.0,
+        -10,
+        -60.0,
+        -10
+      ]
+    },
+    {
+      "text": "BI̅",
+      "x": -36.0,
+      "y": -10,
+      "size": 7,
+      "align": "left"
+    },
+    {
+      "text": "4",
+      "x": -50.0,
+      "y": -15,
+      "size": 6
+    },
+    {
+      "line": [
+        -40.0,
+        10,
+        -60.0,
+        10
+      ]
+    },
+    {
+      "text": "LE",
+      "x": -36.0,
+      "y": 10,
+      "size": 7,
+      "align": "left"
+    },
+    {
+      "text": "5",
+      "x": -50.0,
+      "y": 5,
+      "size": 6
+    },
+    {
+      "line": [
+        -40.0,
+        30,
+        -60.0,
+        30
+      ]
+    },
+    {
+      "text": "D",
+      "x": -36.0,
+      "y": 30,
+      "size": 7,
+      "align": "left"
+    },
+    {
+      "text": "6",
+      "x": -50.0,
+      "y": 25,
+      "size": 6
+    },
+    {
+      "line": [
+        -40.0,
+        50,
+        -60.0,
+        50
+      ]
+    },
+    {
+      "text": "A",
+      "x": -36.0,
+      "y": 50,
+      "size": 7,
+      "align": "left"
+    },
+    {
+      "text": "7",
+      "x": -50.0,
+      "y": 45,
+      "size": 6
+    },
+    {
+      "line": [
+        -40.0,
+        70,
+        -60.0,
+        70
+      ]
+    },
+    {
+      "text": "VSS",
+      "x": -36.0,
+      "y": 70,
+      "size": 7,
+      "align": "left"
+    },
+    {
+      "text": "8",
+      "x": -50.0,
+      "y": 65,
+      "size": 6
+    },
+    {
+      "line": [
+        40.0,
+        -70,
+        60.0,
+        -70
+      ]
+    },
+    {
+      "text": "VDD",
+      "x": 36.0,
+      "y": -70,
+      "size": 7,
+      "align": "right"
+    },
+    {
+      "text": "16",
+      "x": 50.0,
+      "y": -75,
+      "size": 6
+    },
+    {
+      "line": [
+        40.0,
+        -50,
+        60.0,
+        -50
+      ]
+    },
+    {
+      "text": "f",
+      "x": 36.0,
+      "y": -50,
+      "size": 7,
+      "align": "right"
+    },
+    {
+      "text": "15",
+      "x": 50.0,
+      "y": -55,
+      "size": 6
+    },
+    {
+      "line": [
+        40.0,
+        -30,
+        60.0,
+        -30
+      ]
+    },
+    {
+      "text": "g",
+      "x": 36.0,
+      "y": -30,
+      "size": 7,
+      "align": "right"
+    },
+    {
+      "text": "14",
+      "x": 50.0,
+      "y": -35,
+      "size": 6
+    },
+    {
+      "line": [
+        40.0,
+        -10,
+        60.0,
+        -10
+      ]
+    },
+    {
+      "text": "a",
+      "x": 36.0,
+      "y": -10,
+      "size": 7,
+      "align": "right"
+    },
+    {
+      "text": "13",
+      "x": 50.0,
+      "y": -15,
+      "size": 6
+    },
+    {
+      "line": [
+        40.0,
+        10,
+        60.0,
+        10
+      ]
+    },
+    {
+      "text": "b",
+      "x": 36.0,
+      "y": 10,
+      "size": 7,
+      "align": "right"
+    },
+    {
+      "text": "12",
+      "x": 50.0,
+      "y": 5,
+      "size": 6
+    },
+    {
+      "line": [
+        40.0,
+        30,
+        60.0,
+        30
+      ]
+    },
+    {
+      "text": "c",
+      "x": 36.0,
+      "y": 30,
+      "size": 7,
+      "align": "right"
+    },
+    {
+      "text": "11",
+      "x": 50.0,
+      "y": 25,
+      "size": 6
+    },
+    {
+      "line": [
+        40.0,
+        50,
+        60.0,
+        50
+      ]
+    },
+    {
+      "text": "d",
+      "x": 36.0,
+      "y": 50,
+      "size": 7,
+      "align": "right"
+    },
+    {
+      "text": "10",
+      "x": 50.0,
+      "y": 45,
+      "size": 6
+    },
+    {
+      "line": [
+        40.0,
+        70,
+        60.0,
+        70
+      ]
+    },
+    {
+      "text": "e",
+      "x": 36.0,
+      "y": 70,
+      "size": 7,
+      "align": "right"
+    },
+    {
+      "text": "9",
+      "x": 50.0,
+      "y": 65,
+      "size": 6
+    },
+    {
+      "text": "CD4511",
+      "x": 0,
+      "y": -92.0,
+      "size": 8
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "LOGIC",
+        "name": "U",
+        "nodes": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "LT",
+          "BI",
+          "LE",
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "f",
+          "g"
+        ],
+        "params": {
+          "func": "bcd7seg",
+          "VDD": "{VDDL}",
+          "ROUT": "50"
+        }
+      },
+      {
+        "kind": "R",
+        "name": "Rcc",
+        "nodes": [
+          "VDD",
+          "VSS"
+        ],
+        "params": {
+          "R": "1M"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "Número 7: acende a, b e c",
+      "pins": {
+        "VDD": 5,
+        "VSS": 0,
+        "LT": 5,
+        "BI": 5,
+        "LE": 0,
+        "a": "open",
+        "b": "open",
+        "c": "open",
+        "d": "open",
+        "e": "open",
+        "f": "open",
+        "g": "open",
+        "A": 5,
+        "B": 5,
+        "C": 5,
+        "D": 0
+      },
+      "expect": {
+        "V(a)": [
+          "4.9",
+          "5.1"
+        ],
+        "V(b)": [
+          "4.9",
+          "5.1"
+        ],
+        "V(c)": [
+          "4.9",
+          "5.1"
+        ],
+        "V(d)": [
+          "-0.1",
+          "0.1"
+        ],
+        "V(g)": [
+          "-0.1",
+          "0.1"
+        ]
+      }
+    }
+  ]
+}

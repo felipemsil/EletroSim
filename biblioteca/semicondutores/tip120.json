@@ -1,0 +1,211 @@
+{
+  "id": "tip120",
+  "name": "Darlington NPN TIP120",
+  "category": "Semicondutores",
+  "prefix": "Q",
+  "description": "Darlington NPN de potência (5 A, 60 V) com ganho em torno de 1000. VBE perto de 1,4 V e VCE(sat) perto de 1 V, como no datasheet.",
+  "keywords": [
+    "tip120",
+    "darlington",
+    "npn",
+    "potência",
+    "transistor"
+  ],
+  "datasheet": "https://www.onsemi.com/pdf/datasheet/tip120-d.pdf",
+  "parameters": [
+    {
+      "name": "BF1",
+      "label": "Ganho do 1º transistor",
+      "default": "30"
+    },
+    {
+      "name": "BF2",
+      "label": "Ganho do 2º transistor",
+      "default": "40"
+    }
+  ],
+  "pins": [
+    {
+      "name": "C",
+      "x": 10,
+      "y": -30
+    },
+    {
+      "name": "B",
+      "x": -30,
+      "y": 0
+    },
+    {
+      "name": "E",
+      "x": 10,
+      "y": 30
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        -30,
+        0,
+        -8,
+        0
+      ]
+    },
+    {
+      "line": [
+        -8,
+        -12,
+        -8,
+        12
+      ],
+      "width": 3
+    },
+    {
+      "line": [
+        -8,
+        -5,
+        10,
+        -20
+      ]
+    },
+    {
+      "line": [
+        10,
+        -20,
+        10,
+        -30
+      ]
+    },
+    {
+      "line": [
+        -8,
+        5,
+        10,
+        20
+      ]
+    },
+    {
+      "line": [
+        10,
+        20,
+        10,
+        30
+      ]
+    },
+    {
+      "circle": [
+        2,
+        0,
+        17
+      ]
+    },
+    {
+      "polygon": [
+        [
+          10,
+          20
+        ],
+        [
+          0,
+          17
+        ],
+        [
+          5,
+          11
+        ]
+      ],
+      "fill": true
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "Q",
+        "name": "Q1",
+        "nodes": [
+          "C",
+          "B",
+          "m"
+        ],
+        "params": {
+          "type": "npn",
+          "IS": "1e-13",
+          "BF": "{BF1}",
+          "VAF": "100"
+        }
+      },
+      {
+        "kind": "Q",
+        "name": "Q2",
+        "nodes": [
+          "C",
+          "m",
+          "E"
+        ],
+        "params": {
+          "type": "npn",
+          "IS": "1e-12",
+          "BF": "{BF2}",
+          "VAF": "100"
+        }
+      },
+      {
+        "kind": "R",
+        "name": "R1",
+        "nodes": [
+          "B",
+          "m"
+        ],
+        "params": {
+          "R": "8k"
+        }
+      },
+      {
+        "kind": "R",
+        "name": "R2",
+        "nodes": [
+          "m",
+          "E"
+        ],
+        "params": {
+          "R": "120"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "Dce",
+        "nodes": [
+          "E",
+          "C"
+        ],
+        "params": {
+          "IS": "1e-12"
+        }
+      }
+    ],
+    "internal_nodes": [
+      "m"
+    ]
+  },
+  "tests": [
+    {
+      "name": "Ib = 1 mA, VCE = 5 V (hFE perto de 1000)",
+      "pins": {
+        "B": {
+          "current": "1m"
+        },
+        "C": 5,
+        "E": 0
+      },
+      "expect": {
+        "I(C)": [
+          "0.5",
+          "2"
+        ],
+        "V(B)": [
+          "1.1",
+          "1.7"
+        ]
+      }
+    }
+  ]
+}

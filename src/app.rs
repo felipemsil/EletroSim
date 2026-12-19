@@ -14,7 +14,7 @@ use eframe::egui::{
     self, Align, Align2, Color32, CornerRadius, FontId, Key, KeyboardShortcut, Layout, Margin, Modifiers, PointerButton, Pos2, Rect, RichText,
     Sense, Shape, Stroke, TextEdit, Vec2, pos2, vec2,
 };
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
@@ -159,7 +159,15 @@ pub struct App {
     live: Option<Live>,
     last_tick: Instant,
     held: Option<String>,
-    pending_interact: Vec<(String, u8, bool)>,
+    /// (peça, botão, apertou?, ponto do clique no esquema)
+    pending_interact: Vec<(String, u8, bool, Option<(f32, f32)>)>,
+    /// tecla do teclado matricial que está apertada: (peça, parâmetro)
+    held_key: Option<(String, String)>,
+    /// pedidos de outros programas (Alpha IDE): ver `bridge`
+    bridge: Option<std::sync::mpsc::Receiver<crate::bridge::Request>>,
+    /// arquivos de firmware vigiados: recompilou → a simulação reinicia com o novo
+    fw_watch: HashMap<PathBuf, Option<std::time::SystemTime>>,
+    fw_checked: Instant,
     message: String,
     cursor: Point,
     recents: Vec<PathBuf>,
@@ -392,6 +400,13 @@ impl App {
             last_tick: Instant::now(),
             held: None,
             pending_interact: vec![],
+            held_key: None,
+            bridge: {
+                let c = cc.egui_ctx.clone();
+                crate::bridge::start_server(move || c.request_repaint())
+            },
+            fw_watch: HashMap::new(),
+            fw_checked: Instant::now(),
             message: "Pronto.".into(),
             cursor: (0, 0),
             recents,
@@ -740,6 +755,163 @@ impl App {
         }
     }
 
+    // ------------------------------------------------------------------ ponte com a Alpha IDE
+
+    /// Microcontroladores do esquema aberto: (referência, peça, firmware como está no esquema).
+    fn mcus(&self) -> Vec<(String, String, String)> {
+        let Some(d) = self.doc.as_ref() else { return vec![] };
+        d.sch
+            .instances
+            .iter()
+            .filter_map(|i| {
+                let cd = self.lib.get(&i.part).ok()?;
+                let fw = cd.param("firmware")?;
+                Some((i.ref_.clone(), i.part.clone(), i.params.get("firmware").cloned().unwrap_or_else(|| fw.default.clone())))
+            })
+            .collect()
+    }
+
+    fn firmware_path(&self, fw: &str) -> Option<PathBuf> {
+        let fw = fw.trim();
+        if fw.is_empty() {
+            return None;
+        }
+        let p = Path::new(fw);
+        if p.is_absolute() {
+            return Some(p.to_path_buf());
+        }
+        let base = self.doc.as_ref().and_then(|d| d.sch.base_dir.clone()).or_else(|| std::env::current_dir().ok())?;
+        Some(crate::schematic::absolute(&base.join(fw.replace('\\', "/"))))
+    }
+
+    fn restart_sim(&mut self) {
+        self.stop_sim();
+        self.start_sim();
+    }
+
+    fn poll_bridge(&mut self, ctx: &egui::Context) {
+        let Some(rx) = self.bridge.as_ref() else { return };
+        let reqs: Vec<crate::bridge::Request> = rx.try_iter().collect();
+        for req in reqs {
+            let answer = self.handle_bridge(ctx, &req.body);
+            if answer["ok"] == true {
+                log::info!(target: "eletrosim::ponte", "{}", answer["mensagem"].as_str().unwrap_or("pedido atendido"));
+            } else {
+                log::warn!(target: "eletrosim::ponte", "Pedido recusado: {}", answer["erro"].as_str().unwrap_or("?"));
+            }
+            let _ = req.reply.send(answer);
+        }
+    }
+
+    fn handle_bridge(&mut self, ctx: &egui::Context, body: &Value) -> Value {
+        let err = |m: String| json!({"ok": false, "erro": m});
+        match body.get("cmd").and_then(Value::as_str).unwrap_or("") {
+            "status" => {
+                let mcus: Vec<Value> = self.mcus().into_iter().map(|(r, p, f)| json!({"ref": r, "peca": p, "firmware": f})).collect();
+                json!({"ok": true, "versao": env!("CARGO_PKG_VERSION"),
+                       "esquema": self.doc.as_ref().and_then(|d| d.path.as_ref()).map(|p| p.display().to_string()),
+                       "simulando": self.live.is_some(), "microcontroladores": mcus})
+            }
+            "parar" => {
+                self.stop_sim();
+                json!({"ok": true, "mensagem": "Simulação parada."})
+            }
+            "carregar" => {
+                let Some(fw) = body.get("firmware").and_then(Value::as_str).map(PathBuf::from) else { return err("falta o campo firmware".into()) };
+                let fw = crate::schematic::absolute(&fw);
+                if !fw.is_file() {
+                    return err(format!("o arquivo {} não existe", fw.display()));
+                }
+                let ext = fw.extension().map(|e| e.to_string_lossy().to_lowercase()).unwrap_or_default();
+                if !["hex", "c"].contains(&ext.as_str()) {
+                    return err(format!("o EletroSim ainda não simula arquivos .{ext}; mande um .hex (ou .c para o PIC)"));
+                }
+                if let Some(esq) = body.get("esquema").and_then(Value::as_str).filter(|s| !s.is_empty()) {
+                    let esq = crate::schematic::absolute(Path::new(esq));
+                    let same = self.doc.as_ref().and_then(|d| d.path.as_ref()).is_some_and(|p| crate::schematic::absolute(p) == esq);
+                    if !same {
+                        if self.is_dirty() {
+                            return err("o esquema aberto tem alterações não salvas; salve antes de abrir outro".into());
+                        }
+                        self.open_path(&esq);
+                        if self.doc.as_ref().and_then(|d| d.path.as_ref()).is_none_or(|p| crate::schematic::absolute(p) != esq) {
+                            return err(format!("não foi possível abrir {}", esq.display()));
+                        }
+                    }
+                }
+                if self.doc.is_none() {
+                    return err("nenhum esquema aberto; abra o esquema com o microcontrolador ou mande o campo esquema".into());
+                }
+                let mcus = self.mcus();
+                let want = body.get("ref").and_then(Value::as_str).filter(|s| !s.is_empty());
+                let target = match want {
+                    Some(r) => match mcus.iter().find(|(m, _, _)| m.eq_ignore_ascii_case(r)) {
+                        Some(m) => m.0.clone(),
+                        None => return err(format!("não há microcontrolador {r} no esquema")),
+                    },
+                    None => match mcus.as_slice() {
+                        [one] => one.0.clone(),
+                        [] => return err("o esquema não tem microcontrolador".into()),
+                        _ => return err(format!("o esquema tem {} microcontroladores; diga qual com ref", mcus.len())),
+                    },
+                };
+                let d = self.doc.as_mut().unwrap();
+                let before = d.sch.clone();
+                if let Some(inst) = d.sch.find_mut(&target) {
+                    inst.params.insert("firmware".into(), fw.display().to_string());
+                }
+                if d.sch != before {
+                    d.commit("Firmware", before);
+                }
+                self.fw_watch.insert(fw.clone(), std::fs::metadata(&fw).and_then(|m| m.modified()).ok());
+                self.page = Page::Editor;
+                ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+                let name = fw.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+                let simulate = body.get("simular").and_then(Value::as_bool).unwrap_or(true);
+                if simulate {
+                    self.restart_sim();
+                    if self.live.is_none() {
+                        return err(format!("firmware carregado em {target}, mas a simulação não começou: {}", self.message));
+                    }
+                }
+                self.message = format!("Firmware {name} recebido em {target}{}.", if simulate { "; simulação iniciada" } else { "" });
+                json!({"ok": true, "ref": target, "mensagem": self.message})
+            }
+            other => err(format!("comando desconhecido: {other:?} (use carregar, status ou parar)")),
+        }
+    }
+
+    /// Recompilou o firmware de um microcontrolador do esquema? Reinicia a simulação com ele.
+    fn watch_firmware(&mut self, ctx: &egui::Context) {
+        if self.fw_checked.elapsed() < Duration::from_millis(700) {
+            return;
+        }
+        self.fw_checked = Instant::now();
+        let paths: Vec<PathBuf> = self.mcus().iter().filter_map(|(_, _, f)| self.firmware_path(f)).collect();
+        if paths.is_empty() {
+            return;
+        }
+        let mut changed = None;
+        for p in paths {
+            let now = std::fs::metadata(&p).and_then(|m| m.modified()).ok();
+            match self.fw_watch.insert(p.clone(), now) {
+                Some(old) if old != now && now.is_some() => changed = Some(p),
+                _ => {}
+            }
+        }
+        if let Some(p) = changed {
+            let name = p.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+            if self.live.is_some() {
+                log::info!(target: "eletrosim::ponte", "Firmware {name} mudou; reiniciando a simulação");
+                self.restart_sim();
+                self.message = format!("Firmware {name} mudou: simulação reiniciada com o novo.");
+            } else {
+                self.message = format!("Firmware {name} mudou. F5 simula com o novo.");
+            }
+        }
+        ctx.request_repaint_after(Duration::from_secs(1));
+    }
+
     // ------------------------------------------------------------------ simulação
 
     fn start_sim(&mut self) {
@@ -800,10 +972,36 @@ impl App {
     }
 
     /// Clique numa peça interativa durante a simulação.
-    fn interact(&mut self, ref_: &str, button: u8, pressed: bool) {
+    fn interact(&mut self, ref_: &str, button: u8, pressed: bool, at: Option<(f32, f32)>) {
         let (Some(d), Some(l)) = (self.doc.as_mut(), self.live.as_mut()) else { return };
         let Some(inst) = d.sch.find(ref_) else { return };
         let Ok(cd) = self.lib.get(&inst.part) else { return };
+        // teclado matricial: cada tecla é um parâmetro, achado pelo ponto do clique
+        if cd.interactive.as_ref().and_then(|i| i.get("type")).and_then(Value::as_str) == Some("keypad") {
+            let (param, value) = if pressed && button == 0 {
+                let Some((wx, wy)) = at else { return };
+                let (lx, ly) = crate::schematic::untransform_point(wx - inst.x as f32, wy - inst.y as f32, inst.rotation, inst.mirror);
+                let Some(p) = live::keypad_key(cd, lx, ly) else { return };
+                self.held_key = Some((ref_.to_string(), p.clone()));
+                (p, "1")
+            } else if !pressed {
+                let Some((r, p)) = self.held_key.take() else { return };
+                if r != ref_ {
+                    return;
+                }
+                (p, "0")
+            } else {
+                return;
+            };
+            if let Some(inst) = d.sch.find_mut(ref_) {
+                inst.params.insert(param, value.into());
+            }
+            d.version += 1;
+            if let Err(e) = l.apply_params(&d.sch, &self.lib, ref_) {
+                self.message = format!("{ref_}: {e}");
+            }
+            return;
+        }
         let Some(param) = cd.interactive.as_ref().and_then(|i| i.get("param")).and_then(Value::as_str).map(String::from) else { return };
         let cur = inst.params.get(&param).cloned().or_else(|| cd.param(&param).map(|p| p.default.clone())).unwrap_or_default();
         let Some(new) = live::interact_value(cd, &cur, button, pressed) else { return };
@@ -1839,7 +2037,7 @@ impl App {
                     d.sel_wires.clear();
                     if interactive {
                         self.held = Some(r.clone());
-                        self.pending_interact.push((r, 0, true));
+                        self.pending_interact.push((r, 0, true, world));
                     }
                 } else {
                     d.clear_selection();
@@ -1847,12 +2045,12 @@ impl App {
             }
             if in_canvas && secondary {
                 if let Some(r) = hover_inst.clone() {
-                    self.pending_interact.push((r, 1, true));
+                    self.pending_interact.push((r, 1, true, world));
                 }
             }
             if released {
                 if let Some(r) = self.held.take() {
-                    self.pending_interact.push((r, 0, false));
+                    self.pending_interact.push((r, 0, false, None));
                 }
             }
             if let Some(r) = &hover_inst {
@@ -2790,9 +2988,11 @@ impl eframe::App for App {
         self.shortcuts(&ctx);
         self.handle_close(&ctx);
         self.update_title(&ctx);
+        self.poll_bridge(&ctx);
+        self.watch_firmware(&ctx);
         self.tick_sim(&ctx);
-        for (r, b, p) in std::mem::take(&mut self.pending_interact) {
-            self.interact(&r, b, p);
+        for (r, b, p, at) in std::mem::take(&mut self.pending_interact) {
+            self.interact(&r, b, p, at);
         }
 
         egui::Panel::top("cabecalho")

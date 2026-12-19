@@ -1,0 +1,453 @@
+{
+  "id": "ua741",
+  "name": "UA741 (amp-op)",
+  "category": "Analógicos",
+  "prefix": "U",
+  "description": "Amplificador operacional de uso geral µA741 (DIP-8). Modelo com ganho 200 V/mV, GBW 1 MHz, slew rate 0,5 V/µs, Rin 2 MΩ, Rout 75 Ω, saída até cerca de 1 V dos trilhos e consumo de 1,7 mA. Não modela offset, ruído nem limite de corrente de curto.",
+  "keywords": [
+    "ua741",
+    "ua741cn",
+    "lm741",
+    "741",
+    "amp-op",
+    "amplificador operacional",
+    "opamp"
+  ],
+  "datasheet": "https://www.ti.com/lit/ds/symlink/ua741.pdf",
+  "parameters": [
+    {
+      "name": "A",
+      "label": "Ganho em malha aberta",
+      "default": "200k"
+    },
+    {
+      "name": "GBW",
+      "label": "Produto ganho-banda",
+      "default": "1M",
+      "unit": "Hz"
+    },
+    {
+      "name": "SR",
+      "label": "Slew rate",
+      "default": "500k",
+      "unit": "V/s",
+      "description": "0,5 V/µs no datasheet"
+    },
+    {
+      "name": "Rin",
+      "label": "Resistência de entrada",
+      "default": "2M",
+      "unit": "Ω"
+    },
+    {
+      "name": "Rout",
+      "label": "Resistência de saída",
+      "default": "75",
+      "unit": "Ω"
+    },
+    {
+      "name": "Vsat",
+      "label": "Queda de saturação (cada trilho)",
+      "default": "1",
+      "unit": "V"
+    },
+    {
+      "name": "Iq",
+      "label": "Corrente de alimentação",
+      "default": "1.7m",
+      "unit": "A"
+    }
+  ],
+  "pins": [
+    {
+      "name": "IN-",
+      "x": -40,
+      "y": -10,
+      "label": "2"
+    },
+    {
+      "name": "IN+",
+      "x": -40,
+      "y": 10,
+      "label": "3"
+    },
+    {
+      "name": "OUT",
+      "x": 40,
+      "y": 0,
+      "label": "6"
+    },
+    {
+      "name": "V+",
+      "x": 0,
+      "y": -30,
+      "label": "7"
+    },
+    {
+      "name": "V-",
+      "x": 0,
+      "y": 30,
+      "label": "4"
+    }
+  ],
+  "symbol": [
+    {
+      "polygon": [
+        [
+          -25,
+          -25
+        ],
+        [
+          -25,
+          25
+        ],
+        [
+          25,
+          0
+        ]
+      ]
+    },
+    {
+      "line": [
+        -40,
+        10,
+        -25,
+        10
+      ]
+    },
+    {
+      "line": [
+        -40,
+        -10,
+        -25,
+        -10
+      ]
+    },
+    {
+      "line": [
+        25,
+        0,
+        40,
+        0
+      ]
+    },
+    {
+      "line": [
+        0,
+        -30,
+        0,
+        -12
+      ]
+    },
+    {
+      "line": [
+        0,
+        30,
+        0,
+        12
+      ]
+    },
+    {
+      "text": "−",
+      "x": -19,
+      "y": -10,
+      "size": 9
+    },
+    {
+      "text": "+",
+      "x": -19,
+      "y": 10,
+      "size": 9
+    },
+    {
+      "text": "741",
+      "x": -4,
+      "y": 0,
+      "size": 7
+    }
+  ],
+  "model": {
+    "internal_nodes": [
+      "n0",
+      "n1",
+      "hi",
+      "lo",
+      "o"
+    ],
+    "elements": [
+      {
+        "kind": "R",
+        "name": "Rin",
+        "nodes": [
+          "IN+",
+          "IN-"
+        ],
+        "params": {
+          "R": "{Rin}"
+        }
+      },
+      {
+        "kind": "I",
+        "name": "Iq",
+        "nodes": [
+          "V+",
+          "V-"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "{Iq}"
+          }
+        }
+      },
+      {
+        "kind": "G",
+        "name": "G1",
+        "nodes": [
+          "0",
+          "n0",
+          "IN+",
+          "IN-"
+        ],
+        "params": {
+          "gm": "2*pi*{GBW}*0.7/{SR}/1k"
+        }
+      },
+      {
+        "kind": "R",
+        "name": "R0",
+        "nodes": [
+          "n0",
+          "0"
+        ],
+        "params": {
+          "R": "1k"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "Dp",
+        "nodes": [
+          "n0",
+          "0"
+        ],
+        "params": {
+          "IS": "1e-14"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "Dn",
+        "nodes": [
+          "0",
+          "n0"
+        ],
+        "params": {
+          "IS": "1e-14"
+        }
+      },
+      {
+        "kind": "G",
+        "name": "G2",
+        "nodes": [
+          "0",
+          "n1",
+          "n0",
+          "0"
+        ],
+        "params": {
+          "gm": "1m"
+        }
+      },
+      {
+        "kind": "R",
+        "name": "R1",
+        "nodes": [
+          "n1",
+          "0"
+        ],
+        "params": {
+          "R": "{A}/(2*pi*{GBW}*0.7/{SR}/1k*1k*1m)"
+        }
+      },
+      {
+        "kind": "C",
+        "name": "C1",
+        "nodes": [
+          "n1",
+          "0"
+        ],
+        "params": {
+          "C": "1m*0.7/{SR}"
+        }
+      },
+      {
+        "kind": "V",
+        "name": "Vhi",
+        "nodes": [
+          "V+",
+          "hi"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "{Vsat}+0.65"
+          }
+        }
+      },
+      {
+        "kind": "V",
+        "name": "Vlo",
+        "nodes": [
+          "lo",
+          "V-"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "{Vsat}+0.65"
+          }
+        }
+      },
+      {
+        "kind": "D",
+        "name": "Dhi",
+        "nodes": [
+          "n1",
+          "hi"
+        ],
+        "params": {
+          "IS": "1e-14"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "Dlo",
+        "nodes": [
+          "lo",
+          "n1"
+        ],
+        "params": {
+          "IS": "1e-14"
+        }
+      },
+      {
+        "kind": "E",
+        "name": "Eout",
+        "nodes": [
+          "o",
+          "0",
+          "n1",
+          "0"
+        ],
+        "params": {
+          "gain": "1"
+        }
+      },
+      {
+        "kind": "R",
+        "name": "Ro",
+        "nodes": [
+          "o",
+          "OUT"
+        ],
+        "params": {
+          "R": "{Rout}"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "Excursão da saída, ±15 V, RL = 10 kΩ (datasheet: ±12 V mín., ±14 V típ.)",
+      "pins": {
+        "IN+": 0.1,
+        "IN-": 0,
+        "V+": 15,
+        "V-": -15,
+        "OUT": {
+          "resistor": "10k",
+          "to": 0
+        }
+      },
+      "expect": {
+        "V(OUT)": [
+          "12",
+          "14.5"
+        ]
+      }
+    },
+    {
+      "name": "Excursão negativa, RL = 2 kΩ (datasheet: −10 V mín., −13 V típ.)",
+      "pins": {
+        "IN+": 0,
+        "IN-": 0.1,
+        "V+": 15,
+        "V-": -15,
+        "OUT": {
+          "resistor": "2k",
+          "to": 0
+        }
+      },
+      "expect": {
+        "V(OUT)": [
+          "-14",
+          "-10"
+        ]
+      }
+    },
+    {
+      "name": "Corrente de alimentação, ±15 V (datasheet: 1,7 mA típ., 2,8 mA máx.)",
+      "pins": {
+        "IN+": 0,
+        "IN-": 0,
+        "V+": 15,
+        "V-": -15,
+        "OUT": "open"
+      },
+      "expect": {
+        "I(V+)": [
+          "1.4m",
+          "2.8m"
+        ]
+      }
+    },
+    {
+      "name": "Resistência de entrada (2 MΩ típ.): 1 V entre as entradas",
+      "pins": {
+        "IN+": 0.5,
+        "IN-": -0.5,
+        "V+": 15,
+        "V-": -15,
+        "OUT": "open"
+      },
+      "expect": {
+        "I(IN+)": [
+          "0.45u",
+          "0.56u"
+        ]
+      }
+    },
+    {
+      "name": "Slew rate (0,5 V/µs): degrau na entrada, saída após 10 µs",
+      "pins": {
+        "IN+": 1,
+        "IN-": 0,
+        "V+": 15,
+        "V-": -15,
+        "OUT": "open"
+      },
+      "tran": {
+        "tstop": "10u",
+        "step": "20n",
+        "uic": true
+      },
+      "expect": {
+        "V(OUT)": [
+          "4",
+          "6"
+        ]
+      }
+    }
+  ]
+}

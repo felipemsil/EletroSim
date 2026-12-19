@@ -26,8 +26,8 @@ include!(concat!(env!("OUT_DIR"), "/biblioteca.rs"));
 pub const GRID: i32 = 10;
 pub const LITERAL_KEYS: [&str; 3] = ["type", "core", "func"];
 pub const SHAPE_KINDS: [&str; 7] = ["line", "polyline", "rect", "circle", "arc", "polygon", "text"];
-pub const DISPLAY_KINDS: [&str; 8] = ["value", "glow", "scope", "probe", "motor", "mcu_status", "terminal", "lcd"];
-pub const INTERACTIVE_KINDS: [&str; 3] = ["toggle", "momentary", "adjust"];
+pub const DISPLAY_KINDS: [&str; 9] = ["value", "glow", "scope", "probe", "motor", "mcu_status", "terminal", "lcd", "servo"];
+pub const INTERACTIVE_KINDS: [&str; 4] = ["toggle", "momentary", "adjust", "keypad"];
 
 #[derive(Clone, Debug)]
 pub struct Parameter {
@@ -458,9 +458,22 @@ pub fn validate_definition(d: &ComponentDef) -> Vec<String> {
         if !INTERACTIVE_KINDS.contains(&t) {
             errs.push(format!("interactive.type desconhecido: {t:?}"));
         }
-        let p = i.get("param").and_then(Value::as_str).unwrap_or("");
-        if !pnames.contains(&p) {
-            errs.push("interactive.param precisa ser um parâmetro existente".into());
+        if t == "keypad" {
+            let keys = i.get("keys").and_then(Value::as_array).cloned().unwrap_or_default();
+            if keys.is_empty() {
+                errs.push("interactive keypad precisa de keys".into());
+            }
+            for k in keys {
+                let p = k.get("param").and_then(Value::as_str).unwrap_or("");
+                if !pnames.contains(&p) {
+                    errs.push(format!("tecla com parâmetro inexistente: {p:?}"));
+                }
+            }
+        } else {
+            let p = i.get("param").and_then(Value::as_str).unwrap_or("");
+            if !pnames.contains(&p) {
+                errs.push("interactive.param precisa ser um parâmetro existente".into());
+            }
         }
     }
     errs

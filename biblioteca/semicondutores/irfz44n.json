@@ -1,0 +1,217 @@
+{
+  "id": "irfz44n",
+  "name": "MOSFET IRFZ44N",
+  "category": "Semicondutores",
+  "prefix": "Q",
+  "description": "MOSFET canal N de potência (55 V, 49 A). Vgs(th) 2–4 V (modelo com 3 V); totalmente ligado com 10 V no gate. Diodo de corpo de S para D.",
+  "keywords": [
+    "irfz44n",
+    "irfz44",
+    "mosfet",
+    "nmos",
+    "potência"
+  ],
+  "datasheet": "https://www.infineon.com/dgdl/irfz44npbf.pdf",
+  "parameters": [
+    {
+      "name": "VTO",
+      "label": "Tensão de limiar Vth",
+      "default": "3",
+      "unit": "V"
+    },
+    {
+      "name": "KP",
+      "label": "Transcondutância KP",
+      "default": "2",
+      "unit": "A/V²"
+    }
+  ],
+  "pins": [
+    {
+      "name": "D",
+      "x": 10,
+      "y": -30
+    },
+    {
+      "name": "G",
+      "x": -30,
+      "y": 0
+    },
+    {
+      "name": "S",
+      "x": 10,
+      "y": 30
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        -30,
+        0,
+        -10,
+        0
+      ]
+    },
+    {
+      "line": [
+        -10,
+        -12,
+        -10,
+        12
+      ],
+      "width": 2
+    },
+    {
+      "line": [
+        -5,
+        -14,
+        -5,
+        -6
+      ],
+      "width": 2
+    },
+    {
+      "line": [
+        -5,
+        -4,
+        -5,
+        4
+      ],
+      "width": 2
+    },
+    {
+      "line": [
+        -5,
+        6,
+        -5,
+        14
+      ],
+      "width": 2
+    },
+    {
+      "line": [
+        -5,
+        -10,
+        10,
+        -10
+      ]
+    },
+    {
+      "line": [
+        10,
+        -10,
+        10,
+        -30
+      ]
+    },
+    {
+      "line": [
+        -5,
+        10,
+        10,
+        10
+      ]
+    },
+    {
+      "line": [
+        10,
+        10,
+        10,
+        30
+      ]
+    },
+    {
+      "line": [
+        -5,
+        0,
+        10,
+        0
+      ]
+    },
+    {
+      "line": [
+        10,
+        0,
+        10,
+        10
+      ]
+    },
+    {
+      "polygon": [
+        [
+          -5,
+          0
+        ],
+        [
+          2,
+          -4
+        ],
+        [
+          2,
+          4
+        ]
+      ],
+      "fill": true
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "M",
+        "name": "M",
+        "nodes": [
+          "D",
+          "G",
+          "S"
+        ],
+        "params": {
+          "type": "nmos",
+          "VTO": "{VTO}",
+          "KP": "{KP}",
+          "LAMBDA": "0.01"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "Dbody",
+        "nodes": [
+          "S",
+          "D"
+        ],
+        "params": {
+          "IS": "1e-12"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "Desligado com Vgs = 0",
+      "pins": {
+        "D": 10,
+        "G": 0,
+        "S": 0
+      },
+      "expect": {
+        "I(D)": [
+          "-1u",
+          "1u"
+        ]
+      }
+    },
+    {
+      "name": "Vgs = 5 V",
+      "pins": {
+        "D": 10,
+        "G": 5,
+        "S": 0
+      },
+      "expect": {
+        "I(D)": [
+          "3.5",
+          "5"
+        ]
+      }
+    }
+  ]
+}

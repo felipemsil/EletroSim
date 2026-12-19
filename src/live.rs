@@ -312,6 +312,13 @@ impl Live {
                     *a = (*a + 720.0 * frac * elapsed as f32).rem_euclid(360.0);
                     live.motor_angle = Some(*a);
                 }
+                "servo" => {
+                    let el = self.sim.element(&format!("{r}.{}", get("element")));
+                    if let Some(sv) = el.and_then(|e| e.as_any().downcast_ref::<crate::sim::extra::Servo>()) {
+                        live.motor_angle = Some(sv.angle as f32 - 90.0);
+                        live.texts.push((format!("{:.0}°", sv.angle), num("x"), num("y"), "center".into()));
+                    }
+                }
                 _ => {}
             }
         }
@@ -360,6 +367,19 @@ impl Live {
             }
         }
     }
+}
+
+/// Tecla de um teclado matricial (`interactive.type = "keypad"`) sob o ponto local (x, y):
+/// `"keys": [{"param": "k1", "rect": [x, y, largura, altura]}, ...]`.
+pub fn keypad_key(cd: &ComponentDef, x: f32, y: f32) -> Option<String> {
+    let it = cd.interactive.as_ref()?;
+    for k in it.get("keys")?.as_array()? {
+        let r: Vec<f32> = k.get("rect")?.as_array()?.iter().filter_map(Value::as_f64).map(|v| v as f32).collect();
+        if r.len() == 4 && x >= r[0] && x <= r[0] + r[2] && y >= r[1] && y <= r[1] + r[3] {
+            return k.get("param").and_then(Value::as_str).map(String::from);
+        }
+    }
+    None
 }
 
 /// Nova configuração de uma peça interativa após um clique (ou None se o clique não muda nada).

@@ -1,0 +1,180 @@
+{
+  "id": "lm35",
+  "name": "Sensor de temperatura LM35",
+  "category": "Sensores",
+  "prefix": "U",
+  "description": "Sensor de temperatura com saída de 10 mV/°C (0 V a 0 °C, 250 mV a 25 °C). Clique durante a simulação para mudar a temperatura (passos de 5 °C). Alimente VS com 4 a 30 V.",
+  "keywords": [
+    "lm35",
+    "temperatura",
+    "sensor",
+    "termômetro",
+    "analógico"
+  ],
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lm35.pdf",
+  "parameters": [
+    {
+      "name": "temp",
+      "label": "Temperatura",
+      "default": "25",
+      "unit": "°C",
+      "min": "0",
+      "max": "150",
+      "show": true
+    }
+  ],
+  "pins": [
+    {
+      "name": "VS",
+      "x": 0,
+      "y": -40
+    },
+    {
+      "name": "VOUT",
+      "x": 40,
+      "y": 0
+    },
+    {
+      "name": "GND",
+      "x": 0,
+      "y": 40
+    }
+  ],
+  "symbol": [
+    {
+      "rect": [
+        -20,
+        -20,
+        40,
+        40
+      ]
+    },
+    {
+      "line": [
+        0,
+        -40,
+        0,
+        -20
+      ]
+    },
+    {
+      "line": [
+        20,
+        0,
+        40,
+        0
+      ]
+    },
+    {
+      "line": [
+        0,
+        20,
+        0,
+        40
+      ]
+    },
+    {
+      "text": "LM35",
+      "x": 0,
+      "y": 0,
+      "size": 8
+    },
+    {
+      "text": "+VS",
+      "x": 4,
+      "y": -27,
+      "size": 6,
+      "align": "left"
+    },
+    {
+      "text": "GND",
+      "x": 4,
+      "y": 27,
+      "size": 6,
+      "align": "left"
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "E",
+        "name": "Eo",
+        "nodes": [
+          "o",
+          "GND",
+          "s",
+          "GND"
+        ],
+        "params": {
+          "gain": "1"
+        }
+      },
+      {
+        "kind": "V",
+        "name": "Vt",
+        "nodes": [
+          "s",
+          "GND"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "{temp}*10m"
+          }
+        }
+      },
+      {
+        "kind": "R",
+        "name": "Ro",
+        "nodes": [
+          "o",
+          "VOUT"
+        ],
+        "params": {
+          "R": "1"
+        }
+      },
+      {
+        "kind": "I",
+        "name": "Iq",
+        "nodes": [
+          "VS",
+          "GND"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "60u"
+          }
+        }
+      }
+    ],
+    "internal_nodes": [
+      "o",
+      "s"
+    ]
+  },
+  "interactive": {
+    "type": "adjust",
+    "param": "temp",
+    "step": 5,
+    "min": 0,
+    "max": 150
+  },
+  "tests": [
+    {
+      "name": "250 mV a 25 °C",
+      "pins": {
+        "VS": 5,
+        "GND": 0,
+        "VOUT": "open"
+      },
+      "expect": {
+        "V(VOUT)": [
+          "0.245",
+          "0.255"
+        ]
+      }
+    }
+  ]
+}

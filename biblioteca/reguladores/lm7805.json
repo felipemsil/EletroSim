@@ -1,0 +1,304 @@
+{
+  "id": "lm7805",
+  "name": "Regulador 7805 (5 V)",
+  "category": "Reguladores",
+  "prefix": "U",
+  "description": "Regulador linear fixo de 5 V, até 1 A. Precisa de pelo menos 7 V na entrada (queda de 2 V); abaixo disso a saída acompanha IN − 2 V. Não modela limite de corrente nem desligamento térmico.",
+  "keywords": [
+    "7805",
+    "lm7805",
+    "l7805",
+    "regulador",
+    "5v",
+    "78xx"
+  ],
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lm340.pdf",
+  "parameters": [
+    {
+      "name": "Vout",
+      "label": "Tensão de saída",
+      "default": "5",
+      "unit": "V",
+      "show": true
+    },
+    {
+      "name": "Vdrop",
+      "label": "Queda mínima (dropout)",
+      "default": "2",
+      "unit": "V"
+    },
+    {
+      "name": "Iq",
+      "label": "Corrente de repouso",
+      "default": "5m",
+      "unit": "A"
+    }
+  ],
+  "pins": [
+    {
+      "name": "IN",
+      "x": -50,
+      "y": 0
+    },
+    {
+      "name": "OUT",
+      "x": 50,
+      "y": 0
+    },
+    {
+      "name": "GND",
+      "x": 0,
+      "y": 30
+    }
+  ],
+  "symbol": [
+    {
+      "rect": [
+        -30,
+        -15,
+        60,
+        30
+      ]
+    },
+    {
+      "line": [
+        -50,
+        0,
+        -30,
+        0
+      ]
+    },
+    {
+      "line": [
+        30,
+        0,
+        50,
+        0
+      ]
+    },
+    {
+      "line": [
+        0,
+        15,
+        0,
+        30
+      ]
+    },
+    {
+      "text": "78xx",
+      "x": 0,
+      "y": -3,
+      "size": 8
+    },
+    {
+      "text": "IN",
+      "x": -26,
+      "y": 0,
+      "size": 6,
+      "align": "left"
+    },
+    {
+      "text": "OUT",
+      "x": 26,
+      "y": 0,
+      "size": 6,
+      "align": "right"
+    },
+    {
+      "text": "GND",
+      "x": 0,
+      "y": 10,
+      "size": 6
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "V",
+        "name": "Vref",
+        "nodes": [
+          "r",
+          "GND"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "{Vout}"
+          }
+        }
+      },
+      {
+        "kind": "R",
+        "name": "Rm",
+        "nodes": [
+          "r",
+          "m"
+        ],
+        "params": {
+          "R": "1k"
+        }
+      },
+      {
+        "kind": "E",
+        "name": "Ek",
+        "nodes": [
+          "kx",
+          "GND",
+          "IN",
+          "GND"
+        ],
+        "params": {
+          "gain": "1"
+        }
+      },
+      {
+        "kind": "V",
+        "name": "Vdrop",
+        "nodes": [
+          "kx",
+          "k"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "{Vdrop}+0.65"
+          }
+        }
+      },
+      {
+        "kind": "D",
+        "name": "Dk",
+        "nodes": [
+          "m",
+          "k"
+        ],
+        "params": {
+          "IS": "1e-14"
+        }
+      },
+      {
+        "kind": "E",
+        "name": "Eb",
+        "nodes": [
+          "bx",
+          "GND",
+          "m",
+          "GND"
+        ],
+        "params": {
+          "gain": "1"
+        }
+      },
+      {
+        "kind": "V",
+        "name": "Vbe",
+        "nodes": [
+          "b",
+          "bx"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "0.66"
+          }
+        }
+      },
+      {
+        "kind": "R",
+        "name": "Rb",
+        "nodes": [
+          "b",
+          "bq"
+        ],
+        "params": {
+          "R": "10"
+        }
+      },
+      {
+        "kind": "Q",
+        "name": "Q",
+        "nodes": [
+          "IN",
+          "bq",
+          "OUT"
+        ],
+        "params": {
+          "type": "npn",
+          "IS": "1e-14",
+          "BF": "500",
+          "VAF": "200"
+        }
+      },
+      {
+        "kind": "I",
+        "name": "Iq",
+        "nodes": [
+          "IN",
+          "GND"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "{Iq}"
+          }
+        }
+      },
+      {
+        "kind": "R",
+        "name": "Rmin",
+        "nodes": [
+          "OUT",
+          "GND"
+        ],
+        "params": {
+          "R": "100k"
+        }
+      }
+    ],
+    "internal_nodes": [
+      "r",
+      "m",
+      "kx",
+      "k",
+      "bx",
+      "b",
+      "bq"
+    ]
+  },
+  "tests": [
+    {
+      "name": "12 V na entrada, 100 Ω na saída (datasheet: 4,8–5,2 V)",
+      "pins": {
+        "IN": 12,
+        "GND": 0,
+        "OUT": {
+          "resistor": "100",
+          "to": 0
+        }
+      },
+      "expect": {
+        "V(OUT)": [
+          "4.8",
+          "5.2"
+        ]
+      }
+    },
+    {
+      "name": "6 V na entrada: abaixo do dropout",
+      "pins": {
+        "IN": 6,
+        "GND": 0,
+        "OUT": {
+          "resistor": "100",
+          "to": 0
+        }
+      },
+      "expect": {
+        "V(OUT)": [
+          "3.6",
+          "4.4"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,225 @@
+{
+  "id": "tl431",
+  "name": "TL431 (referência ajustável)",
+  "category": "Reguladores",
+  "prefix": "U",
+  "description": "Referência shunt ajustável: conduz de K para A o necessário para manter REF em 2,495 V acima de A. Com REF ligado em K vira um zener de 2,5 V; com divisor, VKA = 2,495 V × (1 + R1/R2).",
+  "keywords": [
+    "tl431",
+    "431",
+    "referência",
+    "zener ajustável",
+    "shunt"
+  ],
+  "datasheet": "https://www.ti.com/lit/ds/symlink/tl431.pdf",
+  "parameters": [
+    {
+      "name": "Vref",
+      "label": "Tensão de referência",
+      "default": "2.495",
+      "unit": "V"
+    }
+  ],
+  "pins": [
+    {
+      "name": "K",
+      "x": 0,
+      "y": -30
+    },
+    {
+      "name": "A",
+      "x": 0,
+      "y": 30
+    },
+    {
+      "name": "REF",
+      "x": -30,
+      "y": 0
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        0,
+        -30,
+        0,
+        -9
+      ]
+    },
+    {
+      "line": [
+        0,
+        9,
+        0,
+        30
+      ]
+    },
+    {
+      "polygon": [
+        [
+          -9,
+          9
+        ],
+        [
+          9,
+          9
+        ],
+        [
+          0,
+          -7
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "line": [
+        -9,
+        -7,
+        9,
+        -7
+      ],
+      "width": 2
+    },
+    {
+      "line": [
+        -9,
+        -7,
+        -9,
+        -3
+      ]
+    },
+    {
+      "line": [
+        -30,
+        0,
+        -6,
+        0
+      ]
+    },
+    {
+      "text": "TL431",
+      "x": 18,
+      "y": 0,
+      "size": 7,
+      "align": "left"
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "V",
+        "name": "Vr",
+        "nodes": [
+          "x",
+          "A"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "{Vref}"
+          }
+        }
+      },
+      {
+        "kind": "G",
+        "name": "G",
+        "nodes": [
+          "A",
+          "b",
+          "REF",
+          "x"
+        ],
+        "params": {
+          "gm": "100"
+        }
+      },
+      {
+        "kind": "R",
+        "name": "Rb",
+        "nodes": [
+          "b",
+          "A"
+        ],
+        "params": {
+          "R": "10k"
+        }
+      },
+      {
+        "kind": "Q",
+        "name": "Q",
+        "nodes": [
+          "K",
+          "b",
+          "A"
+        ],
+        "params": {
+          "type": "npn",
+          "IS": "1e-14",
+          "BF": "100"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "Dr",
+        "nodes": [
+          "A",
+          "K"
+        ],
+        "params": {
+          "IS": "1e-14"
+        }
+      },
+      {
+        "kind": "R",
+        "name": "Rref",
+        "nodes": [
+          "REF",
+          "A"
+        ],
+        "params": {
+          "R": "1G"
+        }
+      }
+    ],
+    "internal_nodes": [
+      "x",
+      "b"
+    ]
+  },
+  "tests": [
+    {
+      "name": "REF acima de 2,495 V: conduz",
+      "pins": {
+        "REF": 2.6,
+        "A": 0,
+        "K": {
+          "resistor": "1k",
+          "to": 12
+        }
+      },
+      "expect": {
+        "V(K)": [
+          "0",
+          "2.0"
+        ]
+      }
+    },
+    {
+      "name": "REF abaixo de 2,495 V: não conduz",
+      "pins": {
+        "REF": 2.4,
+        "A": 0,
+        "K": {
+          "resistor": "1k",
+          "to": 12
+        }
+      },
+      "expect": {
+        "V(K)": [
+          "11.9",
+          "12.01"
+        ]
+      }
+    }
+  ]
+}

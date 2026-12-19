@@ -1,0 +1,1010 @@
+{
+  "id": "teclado_4x4",
+  "name": "Teclado matricial 4x4",
+  "category": "Chaves e relés",
+  "prefix": "KP",
+  "description": "16 teclas em matriz: cada tecla liga uma linha (L1–L4) a uma coluna (C1–C4) enquanto está apertada. Clique na tecla durante a simulação. Para ler, varra as linhas e leia as colunas com pull-up.",
+  "keywords": [
+    "teclado",
+    "keypad",
+    "matricial",
+    "4x4",
+    "membrana"
+  ],
+  "parameters": [
+    {
+      "name": "k11",
+      "label": "Tecla 1",
+      "default": "0",
+      "type": "bool"
+    },
+    {
+      "name": "k12",
+      "label": "Tecla 2",
+      "default": "0",
+      "type": "bool"
+    },
+    {
+      "name": "k13",
+      "label": "Tecla 3",
+      "default": "0",
+      "type": "bool"
+    },
+    {
+      "name": "k14",
+      "label": "Tecla A",
+      "default": "0",
+      "type": "bool"
+    },
+    {
+      "name": "k21",
+      "label": "Tecla 4",
+      "default": "0",
+      "type": "bool"
+    },
+    {
+      "name": "k22",
+      "label": "Tecla 5",
+      "default": "0",
+      "type": "bool"
+    },
+    {
+      "name": "k23",
+      "label": "Tecla 6",
+      "default": "0",
+      "type": "bool"
+    },
+    {
+      "name": "k24",
+      "label": "Tecla B",
+      "default": "0",
+      "type": "bool"
+    },
+    {
+      "name": "k31",
+      "label": "Tecla 7",
+      "default": "0",
+      "type": "bool"
+    },
+    {
+      "name": "k32",
+      "label": "Tecla 8",
+      "default": "0",
+      "type": "bool"
+    },
+    {
+      "name": "k33",
+      "label": "Tecla 9",
+      "default": "0",
+      "type": "bool"
+    },
+    {
+      "name": "k34",
+      "label": "Tecla C",
+      "default": "0",
+      "type": "bool"
+    },
+    {
+      "name": "k41",
+      "label": "Tecla *",
+      "default": "0",
+      "type": "bool"
+    },
+    {
+      "name": "k42",
+      "label": "Tecla 0",
+      "default": "0",
+      "type": "bool"
+    },
+    {
+      "name": "k43",
+      "label": "Tecla #",
+      "default": "0",
+      "type": "bool"
+    },
+    {
+      "name": "k44",
+      "label": "Tecla D",
+      "default": "0",
+      "type": "bool"
+    }
+  ],
+  "pins": [
+    {
+      "name": "L1",
+      "x": -70,
+      "y": -30
+    },
+    {
+      "name": "L2",
+      "x": -70,
+      "y": -10
+    },
+    {
+      "name": "L3",
+      "x": -70,
+      "y": 10
+    },
+    {
+      "name": "L4",
+      "x": -70,
+      "y": 30
+    },
+    {
+      "name": "C1",
+      "x": -30,
+      "y": 70
+    },
+    {
+      "name": "C2",
+      "x": -10,
+      "y": 70
+    },
+    {
+      "name": "C3",
+      "x": 10,
+      "y": 70
+    },
+    {
+      "name": "C4",
+      "x": 30,
+      "y": 70
+    }
+  ],
+  "symbol": [
+    {
+      "rect": [
+        -50,
+        -50,
+        100,
+        100
+      ],
+      "fill": "#2b2b2b"
+    },
+    {
+      "line": [
+        -70,
+        -30,
+        -50,
+        -30
+      ]
+    },
+    {
+      "text": "L1",
+      "x": -60,
+      "y": -35,
+      "size": 5
+    },
+    {
+      "line": [
+        -70,
+        -10,
+        -50,
+        -10
+      ]
+    },
+    {
+      "text": "L2",
+      "x": -60,
+      "y": -15,
+      "size": 5
+    },
+    {
+      "line": [
+        -70,
+        10,
+        -50,
+        10
+      ]
+    },
+    {
+      "text": "L3",
+      "x": -60,
+      "y": 5,
+      "size": 5
+    },
+    {
+      "line": [
+        -70,
+        30,
+        -50,
+        30
+      ]
+    },
+    {
+      "text": "L4",
+      "x": -60,
+      "y": 25,
+      "size": 5
+    },
+    {
+      "line": [
+        -30,
+        50,
+        -30,
+        70
+      ]
+    },
+    {
+      "line": [
+        -10,
+        50,
+        -10,
+        70
+      ]
+    },
+    {
+      "line": [
+        10,
+        50,
+        10,
+        70
+      ]
+    },
+    {
+      "line": [
+        30,
+        50,
+        30,
+        70
+      ]
+    },
+    {
+      "rect": [
+        -46,
+        -46,
+        20,
+        20
+      ],
+      "fill": "#3a3f47",
+      "glow": "k11"
+    },
+    {
+      "text": "1",
+      "x": -36,
+      "y": -36,
+      "size": 9
+    },
+    {
+      "rect": [
+        -22,
+        -46,
+        20,
+        20
+      ],
+      "fill": "#3a3f47",
+      "glow": "k12"
+    },
+    {
+      "text": "2",
+      "x": -12,
+      "y": -36,
+      "size": 9
+    },
+    {
+      "rect": [
+        2,
+        -46,
+        20,
+        20
+      ],
+      "fill": "#3a3f47",
+      "glow": "k13"
+    },
+    {
+      "text": "3",
+      "x": 12,
+      "y": -36,
+      "size": 9
+    },
+    {
+      "rect": [
+        26,
+        -46,
+        20,
+        20
+      ],
+      "fill": "#3a3f47",
+      "glow": "k14"
+    },
+    {
+      "text": "A",
+      "x": 36,
+      "y": -36,
+      "size": 9
+    },
+    {
+      "rect": [
+        -46,
+        -22,
+        20,
+        20
+      ],
+      "fill": "#3a3f47",
+      "glow": "k21"
+    },
+    {
+      "text": "4",
+      "x": -36,
+      "y": -12,
+      "size": 9
+    },
+    {
+      "rect": [
+        -22,
+        -22,
+        20,
+        20
+      ],
+      "fill": "#3a3f47",
+      "glow": "k22"
+    },
+    {
+      "text": "5",
+      "x": -12,
+      "y": -12,
+      "size": 9
+    },
+    {
+      "rect": [
+        2,
+        -22,
+        20,
+        20
+      ],
+      "fill": "#3a3f47",
+      "glow": "k23"
+    },
+    {
+      "text": "6",
+      "x": 12,
+      "y": -12,
+      "size": 9
+    },
+    {
+      "rect": [
+        26,
+        -22,
+        20,
+        20
+      ],
+      "fill": "#3a3f47",
+      "glow": "k24"
+    },
+    {
+      "text": "B",
+      "x": 36,
+      "y": -12,
+      "size": 9
+    },
+    {
+      "rect": [
+        -46,
+        2,
+        20,
+        20
+      ],
+      "fill": "#3a3f47",
+      "glow": "k31"
+    },
+    {
+      "text": "7",
+      "x": -36,
+      "y": 12,
+      "size": 9
+    },
+    {
+      "rect": [
+        -22,
+        2,
+        20,
+        20
+      ],
+      "fill": "#3a3f47",
+      "glow": "k32"
+    },
+    {
+      "text": "8",
+      "x": -12,
+      "y": 12,
+      "size": 9
+    },
+    {
+      "rect": [
+        2,
+        2,
+        20,
+        20
+      ],
+      "fill": "#3a3f47",
+      "glow": "k33"
+    },
+    {
+      "text": "9",
+      "x": 12,
+      "y": 12,
+      "size": 9
+    },
+    {
+      "rect": [
+        26,
+        2,
+        20,
+        20
+      ],
+      "fill": "#3a3f47",
+      "glow": "k34"
+    },
+    {
+      "text": "C",
+      "x": 36,
+      "y": 12,
+      "size": 9
+    },
+    {
+      "rect": [
+        -46,
+        26,
+        20,
+        20
+      ],
+      "fill": "#3a3f47",
+      "glow": "k41"
+    },
+    {
+      "text": "*",
+      "x": -36,
+      "y": 36,
+      "size": 9
+    },
+    {
+      "rect": [
+        -22,
+        26,
+        20,
+        20
+      ],
+      "fill": "#3a3f47",
+      "glow": "k42"
+    },
+    {
+      "text": "0",
+      "x": -12,
+      "y": 36,
+      "size": 9
+    },
+    {
+      "rect": [
+        2,
+        26,
+        20,
+        20
+      ],
+      "fill": "#3a3f47",
+      "glow": "k43"
+    },
+    {
+      "text": "#",
+      "x": 12,
+      "y": 36,
+      "size": 9
+    },
+    {
+      "rect": [
+        26,
+        26,
+        20,
+        20
+      ],
+      "fill": "#3a3f47",
+      "glow": "k44"
+    },
+    {
+      "text": "D",
+      "x": 36,
+      "y": 36,
+      "size": 9
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "SW",
+        "name": "S11",
+        "nodes": [
+          "L1",
+          "C1"
+        ],
+        "params": {
+          "closed": "{k11}",
+          "RON": "10",
+          "ROFF": "1G"
+        }
+      },
+      {
+        "kind": "SW",
+        "name": "S12",
+        "nodes": [
+          "L1",
+          "C2"
+        ],
+        "params": {
+          "closed": "{k12}",
+          "RON": "10",
+          "ROFF": "1G"
+        }
+      },
+      {
+        "kind": "SW",
+        "name": "S13",
+        "nodes": [
+          "L1",
+          "C3"
+        ],
+        "params": {
+          "closed": "{k13}",
+          "RON": "10",
+          "ROFF": "1G"
+        }
+      },
+      {
+        "kind": "SW",
+        "name": "S14",
+        "nodes": [
+          "L1",
+          "C4"
+        ],
+        "params": {
+          "closed": "{k14}",
+          "RON": "10",
+          "ROFF": "1G"
+        }
+      },
+      {
+        "kind": "SW",
+        "name": "S21",
+        "nodes": [
+          "L2",
+          "C1"
+        ],
+        "params": {
+          "closed": "{k21}",
+          "RON": "10",
+          "ROFF": "1G"
+        }
+      },
+      {
+        "kind": "SW",
+        "name": "S22",
+        "nodes": [
+          "L2",
+          "C2"
+        ],
+        "params": {
+          "closed": "{k22}",
+          "RON": "10",
+          "ROFF": "1G"
+        }
+      },
+      {
+        "kind": "SW",
+        "name": "S23",
+        "nodes": [
+          "L2",
+          "C3"
+        ],
+        "params": {
+          "closed": "{k23}",
+          "RON": "10",
+          "ROFF": "1G"
+        }
+      },
+      {
+        "kind": "SW",
+        "name": "S24",
+        "nodes": [
+          "L2",
+          "C4"
+        ],
+        "params": {
+          "closed": "{k24}",
+          "RON": "10",
+          "ROFF": "1G"
+        }
+      },
+      {
+        "kind": "SW",
+        "name": "S31",
+        "nodes": [
+          "L3",
+          "C1"
+        ],
+        "params": {
+          "closed": "{k31}",
+          "RON": "10",
+          "ROFF": "1G"
+        }
+      },
+      {
+        "kind": "SW",
+        "name": "S32",
+        "nodes": [
+          "L3",
+          "C2"
+        ],
+        "params": {
+          "closed": "{k32}",
+          "RON": "10",
+          "ROFF": "1G"
+        }
+      },
+      {
+        "kind": "SW",
+        "name": "S33",
+        "nodes": [
+          "L3",
+          "C3"
+        ],
+        "params": {
+          "closed": "{k33}",
+          "RON": "10",
+          "ROFF": "1G"
+        }
+      },
+      {
+        "kind": "SW",
+        "name": "S34",
+        "nodes": [
+          "L3",
+          "C4"
+        ],
+        "params": {
+          "closed": "{k34}",
+          "RON": "10",
+          "ROFF": "1G"
+        }
+      },
+      {
+        "kind": "SW",
+        "name": "S41",
+        "nodes": [
+          "L4",
+          "C1"
+        ],
+        "params": {
+          "closed": "{k41}",
+          "RON": "10",
+          "ROFF": "1G"
+        }
+      },
+      {
+        "kind": "SW",
+        "name": "S42",
+        "nodes": [
+          "L4",
+          "C2"
+        ],
+        "params": {
+          "closed": "{k42}",
+          "RON": "10",
+          "ROFF": "1G"
+        }
+      },
+      {
+        "kind": "SW",
+        "name": "S43",
+        "nodes": [
+          "L4",
+          "C3"
+        ],
+        "params": {
+          "closed": "{k43}",
+          "RON": "10",
+          "ROFF": "1G"
+        }
+      },
+      {
+        "kind": "SW",
+        "name": "S44",
+        "nodes": [
+          "L4",
+          "C4"
+        ],
+        "params": {
+          "closed": "{k44}",
+          "RON": "10",
+          "ROFF": "1G"
+        }
+      }
+    ]
+  },
+  "display": [
+    {
+      "type": "glow",
+      "element": "S11",
+      "full": "1m",
+      "color": "#f7a111",
+      "group": "k11"
+    },
+    {
+      "type": "glow",
+      "element": "S12",
+      "full": "1m",
+      "color": "#f7a111",
+      "group": "k12"
+    },
+    {
+      "type": "glow",
+      "element": "S13",
+      "full": "1m",
+      "color": "#f7a111",
+      "group": "k13"
+    },
+    {
+      "type": "glow",
+      "element": "S14",
+      "full": "1m",
+      "color": "#f7a111",
+      "group": "k14"
+    },
+    {
+      "type": "glow",
+      "element": "S21",
+      "full": "1m",
+      "color": "#f7a111",
+      "group": "k21"
+    },
+    {
+      "type": "glow",
+      "element": "S22",
+      "full": "1m",
+      "color": "#f7a111",
+      "group": "k22"
+    },
+    {
+      "type": "glow",
+      "element": "S23",
+      "full": "1m",
+      "color": "#f7a111",
+      "group": "k23"
+    },
+    {
+      "type": "glow",
+      "element": "S24",
+      "full": "1m",
+      "color": "#f7a111",
+      "group": "k24"
+    },
+    {
+      "type": "glow",
+      "element": "S31",
+      "full": "1m",
+      "color": "#f7a111",
+      "group": "k31"
+    },
+    {
+      "type": "glow",
+      "element": "S32",
+      "full": "1m",
+      "color": "#f7a111",
+      "group": "k32"
+    },
+    {
+      "type": "glow",
+      "element": "S33",
+      "full": "1m",
+      "color": "#f7a111",
+      "group": "k33"
+    },
+    {
+      "type": "glow",
+      "element": "S34",
+      "full": "1m",
+      "color": "#f7a111",
+      "group": "k34"
+    },
+    {
+      "type": "glow",
+      "element": "S41",
+      "full": "1m",
+      "color": "#f7a111",
+      "group": "k41"
+    },
+    {
+      "type": "glow",
+      "element": "S42",
+      "full": "1m",
+      "color": "#f7a111",
+      "group": "k42"
+    },
+    {
+      "type": "glow",
+      "element": "S43",
+      "full": "1m",
+      "color": "#f7a111",
+      "group": "k43"
+    },
+    {
+      "type": "glow",
+      "element": "S44",
+      "full": "1m",
+      "color": "#f7a111",
+      "group": "k44"
+    }
+  ],
+  "interactive": {
+    "type": "keypad",
+    "keys": [
+      {
+        "param": "k11",
+        "rect": [
+          -46,
+          -46,
+          20,
+          20
+        ]
+      },
+      {
+        "param": "k12",
+        "rect": [
+          -22,
+          -46,
+          20,
+          20
+        ]
+      },
+      {
+        "param": "k13",
+        "rect": [
+          2,
+          -46,
+          20,
+          20
+        ]
+      },
+      {
+        "param": "k14",
+        "rect": [
+          26,
+          -46,
+          20,
+          20
+        ]
+      },
+      {
+        "param": "k21",
+        "rect": [
+          -46,
+          -22,
+          20,
+          20
+        ]
+      },
+      {
+        "param": "k22",
+        "rect": [
+          -22,
+          -22,
+          20,
+          20
+        ]
+      },
+      {
+        "param": "k23",
+        "rect": [
+          2,
+          -22,
+          20,
+          20
+        ]
+      },
+      {
+        "param": "k24",
+        "rect": [
+          26,
+          -22,
+          20,
+          20
+        ]
+      },
+      {
+        "param": "k31",
+        "rect": [
+          -46,
+          2,
+          20,
+          20
+        ]
+      },
+      {
+        "param": "k32",
+        "rect": [
+          -22,
+          2,
+          20,
+          20
+        ]
+      },
+      {
+        "param": "k33",
+        "rect": [
+          2,
+          2,
+          20,
+          20
+        ]
+      },
+      {
+        "param": "k34",
+        "rect": [
+          26,
+          2,
+          20,
+          20
+        ]
+      },
+      {
+        "param": "k41",
+        "rect": [
+          -46,
+          26,
+          20,
+          20
+        ]
+      },
+      {
+        "param": "k42",
+        "rect": [
+          -22,
+          26,
+          20,
+          20
+        ]
+      },
+      {
+        "param": "k43",
+        "rect": [
+          2,
+          26,
+          20,
+          20
+        ]
+      },
+      {
+        "param": "k44",
+        "rect": [
+          26,
+          26,
+          20,
+          20
+        ]
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "Tecla 5 apertada liga L2 a C2",
+      "pins": {
+        "L1": "open",
+        "L2": {
+          "current": "1m"
+        },
+        "L3": "open",
+        "L4": "open",
+        "C1": "open",
+        "C2": 0,
+        "C3": "open",
+        "C4": "open"
+      },
+      "params": {
+        "k22": "1"
+      },
+      "expect": {
+        "V(L2)": [
+          "0",
+          "0.02"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "id": "diodo_1n5819",
+  "name": "Diodo Schottky 1N5819",
+  "category": "Semicondutores",
+  "prefix": "D",
+  "description": "Schottky de 1 A / 40 V com queda baixa: cerca de 0,45 V a 1 A (máx. 0,6 V no datasheet).",
+  "keywords": [
+    "1n5819",
+    "schottky",
+    "diodo",
+    "1n5817",
+    "1n5818"
+  ],
+  "datasheet": "https://www.vishay.com/docs/88525/1n5817.pdf",
+  "parameters": [
+    {
+      "name": "IS",
+      "label": "Corrente de saturação",
+      "default": "3u",
+      "unit": "A"
+    },
+    {
+      "name": "N",
+      "label": "Fator de idealidade",
+      "default": "1.1"
+    },
+    {
+      "name": "Rs",
+      "label": "Resistência série",
+      "default": "0.1",
+      "unit": "Ω"
+    }
+  ],
+  "pins": [
+    {
+      "name": "A",
+      "x": -30,
+      "y": 0
+    },
+    {
+      "name": "K",
+      "x": 30,
+      "y": 0
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        -30,
+        0,
+        -10,
+        0
+      ]
+    },
+    {
+      "line": [
+        10,
+        0,
+        30,
+        0
+      ]
+    },
+    {
+      "polygon": [
+        [
+          -10,
+          -9
+        ],
+        [
+          -10,
+          9
+        ],
+        [
+          8,
+          0
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "line": [
+        9,
+        -9,
+        9,
+        9
+      ],
+      "width": 2
+    },
+    {
+      "line": [
+        9,
+        -9,
+        13,
+        -9
+      ]
+    },
+    {
+      "line": [
+        13,
+        -9,
+        13,
+        -6
+      ]
+    },
+    {
+      "line": [
+        9,
+        9,
+        5,
+        9
+      ]
+    },
+    {
+      "line": [
+        5,
+        9,
+        5,
+        6
+      ]
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "R",
+        "name": "Rs",
+        "nodes": [
+          "A",
+          "j"
+        ],
+        "params": {
+          "R": "{Rs}"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D",
+        "nodes": [
+          "j",
+          "K"
+        ],
+        "params": {
+          "IS": "{IS}",
+          "N": "{N}",
+          "BV": "40",
+          "IBV": "1m"
+        }
+      }
+    ],
+    "internal_nodes": [
+      "j"
+    ]
+  },
+  "tests": [
+    {
+      "name": "Vf a 1 A (datasheet: até 0,6 V)",
+      "pins": {
+        "A": {
+          "current": "1"
+        },
+        "K": 0
+      },
+      "expect": {
+        "V(A,K)": [
+          "0.35",
+          "0.6"
+        ]
+      }
+    }
+  ]
+}

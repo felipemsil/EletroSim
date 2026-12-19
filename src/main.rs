@@ -8,6 +8,8 @@
 //! eletrosim exportar projeto.esim saida.cir   netlist SPICE
 //! eletrosim verificar projeto.esim            verificação elétrica
 //! eletrosim lib listar | mostrar <id> | validar [id|arquivo.json ...] | elementos
+//! eletrosim carregar firmware.hex [--ref U1] [--esquema projeto.esim] [--parado]
+//! eletrosim status
 //! ```
 use eframe::egui;
 use eletrosim::analysis::{run_op, run_transient};
@@ -16,7 +18,7 @@ use eletrosim::schematic::Schematic;
 use eletrosim::units::format_value;
 use std::path::{Path, PathBuf};
 
-const COMMANDS: [&str; 5] = ["simular", "exportar", "verificar", "lib", "ajuda"];
+const COMMANDS: [&str; 7] = ["simular", "exportar", "verificar", "lib", "ajuda", "carregar", "status"];
 
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -27,6 +29,8 @@ fn main() {
             "exportar" => cmd_exportar(&args[1..]),
             "verificar" => cmd_verificar(&args[1..]),
             "lib" => cmd_lib(&args[1..]),
+            "carregar" => cmd_carregar(&args[1..]),
+            "status" => cmd_status(),
             "--version" | "-V" => {
                 println!("EletroSim {}", env!("CARGO_PKG_VERSION"));
                 Ok(0)
@@ -78,6 +82,10 @@ uso:
   eletrosim lib listar                        lista os componentes
   eletrosim lib mostrar <id>                  mostra a definição JSON
   eletrosim lib validar [id|arquivo.json ...] roda as bancadas de teste
+  eletrosim carregar firmware.hex [--ref U1] [--esquema projeto.esim] [--parado]
+                                              manda o firmware para o EletroSim aberto e simula
+                                              (abre o EletroSim se precisar)
+  eletrosim status                            o que o EletroSim aberto está simulando
   eletrosim lib elementos                     elementos primitivos do simulador"
 }
 
@@ -227,4 +235,61 @@ fn cmd_lib(args: &[String]) -> Result<i32, String> {
             Ok(2)
         }
     }
+}
+
+fn cmd_carregar(args: &[String]) -> Result<i32, String> {
+    use eletrosim::bridge;
+    use serde_json::json;
+    use std::time::{Duration, Instant};
+    let mut firmware = None;
+    let mut ref_ = None;
+    let mut esquema = None;
+    let mut simular = true;
+    let mut it = args.iter();
+    while let Some(a) = it.next() {
+        match a.as_str() {
+            "--ref" => ref_ = it.next().cloned(),
+            "--esquema" => esquema = it.next().map(|p| eletrosim::schematic::absolute(Path::new(p)).display().to_string()),
+            "--parado" => simular = false,
+            other if !other.starts_with("--") && firmware.is_none() => firmware = Some(other.to_string()),
+            other => return Err(format!("opção desconhecida: {other}")),
+        }
+    }
+    let firmware = firmware.ok_or("uso: eletrosim carregar firmware.hex [--ref U1] [--esquema projeto.esim] [--parado]")?;
+    let firmware = eletrosim::schematic::absolute(Path::new(&firmware));
+    if !firmware.is_file() {
+        return Err(format!("o arquivo {} não existe", firmware.display()));
+    }
+    let body = json!({"cmd": "carregar", "firmware": firmware.display().to_string(), "ref": ref_, "esquema": esquema, "simular": simular});
+    let mut answer = bridge::send(&body, Duration::from_secs(30));
+    if answer.is_err() {
+        // não há EletroSim aberto: abre (com o esquema, se veio) e tenta de novo
+        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+        let mut cmd = std::process::Command::new(exe);
+        if let Some(e) = &esquema {
+            cmd.arg(e);
+        }
+        cmd.spawn().map_err(|e| format!("não foi possível abrir o EletroSim: {e}"))?;
+        let start = Instant::now();
+        loop {
+            std::thread::sleep(Duration::from_millis(500));
+            answer = bridge::send(&body, Duration::from_secs(30));
+            if answer.is_ok() || start.elapsed() > Duration::from_secs(25) {
+                break;
+            }
+        }
+    }
+    let answer = answer.map_err(|e| format!("o EletroSim não respondeu ({e})"))?;
+    if answer["ok"] == true {
+        println!("{}", answer["mensagem"].as_str().unwrap_or("ok"));
+        Ok(0)
+    } else {
+        Err(answer["erro"].as_str().unwrap_or("pedido recusado").to_string())
+    }
+}
+
+fn cmd_status() -> Result<i32, String> {
+    let answer = eletrosim::bridge::send(&serde_json::json!({"cmd": "status"}), std::time::Duration::from_secs(5)).map_err(|_| "o EletroSim não está aberto".to_string())?;
+    println!("{}", serde_json::to_string_pretty(&answer).unwrap_or_default());
+    Ok(0)
 }

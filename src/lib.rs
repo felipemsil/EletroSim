@@ -1,6 +1,7 @@
 //! EletroSim: simulador de circuitos eletrônicos (núcleo, biblioteca e interface).
 pub mod analysis;
 pub mod app;
+pub mod bridge;
 pub mod erc;
 pub mod export;
 pub mod expr;

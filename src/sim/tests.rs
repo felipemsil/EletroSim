@@ -212,3 +212,84 @@ fn contador_e_flip_flop_t_dividem_o_clock() {
     assert!(s.voltage("jq").unwrap() > 2.5, "JK com J=K=1 inverte");
     assert!(s.voltage("tqn").unwrap() < 2.5);
 }
+
+#[test]
+fn transformador_divide_a_tensao_pela_relacao_de_espiras() {
+    // 10:1, primário em 10 V de pico a 60 Hz, secundário com 1 kΩ
+    let lp = 10.0;
+    let mut s = Simulator::new(vec![
+        prim("V", "Vp", &["p", "0"], json!({"wave": {"type": "sine", "amplitude": 10.0, "freq": 60.0}})),
+        prim("XFMR", "T1", &["p", "0", "s", "0"], json!({"L1": lp, "L2": lp / 100.0, "k": 0.999})),
+        prim("R", "RL", &["s", "0"], json!({"R": 1e3})),
+    ])
+    .unwrap();
+    let res = s.transient(50e-3, Some(20e-6), Method::Trap, false).unwrap();
+    let v = res.v("s").unwrap();
+    let peak = res.t.iter().zip(&v).filter(|(t, _)| **t > 20e-3).map(|(_, v)| v.abs()).fold(0.0, f64::max);
+    assert!((peak - 1.0).abs() < 0.05, "pico no secundário {peak}");
+    // DC não passa
+    let mut s = Simulator::new(vec![
+        prim("V", "Vp", &["p", "0"], dc(5.0)),
+        prim("R", "Rp", &["p", "a"], json!({"R": 10.0})),
+        prim("XFMR", "T1", &["a", "0", "s", "0"], json!({"L1": lp, "L2": lp / 100.0, "k": 0.999})),
+        prim("R", "RL", &["s", "0"], json!({"R": 1e3})),
+    ])
+    .unwrap();
+    assert!(s.operating_point(0.0).unwrap().v("s").abs() < 1e-6);
+}
+
+#[test]
+fn ne555_astavel_na_frequencia_da_formula() {
+    // f = 1,44 / ((R1 + 2·R2)·C) = 1,44 / (30 kΩ · 1 µF) ≈ 48 Hz
+    let (r1, r2, c) = (10e3, 10e3, 1e-6);
+    let mut s = Simulator::new(vec![
+        prim("V", "Vcc", &["vcc", "0"], dc(9.0)),
+        prim("R", "R1", &["vcc", "dis"], json!({"R": r1})),
+        prim("R", "R2", &["dis", "thr"], json!({"R": r2})),
+        prim("C", "C1", &["thr", "0"], json!({"C": c})),
+        prim("C", "Ccv", &["cv", "0"], json!({"C": 10e-9})),
+        prim("TIMER555", "U1", &["0", "thr", "out", "vcc", "cv", "thr", "dis", "vcc"], json!({})),
+        prim("R", "RL", &["out", "0"], json!({"R": 10e3})),
+    ])
+    .unwrap();
+    let res = s.transient(0.3, Some(20e-6), Method::Trap, false).unwrap();
+    let v = res.v("out").unwrap();
+    let rises: Vec<f64> = (1..v.len()).filter(|&k| v[k - 1] < 3.0 && v[k] >= 3.0).map(|k| res.t[k]).collect();
+    assert!(rises.len() >= 6, "{rises:?}");
+    let n = rises.len() - 1;
+    let f = (n - 1) as f64 / (rises[n] - rises[1]);
+    let expected = 1.44 / ((r1 + 2.0 * r2) * c);
+    assert!((f - expected).abs() / expected < 0.08, "f = {f}, esperado {expected}");
+}
+
+#[test]
+fn servo_segue_a_largura_do_pulso() {
+    let mut s = Simulator::new(vec![
+        prim("V", "Vs", &["sig", "0"], json!({"wave": {"type": "pulse", "v1": 0.0, "v2": 5.0, "delay": 1e-3, "rise": 1e-6, "fall": 1e-6, "width": 1.5e-3, "period": 20e-3}})),
+        prim("V", "Vcc", &["vcc", "0"], dc(5.0)),
+        prim("SERVO", "M1", &["sig", "vcc", "0"], json!({})),
+    ])
+    .unwrap();
+    s.start_transient(true).unwrap();
+    s.advance_to(45e-3, 10e-6, Method::Trap).unwrap();
+    let a = s.element("M1").unwrap().as_any().downcast_ref::<extra::Servo>().unwrap().angle;
+    assert!((a - 90.0).abs() < 3.0, "{a}");
+}
+
+#[test]
+fn decodificador_bcd_e_flip_flop_com_preset() {
+    let hi = |n: &str| prim("V", &format!("V{n}"), &[n, "0"], dc(5.0));
+    let lo = |n: &str| prim("V", &format!("V{n}"), &[n, "0"], dc(0.0));
+    let mut s = Simulator::new(vec![
+        lo("a0"), hi("b0"), lo("c0"), lo("d0"), hi("lt"), hi("bi"), lo("le"),
+        logic("U1", "bcd7seg", &["a0", "b0", "c0", "d0", "lt", "bi", "le", "sa", "sb", "sc", "sd", "se", "sf", "sg"]),
+        lo("dd"), lo("ck"), lo("pre"), hi("clr"),
+        logic("U2", "dffsr", &["dd", "ck", "pre", "clr", "q", "qn"]),
+    ])
+    .unwrap();
+    let op = s.operating_point(0.0).unwrap();
+    // 2 = segmentos a, b, d, e, g
+    let segs: String = ["sa", "sb", "sc", "sd", "se", "sf", "sg"].iter().zip("abcdefg".chars()).filter(|(n, _)| op.v(n) > 2.5).map(|(_, c)| c).collect();
+    assert_eq!(segs, "abdeg");
+    assert!(op.v("q") > 4.9 && op.v("qn") < 0.1);
+}

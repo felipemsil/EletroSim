@@ -3,6 +3,7 @@ pub mod elements;
 pub mod lcd;
 pub mod linalg;
 pub mod logic;
+pub mod extra;
 pub mod mcu;
 pub mod wave;
 
@@ -52,6 +53,9 @@ fn make(kind: &str, name: String, idx: Vec<i32>, params: Params) -> Result<Box<d
         "LCD" => Box::new(lcd::Lcd::new(name, idx, params)?),
         "MCU" => Box::new(mcu::Mcu::new(name, idx, params)?),
         "LOGIC" => Box::new(logic::Logic::new(name, idx, params)?),
+        "XFMR" => Box::new(extra::Transformer::new(name, idx, params)?),
+        "TIMER555" => Box::new(extra::Timer555::new(name, idx, params)?),
+        "SERVO" => Box::new(extra::Servo::new(name, idx, params)?),
         other => return Err(format!("tipo de elemento desconhecido: {other}")),
     })
 }
@@ -298,9 +302,7 @@ impl Simulator {
         for _ in 0..64 {
             let mut changed = false;
             for el in self.elements.iter_mut() {
-                if let Some(l) = el.as_any_mut().downcast_mut::<logic::Logic>() {
-                    changed |= l.take_changed();
-                }
+                changed |= el.take_changed();
             }
             if !changed {
                 break;

@@ -156,6 +156,11 @@ pub trait Element: Any + Send {
         Vec::new()
     }
     fn set_state(&mut self, _s: &[f64]) {}
+    /// Verdadeiro se um estado discreto (chave por tensão, porta lógica, latch) mudou no último
+    /// `accept`; o ponto de operação resolve de novo até nada mudar.
+    fn take_changed(&mut self) -> bool {
+        false
+    }
     fn as_any(&self) -> &dyn Any;
     fn as_any_mut(&mut self) -> &mut dyn Any;
 }
@@ -590,11 +595,12 @@ pub struct VSwitch {
     roff: f64,
     inv: bool,
     pub closed: bool,
+    changed: bool,
 }
 
 impl VSwitch {
     pub fn new(name: String, idx: Vec<i32>, params: Params) -> Result<Self, String> {
-        let mut e = VSwitch { name, idx, params: Params::new(), vt: 0.0, vh: 0.0, ron: 0.1, roff: 1e9, inv: false, closed: false };
+        let mut e = VSwitch { name, idx, params: Params::new(), vt: 0.0, vh: 0.0, ron: 0.1, roff: 1e9, inv: false, closed: false, changed: false };
         e.set_params(params)?;
         Ok(e)
     }
@@ -615,9 +621,14 @@ impl Element for VSwitch {
         let vc = vx(x, self.idx[2]) - vx(x, self.idx[3]);
         if self.closed && vc.abs() < self.vt - self.vh {
             self.closed = false;
+            self.changed = true;
         } else if !self.closed && vc.abs() > self.vt + self.vh {
             self.closed = true;
+            self.changed = true;
         }
+    }
+    fn take_changed(&mut self) -> bool {
+        std::mem::take(&mut self.changed)
     }
     fn current(&self, x: &[f64]) -> f64 {
         (vx(x, self.idx[0]) - vx(x, self.idx[1])) / self.r()
@@ -961,7 +972,10 @@ pub fn element_types() -> &'static [(&'static str, Option<usize>, &'static str)]
         ("Q", Some(3), "BJT. nós [C,B,E]. params: type (npn|pnp), IS, BF, BR, NF, NR, VAF"),
         ("M", Some(3), "MOSFET nível 1. nós [D,G,S]. params: type (nmos|pmos), VTO, KP, LAMBDA"),
         ("LCD", Some(13), "Controlador de LCD alfanumérico HD44780 (só entradas). nós [VSS,VDD,RS,RW,E,D0..D7]. params: cols, rows"),
-        ("LOGIC", None, "Porta lógica ou flip-flop. nós: entradas e depois saídas. params: func (and|or|nand|nor|xor|xnor|not|buf|dff|jkff|tff|srlatch|counter4), VDD, ROUT"),
+        ("LOGIC", None, "Porta lógica ou flip-flop. nós: entradas e depois saídas. params: func (and|or|nand|nor|xor|xnor|not|buf|dff|jkff|tff|srlatch|counter4|bcd7seg), VDD, ROUT"),
+        ("XFMR", Some(4), "Transformador (indutores acoplados). nós [P1,P2,S1,S2]. params: L1, L2, k, R1, R2 (resistência dos enrolamentos)"),
+        ("TIMER555", Some(8), "Temporizador 555. nós [GND,TRIG,OUT,RST,CV,THR,DIS,VCC]. params: ROUT"),
+        ("SERVO", Some(3), "Servo de modelismo: lê o pulso em SIG (1 ms = 0°, 2 ms = 180°). nós [SIG,VCC,GND]. params: VTH, RSUP"),
         ("MCU", None, "Microcontrolador emulado. nós: pinos de I/O na ordem do núcleo. params: core, firmware (.hex/.c), fosc, VDD"),
     ]
 }

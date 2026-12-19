@@ -1,0 +1,163 @@
+{
+  "id": "bc337",
+  "name": "Transistor NPN BC337",
+  "category": "Semicondutores",
+  "prefix": "Q",
+  "description": "NPN de uso geral para até 800 mA (hFE 100–630; modelo com 250).",
+  "keywords": [
+    "bc337",
+    "npn",
+    "bjt",
+    "transistor"
+  ],
+  "datasheet": "https://www.onsemi.com/pdf/datasheet/bc337-d.pdf",
+  "parameters": [
+    {
+      "name": "BF",
+      "label": "Ganho hFE (β)",
+      "default": "250"
+    },
+    {
+      "name": "IS",
+      "label": "Corrente de saturação",
+      "default": "1e-14",
+      "unit": "A"
+    },
+    {
+      "name": "VAF",
+      "label": "Tensão Early",
+      "default": "100",
+      "unit": "V"
+    }
+  ],
+  "pins": [
+    {
+      "name": "C",
+      "x": 10,
+      "y": -30
+    },
+    {
+      "name": "B",
+      "x": -30,
+      "y": 0
+    },
+    {
+      "name": "E",
+      "x": 10,
+      "y": 30
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        -30,
+        0,
+        -8,
+        0
+      ]
+    },
+    {
+      "line": [
+        -8,
+        -12,
+        -8,
+        12
+      ],
+      "width": 3
+    },
+    {
+      "line": [
+        -8,
+        -5,
+        10,
+        -20
+      ]
+    },
+    {
+      "line": [
+        10,
+        -20,
+        10,
+        -30
+      ]
+    },
+    {
+      "line": [
+        -8,
+        5,
+        10,
+        20
+      ]
+    },
+    {
+      "line": [
+        10,
+        20,
+        10,
+        30
+      ]
+    },
+    {
+      "circle": [
+        2,
+        0,
+        17
+      ]
+    },
+    {
+      "polygon": [
+        [
+          10,
+          20
+        ],
+        [
+          0,
+          17
+        ],
+        [
+          5,
+          11
+        ]
+      ],
+      "fill": true
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "Q",
+        "name": "Q",
+        "nodes": [
+          "C",
+          "B",
+          "E"
+        ],
+        "params": {
+          "type": "npn",
+          "IS": "{IS}",
+          "BF": "{BF}",
+          "BR": "3",
+          "VAF": "{VAF}"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "Ganho com Ib = 1m",
+      "pins": {
+        "B": {
+          "current": "1m"
+        },
+        "C": 5,
+        "E": 0
+      },
+      "expect": {
+        "I(C)": [
+          "0.2",
+          "0.3"
+        ]
+      }
+    }
+  ]
+}

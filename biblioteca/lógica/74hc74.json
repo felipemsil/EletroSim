@@ -1,0 +1,489 @@
+{
+  "id": "74hc74",
+  "name": "74HC74 (2 flip-flops D)",
+  "category": "Lógica",
+  "prefix": "U",
+  "description": "Dois flip-flops D com preset e clear ativos em 0 (DIP-14). Copia D na subida do clock; PRE̅ = 0 liga Q e CLR̅ = 0 desliga.",
+  "keywords": [
+    "74hc74",
+    "74ls74",
+    "7474",
+    "flip-flop",
+    "d",
+    "ci",
+    "lógica"
+  ],
+  "parameters": [
+    {
+      "name": "VDD",
+      "label": "Nível alto das saídas",
+      "default": "5",
+      "unit": "V",
+      "description": "Os CIs 74HC trabalham de 2 a 6 V; use o mesmo valor do VCC"
+    }
+  ],
+  "pins": [
+    {
+      "name": "1CLR",
+      "x": -60.0,
+      "y": -60
+    },
+    {
+      "name": "1D",
+      "x": -60.0,
+      "y": -40
+    },
+    {
+      "name": "1CLK",
+      "x": -60.0,
+      "y": -20
+    },
+    {
+      "name": "1PRE",
+      "x": -60.0,
+      "y": 0
+    },
+    {
+      "name": "1Q",
+      "x": -60.0,
+      "y": 20
+    },
+    {
+      "name": "1QN",
+      "x": -60.0,
+      "y": 40
+    },
+    {
+      "name": "GND",
+      "x": -60.0,
+      "y": 60
+    },
+    {
+      "name": "VCC",
+      "x": 60.0,
+      "y": -60
+    },
+    {
+      "name": "2CLR",
+      "x": 60.0,
+      "y": -40
+    },
+    {
+      "name": "2D",
+      "x": 60.0,
+      "y": -20
+    },
+    {
+      "name": "2CLK",
+      "x": 60.0,
+      "y": 0
+    },
+    {
+      "name": "2PRE",
+      "x": 60.0,
+      "y": 20
+    },
+    {
+      "name": "2Q",
+      "x": 60.0,
+      "y": 40
+    },
+    {
+      "name": "2QN",
+      "x": 60.0,
+      "y": 60
+    }
+  ],
+  "symbol": [
+    {
+      "rect": [
+        -40.0,
+        -75.0,
+        80,
+        150
+      ]
+    },
+    {
+      "line": [
+        -40.0,
+        -60,
+        -60.0,
+        -60
+      ]
+    },
+    {
+      "text": "1CLR̅",
+      "x": -36.0,
+      "y": -60,
+      "size": 7,
+      "align": "left"
+    },
+    {
+      "text": "1",
+      "x": -50.0,
+      "y": -65,
+      "size": 6
+    },
+    {
+      "line": [
+        -40.0,
+        -40,
+        -60.0,
+        -40
+      ]
+    },
+    {
+      "text": "1D",
+      "x": -36.0,
+      "y": -40,
+      "size": 7,
+      "align": "left"
+    },
+    {
+      "text": "2",
+      "x": -50.0,
+      "y": -45,
+      "size": 6
+    },
+    {
+      "line": [
+        -40.0,
+        -20,
+        -60.0,
+        -20
+      ]
+    },
+    {
+      "text": "1CLK",
+      "x": -36.0,
+      "y": -20,
+      "size": 7,
+      "align": "left"
+    },
+    {
+      "text": "3",
+      "x": -50.0,
+      "y": -25,
+      "size": 6
+    },
+    {
+      "line": [
+        -40.0,
+        0,
+        -60.0,
+        0
+      ]
+    },
+    {
+      "text": "1PRE̅",
+      "x": -36.0,
+      "y": 0,
+      "size": 7,
+      "align": "left"
+    },
+    {
+      "text": "4",
+      "x": -50.0,
+      "y": -5,
+      "size": 6
+    },
+    {
+      "line": [
+        -40.0,
+        20,
+        -60.0,
+        20
+      ]
+    },
+    {
+      "text": "1Q",
+      "x": -36.0,
+      "y": 20,
+      "size": 7,
+      "align": "left"
+    },
+    {
+      "text": "5",
+      "x": -50.0,
+      "y": 15,
+      "size": 6
+    },
+    {
+      "line": [
+        -40.0,
+        40,
+        -60.0,
+        40
+      ]
+    },
+    {
+      "text": "1Q̅",
+      "x": -36.0,
+      "y": 40,
+      "size": 7,
+      "align": "left"
+    },
+    {
+      "text": "6",
+      "x": -50.0,
+      "y": 35,
+      "size": 6
+    },
+    {
+      "line": [
+        -40.0,
+        60,
+        -60.0,
+        60
+      ]
+    },
+    {
+      "text": "GND",
+      "x": -36.0,
+      "y": 60,
+      "size": 7,
+      "align": "left"
+    },
+    {
+      "text": "7",
+      "x": -50.0,
+      "y": 55,
+      "size": 6
+    },
+    {
+      "line": [
+        40.0,
+        -60,
+        60.0,
+        -60
+      ]
+    },
+    {
+      "text": "VCC",
+      "x": 36.0,
+      "y": -60,
+      "size": 7,
+      "align": "right"
+    },
+    {
+      "text": "14",
+      "x": 50.0,
+      "y": -65,
+      "size": 6
+    },
+    {
+      "line": [
+        40.0,
+        -40,
+        60.0,
+        -40
+      ]
+    },
+    {
+      "text": "2CLR̅",
+      "x": 36.0,
+      "y": -40,
+      "size": 7,
+      "align": "right"
+    },
+    {
+      "text": "13",
+      "x": 50.0,
+      "y": -45,
+      "size": 6
+    },
+    {
+      "line": [
+        40.0,
+        -20,
+        60.0,
+        -20
+      ]
+    },
+    {
+      "text": "2D",
+      "x": 36.0,
+      "y": -20,
+      "size": 7,
+      "align": "right"
+    },
+    {
+      "text": "12",
+      "x": 50.0,
+      "y": -25,
+      "size": 6
+    },
+    {
+      "line": [
+        40.0,
+        0,
+        60.0,
+        0
+      ]
+    },
+    {
+      "text": "2CLK",
+      "x": 36.0,
+      "y": 0,
+      "size": 7,
+      "align": "right"
+    },
+    {
+      "text": "11",
+      "x": 50.0,
+      "y": -5,
+      "size": 6
+    },
+    {
+      "line": [
+        40.0,
+        20,
+        60.0,
+        20
+      ]
+    },
+    {
+      "text": "2PRE̅",
+      "x": 36.0,
+      "y": 20,
+      "size": 7,
+      "align": "right"
+    },
+    {
+      "text": "10",
+      "x": 50.0,
+      "y": 15,
+      "size": 6
+    },
+    {
+      "line": [
+        40.0,
+        40,
+        60.0,
+        40
+      ]
+    },
+    {
+      "text": "2Q",
+      "x": 36.0,
+      "y": 40,
+      "size": 7,
+      "align": "right"
+    },
+    {
+      "text": "9",
+      "x": 50.0,
+      "y": 35,
+      "size": 6
+    },
+    {
+      "line": [
+        40.0,
+        60,
+        60.0,
+        60
+      ]
+    },
+    {
+      "text": "2Q̅",
+      "x": 36.0,
+      "y": 60,
+      "size": 7,
+      "align": "right"
+    },
+    {
+      "text": "8",
+      "x": 50.0,
+      "y": 55,
+      "size": 6
+    },
+    {
+      "text": "74HC74",
+      "x": 0,
+      "y": -82.0,
+      "size": 8
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "LOGIC",
+        "name": "F1",
+        "nodes": [
+          "1D",
+          "1CLK",
+          "1PRE",
+          "1CLR",
+          "1Q",
+          "1QN"
+        ],
+        "params": {
+          "func": "dffsr",
+          "VDD": "{VDD}"
+        }
+      },
+      {
+        "kind": "LOGIC",
+        "name": "F2",
+        "nodes": [
+          "2D",
+          "2CLK",
+          "2PRE",
+          "2CLR",
+          "2Q",
+          "2QN"
+        ],
+        "params": {
+          "func": "dffsr",
+          "VDD": "{VDD}"
+        }
+      },
+      {
+        "kind": "R",
+        "name": "Rcc",
+        "nodes": [
+          "VCC",
+          "GND"
+        ],
+        "params": {
+          "R": "1M"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "PRE̅ = 0 liga o 1Q; CLR̅ = 0 desliga o 2Q",
+      "pins": {
+        "VCC": 5,
+        "GND": 0,
+        "1D": 0,
+        "1CLK": 0,
+        "1PRE": 0,
+        "1CLR": 5,
+        "2D": 0,
+        "2CLK": 0,
+        "2PRE": 5,
+        "2CLR": 0,
+        "1Q": "open",
+        "1QN": "open",
+        "2Q": "open",
+        "2QN": "open"
+      },
+      "expect": {
+        "V(1Q)": [
+          "4.9",
+          "5.1"
+        ],
+        "V(2Q)": [
+          "-0.1",
+          "0.1"
+        ],
+        "V(2QN)": [
+          "4.9",
+          "5.1"
+        ]
+      }
+    }
+  ]
+}

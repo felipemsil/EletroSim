@@ -1,0 +1,228 @@
+{
+  "id": "transformador",
+  "name": "Transformador",
+  "category": "Passivos",
+  "prefix": "T",
+  "description": "Dois enrolamentos acoplados (k = 0,999): a tensão do secundário é a do primário dividida pela relação de espiras N. Não passa tensão contínua, como o de verdade. Padrão: 127 V → 12 V.",
+  "keywords": [
+    "transformador",
+    "trafo",
+    "transformer",
+    "enrolamento",
+    "isolação"
+  ],
+  "parameters": [
+    {
+      "name": "N",
+      "label": "Relação de espiras (primário : secundário)",
+      "default": "10.6",
+      "show": true
+    },
+    {
+      "name": "Lp",
+      "label": "Indutância do primário",
+      "default": "10",
+      "unit": "H"
+    },
+    {
+      "name": "k",
+      "label": "Acoplamento",
+      "default": "0.999"
+    },
+    {
+      "name": "Rp",
+      "label": "Resistência do primário",
+      "default": "20",
+      "unit": "Ω"
+    },
+    {
+      "name": "Rs",
+      "label": "Resistência do secundário",
+      "default": "0.5",
+      "unit": "Ω"
+    }
+  ],
+  "pins": [
+    {
+      "name": "P1",
+      "x": -40,
+      "y": -30
+    },
+    {
+      "name": "P2",
+      "x": -40,
+      "y": 30
+    },
+    {
+      "name": "S1",
+      "x": 40,
+      "y": -30
+    },
+    {
+      "name": "S2",
+      "x": 40,
+      "y": 30
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        -40,
+        -30,
+        -12,
+        -30
+      ]
+    },
+    {
+      "line": [
+        -40,
+        30,
+        -12,
+        30
+      ]
+    },
+    {
+      "line": [
+        12,
+        -30,
+        40,
+        -30
+      ]
+    },
+    {
+      "line": [
+        12,
+        30,
+        40,
+        30
+      ]
+    },
+    {
+      "arc": [
+        -12,
+        -22.5,
+        7.5,
+        270,
+        180
+      ]
+    },
+    {
+      "arc": [
+        -12,
+        -7.5,
+        7.5,
+        270,
+        180
+      ]
+    },
+    {
+      "arc": [
+        -12,
+        7.5,
+        7.5,
+        270,
+        180
+      ]
+    },
+    {
+      "arc": [
+        -12,
+        22.5,
+        7.5,
+        270,
+        180
+      ]
+    },
+    {
+      "arc": [
+        12,
+        -22.5,
+        7.5,
+        90,
+        180
+      ]
+    },
+    {
+      "arc": [
+        12,
+        -7.5,
+        7.5,
+        90,
+        180
+      ]
+    },
+    {
+      "arc": [
+        12,
+        7.5,
+        7.5,
+        90,
+        180
+      ]
+    },
+    {
+      "arc": [
+        12,
+        22.5,
+        7.5,
+        90,
+        180
+      ]
+    },
+    {
+      "line": [
+        -2,
+        -30,
+        -2,
+        30
+      ],
+      "width": 1.5
+    },
+    {
+      "line": [
+        2,
+        -30,
+        2,
+        30
+      ],
+      "width": 1.5
+    },
+    {
+      "circle": [
+        -16,
+        -36,
+        2
+      ],
+      "fill": true
+    },
+    {
+      "circle": [
+        16,
+        -36,
+        2
+      ],
+      "fill": true
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "XFMR",
+        "name": "T",
+        "nodes": [
+          "P1",
+          "P2",
+          "S1",
+          "S2"
+        ],
+        "params": {
+          "L1": "{Lp}",
+          "L2": "{Lp}/({N}**2)",
+          "k": "{k}",
+          "R1": "{Rp}",
+          "R2": "{Rs}"
+        }
+      }
+    ]
+  }
+}

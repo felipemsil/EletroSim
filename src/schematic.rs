@@ -10,6 +10,17 @@ pub const GRID_DEFAULT: i32 = 10;
 pub type Point = (i32, i32);
 
 /// Espelha (eixo X) e depois gira no sentido horário (y para baixo).
+/// Inverso de `transform_point`: do deslocamento no esquema para as coordenadas do símbolo.
+pub fn untransform_point(x: f32, y: f32, rotation: i32, mirror: bool) -> (f32, f32) {
+    let (x, y) = match rotation.rem_euclid(360) {
+        90 => (y, -x),
+        180 => (-x, -y),
+        270 => (-y, x),
+        _ => (x, y),
+    };
+    if mirror { (-x, y) } else { (x, y) }
+}
+
 pub fn transform_point(x: f32, y: f32, rotation: i32, mirror: bool) -> (f32, f32) {
     let x = if mirror { -x } else { x };
     match rotation.rem_euclid(360) {
@@ -214,4 +225,18 @@ pub fn absolute(p: &Path) -> PathBuf {
             std::env::current_dir().map(|d| d.join(p)).unwrap_or_else(|_| p.to_path_buf())
         }
     })
+}
+
+#[cfg(test)]
+mod transform_tests {
+    use super::*;
+    #[test]
+    fn untransform_inverts_transform() {
+        for rot in [0, 90, 180, 270] {
+            for mirror in [false, true] {
+                let (a, b) = transform_point(7.0, -3.0, rot, mirror);
+                assert_eq!(untransform_point(a, b, rot, mirror), (7.0, -3.0), "{rot} {mirror}");
+            }
+        }
+    }
 }

@@ -1,0 +1,324 @@
+{
+  "id": "lm317",
+  "name": "Regulador LM317 (ajustável)",
+  "category": "Reguladores",
+  "prefix": "U",
+  "description": "Regulador linear ajustável de 1,25 a 37 V: VOUT = 1,25 V × (1 + R2/R1), com R1 entre OUT e ADJ e R2 entre ADJ e GND. Queda mínima de 2 V.",
+  "keywords": [
+    "lm317",
+    "317",
+    "regulador",
+    "ajustável",
+    "variável"
+  ],
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lm317.pdf",
+  "parameters": [
+    {
+      "name": "Vdrop",
+      "label": "Queda mínima (dropout)",
+      "default": "2",
+      "unit": "V"
+    },
+    {
+      "name": "Iq",
+      "label": "Corrente de repouso",
+      "default": "5m",
+      "unit": "A"
+    }
+  ],
+  "pins": [
+    {
+      "name": "IN",
+      "x": -50,
+      "y": 0
+    },
+    {
+      "name": "OUT",
+      "x": 50,
+      "y": 0
+    },
+    {
+      "name": "ADJ",
+      "x": 0,
+      "y": 30
+    }
+  ],
+  "symbol": [
+    {
+      "rect": [
+        -30,
+        -15,
+        60,
+        30
+      ]
+    },
+    {
+      "line": [
+        -50,
+        0,
+        -30,
+        0
+      ]
+    },
+    {
+      "line": [
+        30,
+        0,
+        50,
+        0
+      ]
+    },
+    {
+      "line": [
+        0,
+        15,
+        0,
+        30
+      ]
+    },
+    {
+      "text": "LM317",
+      "x": 0,
+      "y": -3,
+      "size": 8
+    },
+    {
+      "text": "IN",
+      "x": -26,
+      "y": 0,
+      "size": 6,
+      "align": "left"
+    },
+    {
+      "text": "OUT",
+      "x": 26,
+      "y": 0,
+      "size": 6,
+      "align": "right"
+    },
+    {
+      "text": "ADJ",
+      "x": 0,
+      "y": 10,
+      "size": 6
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "E",
+        "name": "Eadj",
+        "nodes": [
+          "ra",
+          "0",
+          "ADJ",
+          "0"
+        ],
+        "params": {
+          "gain": "1"
+        }
+      },
+      {
+        "kind": "V",
+        "name": "Vref",
+        "nodes": [
+          "r",
+          "ra"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "1.25"
+          }
+        }
+      },
+      {
+        "kind": "I",
+        "name": "Iadj",
+        "nodes": [
+          "OUT",
+          "ADJ"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "50u"
+          }
+        }
+      },
+      {
+        "kind": "R",
+        "name": "Rm",
+        "nodes": [
+          "r",
+          "m"
+        ],
+        "params": {
+          "R": "1k"
+        }
+      },
+      {
+        "kind": "E",
+        "name": "Ek",
+        "nodes": [
+          "kx",
+          "0",
+          "IN",
+          "0"
+        ],
+        "params": {
+          "gain": "1"
+        }
+      },
+      {
+        "kind": "V",
+        "name": "Vdrop",
+        "nodes": [
+          "kx",
+          "k"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "{Vdrop}+0.65"
+          }
+        }
+      },
+      {
+        "kind": "D",
+        "name": "Dk",
+        "nodes": [
+          "m",
+          "k"
+        ],
+        "params": {
+          "IS": "1e-14"
+        }
+      },
+      {
+        "kind": "E",
+        "name": "Eb",
+        "nodes": [
+          "bx",
+          "0",
+          "m",
+          "0"
+        ],
+        "params": {
+          "gain": "1"
+        }
+      },
+      {
+        "kind": "V",
+        "name": "Vbe",
+        "nodes": [
+          "b",
+          "bx"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "0.66"
+          }
+        }
+      },
+      {
+        "kind": "R",
+        "name": "Rb",
+        "nodes": [
+          "b",
+          "bq"
+        ],
+        "params": {
+          "R": "10"
+        }
+      },
+      {
+        "kind": "Q",
+        "name": "Q",
+        "nodes": [
+          "IN",
+          "bq",
+          "OUT"
+        ],
+        "params": {
+          "type": "npn",
+          "IS": "1e-14",
+          "BF": "500",
+          "VAF": "200"
+        }
+      },
+      {
+        "kind": "I",
+        "name": "Iq",
+        "nodes": [
+          "IN",
+          "0"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "{Iq}"
+          }
+        }
+      },
+      {
+        "kind": "R",
+        "name": "Rmin",
+        "nodes": [
+          "OUT",
+          "0"
+        ],
+        "params": {
+          "R": "100k"
+        }
+      }
+    ],
+    "internal_nodes": [
+      "ra",
+      "r",
+      "m",
+      "kx",
+      "k",
+      "bx",
+      "b",
+      "bq"
+    ]
+  },
+  "tests": [
+    {
+      "name": "ADJ no GND: saída em 1,25 V",
+      "pins": {
+        "IN": 12,
+        "ADJ": 0,
+        "OUT": {
+          "resistor": "1k",
+          "to": 0
+        }
+      },
+      "expect": {
+        "V(OUT)": [
+          "1.15",
+          "1.35"
+        ]
+      }
+    },
+    {
+      "name": "ADJ em 3,75 V: saída em 5 V",
+      "pins": {
+        "IN": 12,
+        "ADJ": 3.75,
+        "OUT": {
+          "resistor": "1k",
+          "to": 0
+        }
+      },
+      "expect": {
+        "V(OUT)": [
+          "4.85",
+          "5.15"
+        ]
+      }
+    }
+  ]
+}

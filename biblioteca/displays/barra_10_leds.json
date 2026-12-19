@@ -1,0 +1,647 @@
+{
+  "id": "barra_10_leds",
+  "name": "Barra de 10 LEDs (bargraph)",
+  "category": "Displays",
+  "prefix": "BAR",
+  "description": "Dez LEDs em linha, cada um com o seu ânodo (A1–A10) e cátodo (K1–K10). Ótimo para VU e nível de bateria.",
+  "keywords": [
+    "bargraph",
+    "barra de leds",
+    "10 segmentos",
+    "vu",
+    "nível",
+    "led"
+  ],
+  "parameters": [
+    {
+      "name": "cor",
+      "label": "Cor",
+      "default": "vermelho",
+      "type": "choice",
+      "options": [
+        "vermelho",
+        "verde",
+        "amarelo",
+        "azul",
+        "branco",
+        "laranja"
+      ]
+    },
+    {
+      "name": "Vf",
+      "label": "Tensão direta em Inom",
+      "default": "2.0",
+      "unit": "V"
+    },
+    {
+      "name": "Inom",
+      "label": "Corrente nominal",
+      "default": "20m",
+      "unit": "A"
+    }
+  ],
+  "pins": [
+    {
+      "name": "A1",
+      "x": -50,
+      "y": -40
+    },
+    {
+      "name": "A2",
+      "x": -50,
+      "y": -30
+    },
+    {
+      "name": "A3",
+      "x": -50,
+      "y": -20
+    },
+    {
+      "name": "A4",
+      "x": -50,
+      "y": -10
+    },
+    {
+      "name": "A5",
+      "x": -50,
+      "y": 0
+    },
+    {
+      "name": "A6",
+      "x": -50,
+      "y": 10
+    },
+    {
+      "name": "A7",
+      "x": -50,
+      "y": 20
+    },
+    {
+      "name": "A8",
+      "x": -50,
+      "y": 30
+    },
+    {
+      "name": "A9",
+      "x": -50,
+      "y": 40
+    },
+    {
+      "name": "A10",
+      "x": -50,
+      "y": 50
+    },
+    {
+      "name": "K1",
+      "x": 50,
+      "y": -40
+    },
+    {
+      "name": "K2",
+      "x": 50,
+      "y": -30
+    },
+    {
+      "name": "K3",
+      "x": 50,
+      "y": -20
+    },
+    {
+      "name": "K4",
+      "x": 50,
+      "y": -10
+    },
+    {
+      "name": "K5",
+      "x": 50,
+      "y": 0
+    },
+    {
+      "name": "K6",
+      "x": 50,
+      "y": 10
+    },
+    {
+      "name": "K7",
+      "x": 50,
+      "y": 20
+    },
+    {
+      "name": "K8",
+      "x": 50,
+      "y": 30
+    },
+    {
+      "name": "K9",
+      "x": 50,
+      "y": 40
+    },
+    {
+      "name": "K10",
+      "x": 50,
+      "y": 50
+    }
+  ],
+  "symbol": [
+    {
+      "rect": [
+        -30,
+        -47,
+        60,
+        104
+      ],
+      "fill": "#2b2b2b"
+    },
+    {
+      "line": [
+        -50,
+        -40,
+        -30,
+        -40
+      ]
+    },
+    {
+      "line": [
+        30,
+        -40,
+        50,
+        -40
+      ]
+    },
+    {
+      "rect": [
+        -20,
+        -43.5,
+        40,
+        7
+      ],
+      "fill": "#4a3c3c",
+      "glow": "s1"
+    },
+    {
+      "line": [
+        -50,
+        -30,
+        -30,
+        -30
+      ]
+    },
+    {
+      "line": [
+        30,
+        -30,
+        50,
+        -30
+      ]
+    },
+    {
+      "rect": [
+        -20,
+        -33.5,
+        40,
+        7
+      ],
+      "fill": "#4a3c3c",
+      "glow": "s2"
+    },
+    {
+      "line": [
+        -50,
+        -20,
+        -30,
+        -20
+      ]
+    },
+    {
+      "line": [
+        30,
+        -20,
+        50,
+        -20
+      ]
+    },
+    {
+      "rect": [
+        -20,
+        -23.5,
+        40,
+        7
+      ],
+      "fill": "#4a3c3c",
+      "glow": "s3"
+    },
+    {
+      "line": [
+        -50,
+        -10,
+        -30,
+        -10
+      ]
+    },
+    {
+      "line": [
+        30,
+        -10,
+        50,
+        -10
+      ]
+    },
+    {
+      "rect": [
+        -20,
+        -13.5,
+        40,
+        7
+      ],
+      "fill": "#4a3c3c",
+      "glow": "s4"
+    },
+    {
+      "line": [
+        -50,
+        0,
+        -30,
+        0
+      ]
+    },
+    {
+      "line": [
+        30,
+        0,
+        50,
+        0
+      ]
+    },
+    {
+      "rect": [
+        -20,
+        -3.5,
+        40,
+        7
+      ],
+      "fill": "#4a3c3c",
+      "glow": "s5"
+    },
+    {
+      "line": [
+        -50,
+        10,
+        -30,
+        10
+      ]
+    },
+    {
+      "line": [
+        30,
+        10,
+        50,
+        10
+      ]
+    },
+    {
+      "rect": [
+        -20,
+        6.5,
+        40,
+        7
+      ],
+      "fill": "#4a3c3c",
+      "glow": "s6"
+    },
+    {
+      "line": [
+        -50,
+        20,
+        -30,
+        20
+      ]
+    },
+    {
+      "line": [
+        30,
+        20,
+        50,
+        20
+      ]
+    },
+    {
+      "rect": [
+        -20,
+        16.5,
+        40,
+        7
+      ],
+      "fill": "#4a3c3c",
+      "glow": "s7"
+    },
+    {
+      "line": [
+        -50,
+        30,
+        -30,
+        30
+      ]
+    },
+    {
+      "line": [
+        30,
+        30,
+        50,
+        30
+      ]
+    },
+    {
+      "rect": [
+        -20,
+        26.5,
+        40,
+        7
+      ],
+      "fill": "#4a3c3c",
+      "glow": "s8"
+    },
+    {
+      "line": [
+        -50,
+        40,
+        -30,
+        40
+      ]
+    },
+    {
+      "line": [
+        30,
+        40,
+        50,
+        40
+      ]
+    },
+    {
+      "rect": [
+        -20,
+        36.5,
+        40,
+        7
+      ],
+      "fill": "#4a3c3c",
+      "glow": "s9"
+    },
+    {
+      "line": [
+        -50,
+        50,
+        -30,
+        50
+      ]
+    },
+    {
+      "line": [
+        30,
+        50,
+        50,
+        50
+      ]
+    },
+    {
+      "rect": [
+        -20,
+        46.5,
+        40,
+        7
+      ],
+      "fill": "#4a3c3c",
+      "glow": "s10"
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "D",
+        "name": "D1",
+        "nodes": [
+          "A1",
+          "K1"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D2",
+        "nodes": [
+          "A2",
+          "K2"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D3",
+        "nodes": [
+          "A3",
+          "K3"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D4",
+        "nodes": [
+          "A4",
+          "K4"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D5",
+        "nodes": [
+          "A5",
+          "K5"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D6",
+        "nodes": [
+          "A6",
+          "K6"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D7",
+        "nodes": [
+          "A7",
+          "K7"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D8",
+        "nodes": [
+          "A8",
+          "K8"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D9",
+        "nodes": [
+          "A9",
+          "K9"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D10",
+        "nodes": [
+          "A10",
+          "K10"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      }
+    ]
+  },
+  "display": [
+    {
+      "type": "glow",
+      "element": "D1",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "s1"
+    },
+    {
+      "type": "glow",
+      "element": "D2",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "s2"
+    },
+    {
+      "type": "glow",
+      "element": "D3",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "s3"
+    },
+    {
+      "type": "glow",
+      "element": "D4",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "s4"
+    },
+    {
+      "type": "glow",
+      "element": "D5",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "s5"
+    },
+    {
+      "type": "glow",
+      "element": "D6",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "s6"
+    },
+    {
+      "type": "glow",
+      "element": "D7",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "s7"
+    },
+    {
+      "type": "glow",
+      "element": "D8",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "s8"
+    },
+    {
+      "type": "glow",
+      "element": "D9",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "s9"
+    },
+    {
+      "type": "glow",
+      "element": "D10",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "s10"
+    }
+  ],
+  "tests": [
+    {
+      "name": "Segmento 1 a 20 mA",
+      "pins": {
+        "A1": {
+          "current": "20m"
+        },
+        "A2": "open",
+        "A3": "open",
+        "A4": "open",
+        "A5": "open",
+        "A6": "open",
+        "A7": "open",
+        "A8": "open",
+        "A9": "open",
+        "A10": "open",
+        "K1": 0,
+        "K2": "open",
+        "K3": "open",
+        "K4": "open",
+        "K5": "open",
+        "K6": "open",
+        "K7": "open",
+        "K8": "open",
+        "K9": "open",
+        "K10": "open"
+      },
+      "expect": {
+        "V(A1,K1)": [
+          "1.95",
+          "2.05"
+        ]
+      }
+    }
+  ]
+}

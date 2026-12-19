@@ -1,0 +1,2093 @@
+{
+  "id": "matriz_led_8x8",
+  "name": "Matriz de LEDs 8x8",
+  "category": "Displays",
+  "prefix": "MX",
+  "description": "64 LEDs em matriz: cada LED liga uma linha (ânodo, L1–L8) a uma coluna (cátodo, C1–C8). Acenda uma linha por vez (multiplexação), com resistor nas colunas.",
+  "keywords": [
+    "matriz",
+    "matrix",
+    "8x8",
+    "led",
+    "1088as",
+    "max7219"
+  ],
+  "parameters": [
+    {
+      "name": "cor",
+      "label": "Cor",
+      "default": "vermelho",
+      "type": "choice",
+      "options": [
+        "vermelho",
+        "verde",
+        "amarelo",
+        "azul",
+        "branco",
+        "laranja"
+      ]
+    },
+    {
+      "name": "Vf",
+      "label": "Tensão direta em Inom",
+      "default": "2.0",
+      "unit": "V"
+    },
+    {
+      "name": "Inom",
+      "label": "Corrente nominal por LED",
+      "default": "10m",
+      "unit": "A"
+    }
+  ],
+  "pins": [
+    {
+      "name": "L1",
+      "x": -70,
+      "y": -40
+    },
+    {
+      "name": "L2",
+      "x": -70,
+      "y": -30
+    },
+    {
+      "name": "L3",
+      "x": -70,
+      "y": -20
+    },
+    {
+      "name": "L4",
+      "x": -70,
+      "y": -10
+    },
+    {
+      "name": "L5",
+      "x": -70,
+      "y": 0
+    },
+    {
+      "name": "L6",
+      "x": -70,
+      "y": 10
+    },
+    {
+      "name": "L7",
+      "x": -70,
+      "y": 20
+    },
+    {
+      "name": "L8",
+      "x": -70,
+      "y": 30
+    },
+    {
+      "name": "C1",
+      "x": -40,
+      "y": 60
+    },
+    {
+      "name": "C2",
+      "x": -30,
+      "y": 60
+    },
+    {
+      "name": "C3",
+      "x": -20,
+      "y": 60
+    },
+    {
+      "name": "C4",
+      "x": -10,
+      "y": 60
+    },
+    {
+      "name": "C5",
+      "x": 0,
+      "y": 60
+    },
+    {
+      "name": "C6",
+      "x": 10,
+      "y": 60
+    },
+    {
+      "name": "C7",
+      "x": 20,
+      "y": 60
+    },
+    {
+      "name": "C8",
+      "x": 30,
+      "y": 60
+    }
+  ],
+  "symbol": [
+    {
+      "rect": [
+        -50,
+        -50,
+        90,
+        90
+      ],
+      "fill": "#1e1e1e"
+    },
+    {
+      "line": [
+        -70,
+        -40,
+        -50,
+        -40
+      ]
+    },
+    {
+      "line": [
+        -70,
+        -30,
+        -50,
+        -30
+      ]
+    },
+    {
+      "line": [
+        -70,
+        -20,
+        -50,
+        -20
+      ]
+    },
+    {
+      "line": [
+        -70,
+        -10,
+        -50,
+        -10
+      ]
+    },
+    {
+      "line": [
+        -70,
+        0,
+        -50,
+        0
+      ]
+    },
+    {
+      "line": [
+        -70,
+        10,
+        -50,
+        10
+      ]
+    },
+    {
+      "line": [
+        -70,
+        20,
+        -50,
+        20
+      ]
+    },
+    {
+      "line": [
+        -70,
+        30,
+        -50,
+        30
+      ]
+    },
+    {
+      "line": [
+        -40,
+        40,
+        -40,
+        60
+      ]
+    },
+    {
+      "line": [
+        -30,
+        40,
+        -30,
+        60
+      ]
+    },
+    {
+      "line": [
+        -20,
+        40,
+        -20,
+        60
+      ]
+    },
+    {
+      "line": [
+        -10,
+        40,
+        -10,
+        60
+      ]
+    },
+    {
+      "line": [
+        0,
+        40,
+        0,
+        60
+      ]
+    },
+    {
+      "line": [
+        10,
+        40,
+        10,
+        60
+      ]
+    },
+    {
+      "line": [
+        20,
+        40,
+        20,
+        60
+      ]
+    },
+    {
+      "line": [
+        30,
+        40,
+        30,
+        60
+      ]
+    },
+    {
+      "circle": [
+        -40,
+        -40,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "11"
+    },
+    {
+      "circle": [
+        -30,
+        -40,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "12"
+    },
+    {
+      "circle": [
+        -20,
+        -40,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "13"
+    },
+    {
+      "circle": [
+        -10,
+        -40,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "14"
+    },
+    {
+      "circle": [
+        0,
+        -40,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "15"
+    },
+    {
+      "circle": [
+        10,
+        -40,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "16"
+    },
+    {
+      "circle": [
+        20,
+        -40,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "17"
+    },
+    {
+      "circle": [
+        30,
+        -40,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "18"
+    },
+    {
+      "circle": [
+        -40,
+        -30,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "21"
+    },
+    {
+      "circle": [
+        -30,
+        -30,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "22"
+    },
+    {
+      "circle": [
+        -20,
+        -30,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "23"
+    },
+    {
+      "circle": [
+        -10,
+        -30,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "24"
+    },
+    {
+      "circle": [
+        0,
+        -30,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "25"
+    },
+    {
+      "circle": [
+        10,
+        -30,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "26"
+    },
+    {
+      "circle": [
+        20,
+        -30,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "27"
+    },
+    {
+      "circle": [
+        30,
+        -30,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "28"
+    },
+    {
+      "circle": [
+        -40,
+        -20,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "31"
+    },
+    {
+      "circle": [
+        -30,
+        -20,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "32"
+    },
+    {
+      "circle": [
+        -20,
+        -20,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "33"
+    },
+    {
+      "circle": [
+        -10,
+        -20,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "34"
+    },
+    {
+      "circle": [
+        0,
+        -20,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "35"
+    },
+    {
+      "circle": [
+        10,
+        -20,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "36"
+    },
+    {
+      "circle": [
+        20,
+        -20,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "37"
+    },
+    {
+      "circle": [
+        30,
+        -20,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "38"
+    },
+    {
+      "circle": [
+        -40,
+        -10,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "41"
+    },
+    {
+      "circle": [
+        -30,
+        -10,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "42"
+    },
+    {
+      "circle": [
+        -20,
+        -10,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "43"
+    },
+    {
+      "circle": [
+        -10,
+        -10,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "44"
+    },
+    {
+      "circle": [
+        0,
+        -10,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "45"
+    },
+    {
+      "circle": [
+        10,
+        -10,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "46"
+    },
+    {
+      "circle": [
+        20,
+        -10,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "47"
+    },
+    {
+      "circle": [
+        30,
+        -10,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "48"
+    },
+    {
+      "circle": [
+        -40,
+        0,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "51"
+    },
+    {
+      "circle": [
+        -30,
+        0,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "52"
+    },
+    {
+      "circle": [
+        -20,
+        0,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "53"
+    },
+    {
+      "circle": [
+        -10,
+        0,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "54"
+    },
+    {
+      "circle": [
+        0,
+        0,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "55"
+    },
+    {
+      "circle": [
+        10,
+        0,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "56"
+    },
+    {
+      "circle": [
+        20,
+        0,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "57"
+    },
+    {
+      "circle": [
+        30,
+        0,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "58"
+    },
+    {
+      "circle": [
+        -40,
+        10,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "61"
+    },
+    {
+      "circle": [
+        -30,
+        10,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "62"
+    },
+    {
+      "circle": [
+        -20,
+        10,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "63"
+    },
+    {
+      "circle": [
+        -10,
+        10,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "64"
+    },
+    {
+      "circle": [
+        0,
+        10,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "65"
+    },
+    {
+      "circle": [
+        10,
+        10,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "66"
+    },
+    {
+      "circle": [
+        20,
+        10,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "67"
+    },
+    {
+      "circle": [
+        30,
+        10,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "68"
+    },
+    {
+      "circle": [
+        -40,
+        20,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "71"
+    },
+    {
+      "circle": [
+        -30,
+        20,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "72"
+    },
+    {
+      "circle": [
+        -20,
+        20,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "73"
+    },
+    {
+      "circle": [
+        -10,
+        20,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "74"
+    },
+    {
+      "circle": [
+        0,
+        20,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "75"
+    },
+    {
+      "circle": [
+        10,
+        20,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "76"
+    },
+    {
+      "circle": [
+        20,
+        20,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "77"
+    },
+    {
+      "circle": [
+        30,
+        20,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "78"
+    },
+    {
+      "circle": [
+        -40,
+        30,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "81"
+    },
+    {
+      "circle": [
+        -30,
+        30,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "82"
+    },
+    {
+      "circle": [
+        -20,
+        30,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "83"
+    },
+    {
+      "circle": [
+        -10,
+        30,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "84"
+    },
+    {
+      "circle": [
+        0,
+        30,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "85"
+    },
+    {
+      "circle": [
+        10,
+        30,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "86"
+    },
+    {
+      "circle": [
+        20,
+        30,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "87"
+    },
+    {
+      "circle": [
+        30,
+        30,
+        3.8
+      ],
+      "fill": "#3a2a2a",
+      "glow": "88"
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "D",
+        "name": "D11",
+        "nodes": [
+          "L1",
+          "C1"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D12",
+        "nodes": [
+          "L1",
+          "C2"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D13",
+        "nodes": [
+          "L1",
+          "C3"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D14",
+        "nodes": [
+          "L1",
+          "C4"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D15",
+        "nodes": [
+          "L1",
+          "C5"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D16",
+        "nodes": [
+          "L1",
+          "C6"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D17",
+        "nodes": [
+          "L1",
+          "C7"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D18",
+        "nodes": [
+          "L1",
+          "C8"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D21",
+        "nodes": [
+          "L2",
+          "C1"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D22",
+        "nodes": [
+          "L2",
+          "C2"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D23",
+        "nodes": [
+          "L2",
+          "C3"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D24",
+        "nodes": [
+          "L2",
+          "C4"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D25",
+        "nodes": [
+          "L2",
+          "C5"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D26",
+        "nodes": [
+          "L2",
+          "C6"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D27",
+        "nodes": [
+          "L2",
+          "C7"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D28",
+        "nodes": [
+          "L2",
+          "C8"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D31",
+        "nodes": [
+          "L3",
+          "C1"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D32",
+        "nodes": [
+          "L3",
+          "C2"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D33",
+        "nodes": [
+          "L3",
+          "C3"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D34",
+        "nodes": [
+          "L3",
+          "C4"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D35",
+        "nodes": [
+          "L3",
+          "C5"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D36",
+        "nodes": [
+          "L3",
+          "C6"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D37",
+        "nodes": [
+          "L3",
+          "C7"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D38",
+        "nodes": [
+          "L3",
+          "C8"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D41",
+        "nodes": [
+          "L4",
+          "C1"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D42",
+        "nodes": [
+          "L4",
+          "C2"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D43",
+        "nodes": [
+          "L4",
+          "C3"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D44",
+        "nodes": [
+          "L4",
+          "C4"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D45",
+        "nodes": [
+          "L4",
+          "C5"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D46",
+        "nodes": [
+          "L4",
+          "C6"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D47",
+        "nodes": [
+          "L4",
+          "C7"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D48",
+        "nodes": [
+          "L4",
+          "C8"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D51",
+        "nodes": [
+          "L5",
+          "C1"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D52",
+        "nodes": [
+          "L5",
+          "C2"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D53",
+        "nodes": [
+          "L5",
+          "C3"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D54",
+        "nodes": [
+          "L5",
+          "C4"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D55",
+        "nodes": [
+          "L5",
+          "C5"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D56",
+        "nodes": [
+          "L5",
+          "C6"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D57",
+        "nodes": [
+          "L5",
+          "C7"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D58",
+        "nodes": [
+          "L5",
+          "C8"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D61",
+        "nodes": [
+          "L6",
+          "C1"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D62",
+        "nodes": [
+          "L6",
+          "C2"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D63",
+        "nodes": [
+          "L6",
+          "C3"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D64",
+        "nodes": [
+          "L6",
+          "C4"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D65",
+        "nodes": [
+          "L6",
+          "C5"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D66",
+        "nodes": [
+          "L6",
+          "C6"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D67",
+        "nodes": [
+          "L6",
+          "C7"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D68",
+        "nodes": [
+          "L6",
+          "C8"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D71",
+        "nodes": [
+          "L7",
+          "C1"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D72",
+        "nodes": [
+          "L7",
+          "C2"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D73",
+        "nodes": [
+          "L7",
+          "C3"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D74",
+        "nodes": [
+          "L7",
+          "C4"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D75",
+        "nodes": [
+          "L7",
+          "C5"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D76",
+        "nodes": [
+          "L7",
+          "C6"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D77",
+        "nodes": [
+          "L7",
+          "C7"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D78",
+        "nodes": [
+          "L7",
+          "C8"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D81",
+        "nodes": [
+          "L8",
+          "C1"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D82",
+        "nodes": [
+          "L8",
+          "C2"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D83",
+        "nodes": [
+          "L8",
+          "C3"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D84",
+        "nodes": [
+          "L8",
+          "C4"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D85",
+        "nodes": [
+          "L8",
+          "C5"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D86",
+        "nodes": [
+          "L8",
+          "C6"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D87",
+        "nodes": [
+          "L8",
+          "C7"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D88",
+        "nodes": [
+          "L8",
+          "C8"
+        ],
+        "params": {
+          "IS": "{Inom}/exp({Vf}/(2*0.025852))",
+          "N": "2"
+        }
+      }
+    ]
+  },
+  "display": [
+    {
+      "type": "glow",
+      "element": "D11",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "11"
+    },
+    {
+      "type": "glow",
+      "element": "D12",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "12"
+    },
+    {
+      "type": "glow",
+      "element": "D13",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "13"
+    },
+    {
+      "type": "glow",
+      "element": "D14",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "14"
+    },
+    {
+      "type": "glow",
+      "element": "D15",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "15"
+    },
+    {
+      "type": "glow",
+      "element": "D16",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "16"
+    },
+    {
+      "type": "glow",
+      "element": "D17",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "17"
+    },
+    {
+      "type": "glow",
+      "element": "D18",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "18"
+    },
+    {
+      "type": "glow",
+      "element": "D21",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "21"
+    },
+    {
+      "type": "glow",
+      "element": "D22",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "22"
+    },
+    {
+      "type": "glow",
+      "element": "D23",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "23"
+    },
+    {
+      "type": "glow",
+      "element": "D24",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "24"
+    },
+    {
+      "type": "glow",
+      "element": "D25",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "25"
+    },
+    {
+      "type": "glow",
+      "element": "D26",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "26"
+    },
+    {
+      "type": "glow",
+      "element": "D27",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "27"
+    },
+    {
+      "type": "glow",
+      "element": "D28",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "28"
+    },
+    {
+      "type": "glow",
+      "element": "D31",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "31"
+    },
+    {
+      "type": "glow",
+      "element": "D32",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "32"
+    },
+    {
+      "type": "glow",
+      "element": "D33",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "33"
+    },
+    {
+      "type": "glow",
+      "element": "D34",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "34"
+    },
+    {
+      "type": "glow",
+      "element": "D35",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "35"
+    },
+    {
+      "type": "glow",
+      "element": "D36",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "36"
+    },
+    {
+      "type": "glow",
+      "element": "D37",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "37"
+    },
+    {
+      "type": "glow",
+      "element": "D38",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "38"
+    },
+    {
+      "type": "glow",
+      "element": "D41",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "41"
+    },
+    {
+      "type": "glow",
+      "element": "D42",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "42"
+    },
+    {
+      "type": "glow",
+      "element": "D43",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "43"
+    },
+    {
+      "type": "glow",
+      "element": "D44",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "44"
+    },
+    {
+      "type": "glow",
+      "element": "D45",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "45"
+    },
+    {
+      "type": "glow",
+      "element": "D46",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "46"
+    },
+    {
+      "type": "glow",
+      "element": "D47",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "47"
+    },
+    {
+      "type": "glow",
+      "element": "D48",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "48"
+    },
+    {
+      "type": "glow",
+      "element": "D51",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "51"
+    },
+    {
+      "type": "glow",
+      "element": "D52",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "52"
+    },
+    {
+      "type": "glow",
+      "element": "D53",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "53"
+    },
+    {
+      "type": "glow",
+      "element": "D54",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "54"
+    },
+    {
+      "type": "glow",
+      "element": "D55",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "55"
+    },
+    {
+      "type": "glow",
+      "element": "D56",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "56"
+    },
+    {
+      "type": "glow",
+      "element": "D57",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "57"
+    },
+    {
+      "type": "glow",
+      "element": "D58",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "58"
+    },
+    {
+      "type": "glow",
+      "element": "D61",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "61"
+    },
+    {
+      "type": "glow",
+      "element": "D62",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "62"
+    },
+    {
+      "type": "glow",
+      "element": "D63",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "63"
+    },
+    {
+      "type": "glow",
+      "element": "D64",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "64"
+    },
+    {
+      "type": "glow",
+      "element": "D65",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "65"
+    },
+    {
+      "type": "glow",
+      "element": "D66",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "66"
+    },
+    {
+      "type": "glow",
+      "element": "D67",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "67"
+    },
+    {
+      "type": "glow",
+      "element": "D68",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "68"
+    },
+    {
+      "type": "glow",
+      "element": "D71",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "71"
+    },
+    {
+      "type": "glow",
+      "element": "D72",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "72"
+    },
+    {
+      "type": "glow",
+      "element": "D73",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "73"
+    },
+    {
+      "type": "glow",
+      "element": "D74",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "74"
+    },
+    {
+      "type": "glow",
+      "element": "D75",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "75"
+    },
+    {
+      "type": "glow",
+      "element": "D76",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "76"
+    },
+    {
+      "type": "glow",
+      "element": "D77",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "77"
+    },
+    {
+      "type": "glow",
+      "element": "D78",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "78"
+    },
+    {
+      "type": "glow",
+      "element": "D81",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "81"
+    },
+    {
+      "type": "glow",
+      "element": "D82",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "82"
+    },
+    {
+      "type": "glow",
+      "element": "D83",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "83"
+    },
+    {
+      "type": "glow",
+      "element": "D84",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "84"
+    },
+    {
+      "type": "glow",
+      "element": "D85",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "85"
+    },
+    {
+      "type": "glow",
+      "element": "D86",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "86"
+    },
+    {
+      "type": "glow",
+      "element": "D87",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "87"
+    },
+    {
+      "type": "glow",
+      "element": "D88",
+      "full": "{Inom}",
+      "color_param": "cor",
+      "group": "88"
+    }
+  ],
+  "tests": [
+    {
+      "name": "LED da linha 1, coluna 1",
+      "pins": {
+        "L1": {
+          "current": "10m"
+        },
+        "L2": "open",
+        "L3": "open",
+        "L4": "open",
+        "L5": "open",
+        "L6": "open",
+        "L7": "open",
+        "L8": "open",
+        "C1": 0,
+        "C2": "open",
+        "C3": "open",
+        "C4": "open",
+        "C5": "open",
+        "C6": "open",
+        "C7": "open",
+        "C8": "open"
+      },
+      "expect": {
+        "V(L1,C1)": [
+          "1.95",
+          "2.05"
+        ]
+      }
+    }
+  ]
+}

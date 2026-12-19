@@ -1,0 +1,456 @@
+{
+  "id": "lm393",
+  "name": "LM393 (2 comparadores)",
+  "category": "Analógicos",
+  "prefix": "U",
+  "description": "Dois comparadores com saída em coletor aberto (DIP-8): a saída vai ao GND quando IN− > IN+ e fica solta quando IN+ > IN−. Use resistor de pull-up na saída.",
+  "keywords": [
+    "lm393",
+    "393",
+    "comparador",
+    "coletor aberto",
+    "lm339"
+  ],
+  "datasheet": "https://www.ti.com/lit/ds/symlink/lm393.pdf",
+  "parameters": [
+    {
+      "name": "Ron",
+      "label": "Resistência da saída ligada",
+      "default": "60",
+      "unit": "Ω"
+    }
+  ],
+  "pins": [
+    {
+      "name": "OUT1",
+      "x": -60.0,
+      "y": -30
+    },
+    {
+      "name": "IN1-",
+      "x": -60.0,
+      "y": -10
+    },
+    {
+      "name": "IN1+",
+      "x": -60.0,
+      "y": 10
+    },
+    {
+      "name": "GND",
+      "x": -60.0,
+      "y": 30
+    },
+    {
+      "name": "VCC",
+      "x": 60.0,
+      "y": -30
+    },
+    {
+      "name": "OUT2",
+      "x": 60.0,
+      "y": -10
+    },
+    {
+      "name": "IN2-",
+      "x": 60.0,
+      "y": 10
+    },
+    {
+      "name": "IN2+",
+      "x": 60.0,
+      "y": 30
+    }
+  ],
+  "symbol": [
+    {
+      "rect": [
+        -40.0,
+        -45.0,
+        80,
+        90
+      ]
+    },
+    {
+      "line": [
+        -40.0,
+        -30,
+        -60.0,
+        -30
+      ]
+    },
+    {
+      "text": "1OUT",
+      "x": -36.0,
+      "y": -30,
+      "size": 7,
+      "align": "left"
+    },
+    {
+      "text": "1",
+      "x": -50.0,
+      "y": -35,
+      "size": 6
+    },
+    {
+      "line": [
+        -40.0,
+        -10,
+        -60.0,
+        -10
+      ]
+    },
+    {
+      "text": "1IN−",
+      "x": -36.0,
+      "y": -10,
+      "size": 7,
+      "align": "left"
+    },
+    {
+      "text": "2",
+      "x": -50.0,
+      "y": -15,
+      "size": 6
+    },
+    {
+      "line": [
+        -40.0,
+        10,
+        -60.0,
+        10
+      ]
+    },
+    {
+      "text": "1IN+",
+      "x": -36.0,
+      "y": 10,
+      "size": 7,
+      "align": "left"
+    },
+    {
+      "text": "3",
+      "x": -50.0,
+      "y": 5,
+      "size": 6
+    },
+    {
+      "line": [
+        -40.0,
+        30,
+        -60.0,
+        30
+      ]
+    },
+    {
+      "text": "GND",
+      "x": -36.0,
+      "y": 30,
+      "size": 7,
+      "align": "left"
+    },
+    {
+      "text": "4",
+      "x": -50.0,
+      "y": 25,
+      "size": 6
+    },
+    {
+      "line": [
+        40.0,
+        -30,
+        60.0,
+        -30
+      ]
+    },
+    {
+      "text": "VCC",
+      "x": 36.0,
+      "y": -30,
+      "size": 7,
+      "align": "right"
+    },
+    {
+      "text": "8",
+      "x": 50.0,
+      "y": -35,
+      "size": 6
+    },
+    {
+      "line": [
+        40.0,
+        -10,
+        60.0,
+        -10
+      ]
+    },
+    {
+      "text": "2OUT",
+      "x": 36.0,
+      "y": -10,
+      "size": 7,
+      "align": "right"
+    },
+    {
+      "text": "7",
+      "x": 50.0,
+      "y": -15,
+      "size": 6
+    },
+    {
+      "line": [
+        40.0,
+        10,
+        60.0,
+        10
+      ]
+    },
+    {
+      "text": "2IN−",
+      "x": 36.0,
+      "y": 10,
+      "size": 7,
+      "align": "right"
+    },
+    {
+      "text": "6",
+      "x": 50.0,
+      "y": 5,
+      "size": 6
+    },
+    {
+      "line": [
+        40.0,
+        30,
+        60.0,
+        30
+      ]
+    },
+    {
+      "text": "2IN+",
+      "x": 36.0,
+      "y": 30,
+      "size": 7,
+      "align": "right"
+    },
+    {
+      "text": "5",
+      "x": 50.0,
+      "y": 25,
+      "size": 6
+    },
+    {
+      "text": "LM393",
+      "x": 0,
+      "y": -52.0,
+      "size": 8
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "G",
+        "name": "G1",
+        "nodes": [
+          "GND",
+          "c1",
+          "IN1-",
+          "IN1+"
+        ],
+        "params": {
+          "gm": "1"
+        }
+      },
+      {
+        "kind": "R",
+        "name": "Rc1",
+        "nodes": [
+          "c1",
+          "GND"
+        ],
+        "params": {
+          "R": "10k"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "Dn1",
+        "nodes": [
+          "GND",
+          "c1"
+        ],
+        "params": {
+          "IS": "1e-14"
+        }
+      },
+      {
+        "kind": "V",
+        "name": "Vcl1",
+        "nodes": [
+          "k1",
+          "GND"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "4.35"
+          }
+        }
+      },
+      {
+        "kind": "D",
+        "name": "Dp1",
+        "nodes": [
+          "c1",
+          "k1"
+        ],
+        "params": {
+          "IS": "1e-14"
+        }
+      },
+      {
+        "kind": "VSW",
+        "name": "S1",
+        "nodes": [
+          "OUT1",
+          "GND",
+          "c1",
+          "GND"
+        ],
+        "params": {
+          "VT": "2.5",
+          "VH": "0.2",
+          "RON": "{Ron}",
+          "ROFF": "1G"
+        }
+      },
+      {
+        "kind": "G",
+        "name": "G2",
+        "nodes": [
+          "GND",
+          "c2",
+          "IN2-",
+          "IN2+"
+        ],
+        "params": {
+          "gm": "1"
+        }
+      },
+      {
+        "kind": "R",
+        "name": "Rc2",
+        "nodes": [
+          "c2",
+          "GND"
+        ],
+        "params": {
+          "R": "10k"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "Dn2",
+        "nodes": [
+          "GND",
+          "c2"
+        ],
+        "params": {
+          "IS": "1e-14"
+        }
+      },
+      {
+        "kind": "V",
+        "name": "Vcl2",
+        "nodes": [
+          "k2",
+          "GND"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "4.35"
+          }
+        }
+      },
+      {
+        "kind": "D",
+        "name": "Dp2",
+        "nodes": [
+          "c2",
+          "k2"
+        ],
+        "params": {
+          "IS": "1e-14"
+        }
+      },
+      {
+        "kind": "VSW",
+        "name": "S2",
+        "nodes": [
+          "OUT2",
+          "GND",
+          "c2",
+          "GND"
+        ],
+        "params": {
+          "VT": "2.5",
+          "VH": "0.2",
+          "RON": "{Ron}",
+          "ROFF": "1G"
+        }
+      },
+      {
+        "kind": "I",
+        "name": "Iq",
+        "nodes": [
+          "VCC",
+          "GND"
+        ],
+        "params": {
+          "wave": {
+            "type": "dc",
+            "value": "0.4m"
+          }
+        }
+      }
+    ],
+    "internal_nodes": [
+      "c1",
+      "k1",
+      "c2",
+      "k2"
+    ]
+  },
+  "tests": [
+    {
+      "name": "IN− > IN+: saída baixa (pull-up 10 kΩ em 5 V)",
+      "pins": {
+        "IN1+": 2,
+        "IN1-": 3,
+        "OUT1": {
+          "resistor": "10k",
+          "to": 5
+        },
+        "VCC": 5,
+        "GND": 0,
+        "IN2+": 3,
+        "IN2-": 2,
+        "OUT2": {
+          "resistor": "10k",
+          "to": 5
+        }
+      },
+      "expect": {
+        "V(OUT1)": [
+          "0",
+          "0.4"
+        ],
+        "V(OUT2)": [
+          "4.9",
+          "5.01"
+        ]
+      }
+    }
+  ]
+}

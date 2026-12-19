@@ -1,0 +1,194 @@
+{
+  "id": "fim_de_curso",
+  "name": "Chave fim de curso",
+  "category": "Chaves e relés",
+  "prefix": "SW",
+  "description": "Microchave com contatos NA e NF e um comum (COM). Clique durante a simulação para acionar ou soltar a alavanca.",
+  "keywords": [
+    "fim de curso",
+    "limit switch",
+    "microswitch",
+    "chave",
+    "sensor de posição"
+  ],
+  "parameters": [
+    {
+      "name": "acionado",
+      "label": "Acionada",
+      "default": "0",
+      "type": "bool"
+    },
+    {
+      "name": "Ron",
+      "label": "Resistência fechada",
+      "default": "10m",
+      "unit": "Ω"
+    }
+  ],
+  "pins": [
+    {
+      "name": "COM",
+      "x": -30,
+      "y": 0
+    },
+    {
+      "name": "NA",
+      "x": 30,
+      "y": -10
+    },
+    {
+      "name": "NF",
+      "x": 30,
+      "y": 10
+    }
+  ],
+  "symbol": [
+    {
+      "line": [
+        -30,
+        0,
+        -12,
+        0
+      ]
+    },
+    {
+      "circle": [
+        -10,
+        0,
+        2
+      ],
+      "fill": true
+    },
+    {
+      "line": [
+        14,
+        -10,
+        30,
+        -10
+      ]
+    },
+    {
+      "line": [
+        14,
+        10,
+        30,
+        10
+      ]
+    },
+    {
+      "circle": [
+        12,
+        -10,
+        2
+      ],
+      "fill": true
+    },
+    {
+      "circle": [
+        12,
+        10,
+        2
+      ],
+      "fill": true
+    },
+    {
+      "line": [
+        -10,
+        0,
+        12,
+        8
+      ],
+      "width": 2,
+      "state": "open"
+    },
+    {
+      "line": [
+        -10,
+        0,
+        12,
+        -8
+      ],
+      "width": 2,
+      "state": "closed"
+    },
+    {
+      "line": [
+        -4,
+        -14,
+        14,
+        -18
+      ]
+    },
+    {
+      "circle": [
+        16,
+        -18,
+        3
+      ]
+    },
+    {
+      "text": "NA",
+      "x": 22,
+      "y": -16,
+      "size": 6
+    },
+    {
+      "text": "NF",
+      "x": 22,
+      "y": 16,
+      "size": 6
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "SW",
+        "name": "SA",
+        "nodes": [
+          "COM",
+          "NA"
+        ],
+        "params": {
+          "closed": "{acionado}",
+          "RON": "{Ron}",
+          "ROFF": "1G"
+        }
+      },
+      {
+        "kind": "SW",
+        "name": "SF",
+        "nodes": [
+          "COM",
+          "NF"
+        ],
+        "params": {
+          "closed": "1-{acionado}",
+          "RON": "{Ron}",
+          "ROFF": "1G"
+        }
+      }
+    ]
+  },
+  "interactive": {
+    "type": "toggle",
+    "param": "acionado"
+  },
+  "tests": [
+    {
+      "name": "Solta: COM ligado ao NF",
+      "pins": {
+        "COM": {
+          "current": "1m"
+        },
+        "NF": 0,
+        "NA": "open"
+      },
+      "expect": {
+        "V(COM)": [
+          "0",
+          "0.001"
+        ]
+      }
+    }
+  ]
+}

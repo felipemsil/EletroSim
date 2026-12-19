@@ -1,0 +1,298 @@
+{
+  "id": "ponte_retificadora",
+  "name": "Ponte retificadora",
+  "category": "Semicondutores",
+  "prefix": "BR",
+  "description": "Quatro diodos de 1 A / 1000 V em ponte (como a W10 / KBP210, diodos 1N4007). Entrada AC em ~ e saída em + e −.",
+  "keywords": [
+    "ponte",
+    "retificadora",
+    "ponte de diodos",
+    "w10",
+    "kbp",
+    "db107",
+    "retificador"
+  ],
+  "parameters": [],
+  "pins": [
+    {
+      "name": "AC1",
+      "x": -40,
+      "y": 0
+    },
+    {
+      "name": "AC2",
+      "x": 40,
+      "y": 0
+    },
+    {
+      "name": "+",
+      "x": 0,
+      "y": -40
+    },
+    {
+      "name": "-",
+      "x": 0,
+      "y": 40
+    }
+  ],
+  "symbol": [
+    {
+      "polygon": [
+        [
+          0,
+          -25
+        ],
+        [
+          25,
+          0
+        ],
+        [
+          0,
+          25
+        ],
+        [
+          -25,
+          0
+        ]
+      ],
+      "fill": false
+    },
+    {
+      "line": [
+        -40,
+        0,
+        -25,
+        0
+      ]
+    },
+    {
+      "line": [
+        25,
+        0,
+        40,
+        0
+      ]
+    },
+    {
+      "line": [
+        0,
+        -40,
+        0,
+        -25
+      ]
+    },
+    {
+      "line": [
+        0,
+        25,
+        0,
+        40
+      ]
+    },
+    {
+      "text": "~",
+      "x": -32,
+      "y": -7,
+      "size": 8
+    },
+    {
+      "text": "~",
+      "x": 32,
+      "y": -7,
+      "size": 8
+    },
+    {
+      "text": "+",
+      "x": 7,
+      "y": -32,
+      "size": 8
+    },
+    {
+      "text": "−",
+      "x": 7,
+      "y": 32,
+      "size": 8
+    },
+    {
+      "polygon": [
+        [
+          -12.5,
+          -6.8
+        ],
+        [
+          -18.2,
+          -12.5
+        ],
+        [
+          -9.7,
+          -15.3
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "line": [
+        -6.8,
+        -12.5,
+        -12.5,
+        -18.2
+      ]
+    },
+    {
+      "polygon": [
+        [
+          -6.8,
+          12.5
+        ],
+        [
+          -12.5,
+          18.2
+        ],
+        [
+          -15.3,
+          9.7
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "line": [
+        -12.5,
+        6.8,
+        -18.2,
+        12.5
+      ]
+    },
+    {
+      "polygon": [
+        [
+          18.2,
+          -12.5
+        ],
+        [
+          12.5,
+          -6.8
+        ],
+        [
+          9.7,
+          -15.3
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "line": [
+        12.5,
+        -18.2,
+        6.8,
+        -12.5
+      ]
+    },
+    {
+      "polygon": [
+        [
+          12.5,
+          18.2
+        ],
+        [
+          6.8,
+          12.5
+        ],
+        [
+          15.3,
+          9.7
+        ]
+      ],
+      "fill": true
+    },
+    {
+      "line": [
+        18.2,
+        12.5,
+        12.5,
+        6.8
+      ]
+    }
+  ],
+  "model": {
+    "elements": [
+      {
+        "kind": "D",
+        "name": "D1",
+        "nodes": [
+          "AC1",
+          "+"
+        ],
+        "params": {
+          "IS": "7.03n",
+          "N": "1.81",
+          "BV": "1000",
+          "IBV": "5u"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D2",
+        "nodes": [
+          "AC2",
+          "+"
+        ],
+        "params": {
+          "IS": "7.03n",
+          "N": "1.81",
+          "BV": "1000",
+          "IBV": "5u"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D3",
+        "nodes": [
+          "-",
+          "AC1"
+        ],
+        "params": {
+          "IS": "7.03n",
+          "N": "1.81",
+          "BV": "1000",
+          "IBV": "5u"
+        }
+      },
+      {
+        "kind": "D",
+        "name": "D4",
+        "nodes": [
+          "-",
+          "AC2"
+        ],
+        "params": {
+          "IS": "7.03n",
+          "N": "1.81",
+          "BV": "1000",
+          "IBV": "5u"
+        }
+      }
+    ]
+  },
+  "tests": [
+    {
+      "name": "AC1 em 10 V, carga de 1 kΩ: uma queda de diodo",
+      "pins": {
+        "AC1": 10,
+        "AC2": "open",
+        "-": 0,
+        "+": {
+          "resistor": "1k",
+          "to": 0
+        }
+      },
+      "expect": {
+        "V(+)": [
+          "9.0",
+          "9.5"
+        ]
+      }
+    }
+  ]
+}
