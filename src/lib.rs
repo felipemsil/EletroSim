@@ -12,6 +12,7 @@ pub mod logs;
 pub mod mcu;
 pub mod netlist;
 pub mod plot;
+pub mod recuperacao;
 pub mod schematic;
 pub mod sim;
 pub mod splash;

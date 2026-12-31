@@ -12,6 +12,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo build --release
+      - name: Cópia automática e trava no Windows
+        run: cargo test --release --lib recuperacao
       - name: Barra única
         shell: pwsh
         run: ./scripts/testar_janela.ps1

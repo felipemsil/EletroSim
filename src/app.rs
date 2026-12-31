@@ -9,7 +9,7 @@ use crate::netlist::{self, Connectivity, on_segment};
 use crate::schematic::{GRID_DEFAULT, Instance, Point, Schematic, Wire};
 use crate::symbol::{self, Placement, View};
 use crate::units::format_value;
-use crate::{export, logs, plot, splash, theme, update};
+use crate::{export, logs, plot, recuperacao, splash, theme, update};
 use eframe::egui::{
     self, Align, Align2, Color32, CornerRadius, FontId, Key, KeyboardShortcut, Layout, Margin,
     Modifiers, PointerButton, Pos2, Rect, RichText, Sense, Shape, Stroke, TextEdit, Vec2, pos2,
@@ -215,6 +215,12 @@ pub struct App {
     allow_close: bool,
     help_open: bool,
     crash_notice: Option<PathBuf>,
+    /// Cópia automática desta sessão e quando ela foi gravada pela última vez.
+    autosave: recuperacao::Sessao,
+    autosave_at: Instant,
+    autosave_hash: Option<u64>,
+    /// Cópias deixadas por sessões que fecharam com erro.
+    recoveries: Vec<recuperacao::Copia>,
     pending_update: Option<String>,
     updater: update::Updater,
     auto_update: bool,
@@ -865,6 +871,10 @@ impl App {
             allow_close: false,
             help_open: false,
             crash_notice,
+            autosave: recuperacao::Sessao::nova(),
+            autosave_at: Instant::now(),
+            autosave_hash: None,
+            recoveries: recuperacao::pendentes(),
             pending_update: None,
             updater,
             auto_update,
@@ -4793,6 +4803,137 @@ impl App {
         }
     }
 
+    /// Grava a cópia automática a cada minuto enquanto houver mudanças não salvas.
+    fn autosave_tick(&mut self) {
+        let Some(d) = self.doc.as_ref().filter(|d| d.dirty) else {
+            if self.autosave_hash.take().is_some() {
+                self.autosave.limpar();
+            }
+            return;
+        };
+        if self.autosave_at.elapsed() < recuperacao::INTERVALO {
+            return;
+        }
+        self.autosave_at = Instant::now();
+        let text = d.sch.to_string_pretty();
+        let hash = {
+            use std::hash::{Hash, Hasher};
+            let mut h = std::collections::hash_map::DefaultHasher::new();
+            text.hash(&mut h);
+            d.path.hash(&mut h);
+            h.finish()
+        };
+        if self.autosave_hash == Some(hash) {
+            return;
+        }
+        match self.autosave.gravar(&d.sch, d.path.as_deref(), &d.title()) {
+            Ok(()) => {
+                self.autosave_hash = Some(hash);
+                log::debug!(target: "eletrosim::arquivo", "Cópia automática gravada");
+            }
+            Err(e) => log::warn!(target: "eletrosim::arquivo", "Cópia automática falhou: {e}"),
+        }
+    }
+
+    /// Oferece os esquemas que ficaram sem salvar quando o EletroSim fechou com erro.
+    fn recovery_window(&mut self, ctx: &egui::Context) {
+        if self.recoveries.is_empty() || self.splash.is_some() {
+            return;
+        }
+        let mut recover: Option<usize> = None;
+        let mut discard: Option<usize> = None;
+        let mut later = false;
+        let dirty = self.is_dirty();
+        let y = if self.crash_notice.is_some() { 170.0 } else { 0.0 };
+        egui::Window::new("Recuperar esquema")
+            .min_width(480.0)
+            .collapsible(false)
+            .resizable(false)
+            .anchor(Align2::CENTER_CENTER, [0.0, y])
+            .show(ctx, |ui| {
+                ui.label(if self.recoveries.len() == 1 {
+                    "O EletroSim fechou antes de salvar este esquema. A cópia automática ficou guardada:"
+                } else {
+                    "O EletroSim fechou antes de salvar estes esquemas. As cópias automáticas ficaram guardadas:"
+                });
+                ui.add_space(6.0);
+                for (i, c) in self.recoveries.iter().enumerate() {
+                    ui.horizontal(|ui| {
+                        ui.vertical(|ui| {
+                            ui.label(RichText::new(&c.titulo).strong());
+                            let onde = c
+                                .original
+                                .as_ref()
+                                .map_or("esquema novo, nunca salvo".into(), |p| p.display().to_string());
+                            ui.label(
+                                RichText::new(format!(
+                                    "{} · {} peças · {}",
+                                    c.quando.format("%d/%m %H:%M"),
+                                    c.pecas,
+                                    onde
+                                ))
+                                .size(11.5)
+                                .color(theme::TEXT_MUTED),
+                            );
+                        });
+                        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                            if ui.button("Descartar").clicked() {
+                                discard = Some(i);
+                            }
+                            let b = ui.add_enabled(!dirty, egui::Button::new("Recuperar"));
+                            if b.on_disabled_hover_text("Salve ou feche o esquema aberto primeiro").clicked() {
+                                recover = Some(i);
+                            }
+                        });
+                    });
+                    ui.add_space(4.0);
+                }
+                ui.separator();
+                if ui.button("Decidir depois").clicked() {
+                    later = true;
+                }
+            });
+        if let Some(i) = discard {
+            let c = self.recoveries.remove(i);
+            recuperacao::descartar(&c);
+            log::info!(target: "eletrosim::arquivo", "Cópia automática de {} descartada", c.titulo);
+        }
+        if let Some(i) = recover {
+            let c = self.recoveries.remove(i);
+            match Schematic::load(&c.esquema) {
+                Ok(mut sch) => {
+                    if let Some(dir) = c.original.as_ref().and_then(|p| p.parent()) {
+                        sch.base_dir = Some(dir.to_path_buf());
+                    }
+                    self.stop_sim();
+                    let mut d = Doc::new(sch, c.original.clone());
+                    d.dirty = true;
+                    // passa a ser a cópia desta sessão, já gravada
+                    let _ = self.autosave.gravar(&d.sch, d.path.as_deref(), &d.title());
+                    self.autosave_hash = Some(0);
+                    self.autosave_at = Instant::now();
+                    self.doc = Some(d);
+                    self.page = Page::Editor;
+                    self.tool = Tool::Select;
+                    self.draft = None;
+                    recuperacao::descartar(&c);
+                    log::info!(target: "eletrosim::arquivo", "Esquema {} recuperado", c.titulo);
+                    self.set_message(format!(
+                        "{} recuperado. Salve (Ctrl+S) para guardar de vez.",
+                        c.titulo
+                    ));
+                }
+                Err(e) => {
+                    log::error!(target: "eletrosim::arquivo", "{e}");
+                    self.set_message(e);
+                }
+            }
+        }
+        if later {
+            self.recoveries.clear();
+        }
+    }
+
     fn update_title(&self, ctx: &egui::Context) {
         let t = match (&self.doc, self.page) {
             (Some(d), Page::Editor) => format!(
@@ -4929,6 +5070,8 @@ impl eframe::App for App {
         self.help_window(&ctx);
         self.confirm_window(&ctx);
         self.crash_window(&ctx);
+        self.recovery_window(&ctx);
+        self.autosave_tick();
         self.toasts_ui(&ctx);
     }
 
@@ -4955,6 +5098,8 @@ impl eframe::App for App {
     }
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        // fechou normalmente (salvando ou descartando de propósito): a cópia automática sai
+        self.autosave.encerrar();
         log::info!(target: "eletrosim", "EletroSim fechado");
     }
 }
