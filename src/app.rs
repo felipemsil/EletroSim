@@ -318,6 +318,357 @@ pub fn route(a: Point, b: Point, horizontal_first: bool) -> Vec<Point> {
     vec![a, corner, b]
 }
 
+/// Grupos de pinos ligados entre si (cada rede vira um conjunto de "ref.pino").
+fn pin_groups(sch: &Schematic, lib: &Library) -> Option<Vec<BTreeSet<String>>> {
+    let c = netlist::build_connectivity(sch, lib).ok()?;
+    let mut by_net: BTreeMap<&str, BTreeSet<String>> = BTreeMap::new();
+    for ((r, p), n) in &c.pin_net {
+        by_net.entry(n.as_str()).or_default().insert(format!("{r}.{p}"));
+    }
+    Some(by_net.into_values().collect())
+}
+
+/// Caminhos possíveis para levar a ponta de um fio de um pino até o vizinho dela: em L para um lado
+/// ou para o outro, ou saindo um pouco do pino antes de dobrar.
+fn end_candidates(points: &[Point], first: bool, new: Point) -> Vec<Vec<Point>> {
+    let next = if first { points[1] } else { points[points.len() - 2] };
+    let mut out = Vec::new();
+    let mut push = |path: Vec<Point>| {
+        let mut pts = points.to_vec();
+        let mut path = path;
+        path.pop();
+        if first {
+            pts.splice(0..1, path);
+        } else {
+            path.reverse();
+            let n = pts.len();
+            pts.splice(n - 1..n, path);
+        }
+        let pts = simplify(&pts);
+        if !out.contains(&pts) {
+            out.push(pts);
+        }
+    };
+    let hfirst = (next.0 - new.0).abs() >= (next.1 - new.1).abs();
+    push(route(new, next, hfirst));
+    push(route(new, next, !hfirst));
+    for k in [1, 2, 3] {
+        let d = k * GRID;
+        for stub in [(new.0 + d, new.1), (new.0 - d, new.1), (new.0, new.1 + d), (new.0, new.1 - d)] {
+            for h in [true, false] {
+                let mut path = vec![new];
+                path.extend(route(stub, next, h));
+                push(path);
+            }
+        }
+    }
+    out
+}
+
+/// Procura na grade um caminho ortogonal de `from` até `to` que não passe por dentro das peças, não
+/// corra por cima de outro fio, não pare num canto de fio nem num pino; cruzar um fio em ângulo reto pode.
+/// Prefere o caminho mais curto com menos cantos.
+fn route_around(sch: &Schematic, lib: &Library, from: Point, to: Point, skip_wire: usize) -> Option<Vec<Point>> {
+    use std::collections::BinaryHeap;
+    let g = GRID;
+    let margin = 12 * g;
+    let (x0, x1) = (from.0.min(to.0) - margin, from.0.max(to.0) + margin);
+    let (y0, y1) = (from.1.min(to.1) - margin, from.1.max(to.1) + margin);
+    let inside = |p: Point| p.0 >= x0 && p.0 <= x1 && p.1 >= y0 && p.1 <= y1;
+    // 1: proibido; 2: fio horizontal passa; 4: fio vertical passa
+    let mut cell: HashMap<Point, u8> = HashMap::new();
+    for inst in &sch.instances {
+        let Ok(cd) = lib.get(&inst.part) else { continue };
+        let pins = inst.pin_positions(cd);
+        for (_, p) in &pins {
+            if *p != to && *p != from {
+                *cell.entry(*p).or_default() |= 1;
+            }
+        }
+        // corpo da peça: os pontos de dentro da caixa (placas com pinos por dentro ficam livres)
+        let (bx, by, bw, bh) = cd.bbox();
+        let local_in = |x: f32, y: f32| x > bx && x < bx + bw && y > by && y < by + bh;
+        if cd.pins.iter().any(|p| local_in(p.x as f32, p.y as f32)) {
+            continue;
+        }
+        let corners = [(bx, by), (bx + bw, by), (bx, by + bh), (bx + bw, by + bh)].map(|(x, y)| {
+            let (dx, dy) = crate::schematic::transform_point(x, y, inst.rotation, inst.mirror);
+            (inst.x as f32 + dx, inst.y as f32 + dy)
+        });
+        let (ax, bx2) = corners.iter().fold((f32::MAX, f32::MIN), |(a, b), c| (a.min(c.0), b.max(c.0)));
+        let (ay, by2) = corners.iter().fold((f32::MAX, f32::MIN), |(a, b), c| (a.min(c.1), b.max(c.1)));
+        let mut x = ((ax / g as f32).floor() as i32) * g;
+        while (x as f32) <= bx2 {
+            let mut y = ((ay / g as f32).floor() as i32) * g;
+            while (y as f32) <= by2 {
+                if (x as f32) > ax && (x as f32) < bx2 && (y as f32) > ay && (y as f32) < by2 && (x, y) != to {
+                    *cell.entry((x, y)).or_default() |= 1;
+                }
+                y += g;
+            }
+            x += g;
+        }
+    }
+    for (wi, w) in sch.wires.iter().enumerate() {
+        if wi == skip_wire {
+            continue;
+        }
+        for p in &w.points {
+            if *p != to {
+                *cell.entry(*p).or_default() |= 1;
+            }
+        }
+        for (a, b) in w.segments() {
+            let (dx, dy) = ((b.0 - a.0).signum() * g, (b.1 - a.1).signum() * g);
+            if dx != 0 && dy != 0 {
+                continue;
+            }
+            let bit = if dy == 0 { 2 } else { 4 };
+            let mut p = a;
+            while p != b {
+                p = (p.0 + dx, p.1 + dy);
+                if p != to {
+                    *cell.entry(p).or_default() |= bit;
+                }
+            }
+        }
+    }
+    let dirs = [(g, 0), (-g, 0), (0, g), (0, -g)];
+    // estado: ponto e direção de chegada (0..4, 4 = início)
+    let h = |p: Point| ((p.0 - to.0).abs() + (p.1 - to.1).abs()) as i64;
+    let mut best: HashMap<(Point, usize), i64> = HashMap::new();
+    let mut prev: HashMap<(Point, usize), (Point, usize)> = HashMap::new();
+    let mut heap = BinaryHeap::new();
+    heap.push(std::cmp::Reverse((h(from), 0i64, from, 4usize)));
+    best.insert((from, 4), 0);
+    let mut end = None;
+    let mut steps = 0;
+    while let Some(std::cmp::Reverse((_, cost, p, d))) = heap.pop() {
+        if p == to {
+            end = Some((p, d));
+            break;
+        }
+        steps += 1;
+        if steps > 40_000 {
+            break;
+        }
+        if best.get(&(p, d)).is_some_and(|&c| c < cost) {
+            continue;
+        }
+        let here = cell.get(&p).copied().unwrap_or(0);
+        for (nd, (dx, dy)) in dirs.iter().enumerate() {
+            // sobre um fio cruzado não dá para virar
+            if here & 6 != 0 && p != from && d != 4 && nd != d {
+                continue;
+            }
+            let q = (p.0 + dx, p.1 + dy);
+            if !inside(q) {
+                continue;
+            }
+            let c = cell.get(&q).copied().unwrap_or(0);
+            if c & 1 != 0 {
+                continue;
+            }
+            let horizontal = *dy == 0;
+            if (horizontal && c & 2 != 0) || (!horizontal && c & 4 != 0) {
+                continue;
+            }
+            let turn = if d != 4 && d != nd { 3 * g as i64 } else { 0 };
+            let nc = cost + g as i64 + turn;
+            if best.get(&(q, nd)).is_none_or(|&b| nc < b) {
+                best.insert((q, nd), nc);
+                prev.insert((q, nd), (p, d));
+                heap.push(std::cmp::Reverse((nc + h(q), nc, q, nd)));
+            }
+        }
+    }
+    let mut cur = end?;
+    let mut pts = vec![cur.0];
+    while let Some(&pr) = prev.get(&cur) {
+        pts.push(pr.0);
+        cur = pr;
+    }
+    pts.reverse();
+    Some(simplify(&pts))
+}
+
+/// Depois de girar ou espelhar: cada fio preso num pino que mudou de lugar vai junto com ele, por um
+/// caminho que desvia das peças e dos outros fios. Devolve falso se as ligações não ficaram iguais às
+/// de antes (aí quem chamou desfaz o giro).
+fn follow_pins_checked(sch: &mut Schematic, lib: &Library, before: &Schematic, moved: &HashMap<Point, Point>) -> bool {
+    if moved.is_empty() {
+        return true;
+    }
+    let Some(want) = pin_groups(before, lib) else {
+        follow_pins(&mut sch.wires, moved);
+        return true;
+    };
+    let mut want_sorted = want.clone();
+    want_sorted.sort();
+    // 1) solta todas as pontas que estavam nos pinos antigos, cada uma até o próximo ponto do fio
+    //    (ou até o T mais perto, se outro fio ou pino encostava no primeiro trecho)
+    let pin_pts: Vec<Point> = sch
+        .instances
+        .iter()
+        .filter_map(|i| lib.get(&i.part).ok().map(|cd| i.pin_positions(cd)))
+        .flatten()
+        .map(|(_, p)| p)
+        .collect();
+    let mut jobs: Vec<(usize, bool, Point, Point)> = Vec::new();
+    for wi in 0..sch.wires.len() {
+        for first in [true, false] {
+            let w = &sch.wires[wi].points;
+            if w.len() < 2 {
+                continue;
+            }
+            let end = if first { w[0] } else { *w.last().unwrap() };
+            let Some(&new) = moved.get(&end) else { continue };
+            // anda pelo fio a partir dessa ponta até o primeiro ponto em que outra coisa encosta
+            // (um T, um pino); dali para a frente o fio fica, e dali até o pino novo ele é refeito
+            let mut path: Vec<Point> = w.clone();
+            if !first {
+                path.reverse();
+            }
+            let others: Vec<&Wire> = before.wires.iter().enumerate().filter(|(k, _)| *k != wi).map(|(_, o)| o).collect();
+            let is_touch = |p: Point, vertex: bool| -> bool {
+                if moved.contains_key(&p) {
+                    return false;
+                }
+                pin_pts.contains(&p)
+                    || others.iter().any(|o| {
+                        o.points.contains(&p) || (vertex && o.segments().any(|(a, b)| on_segment(p, a, b)))
+                    })
+            };
+            let mut cut: Option<(usize, Point)> = None;
+            'busca: for k in 0..path.len() - 1 {
+                let (a, b) = (path[k], path[k + 1]);
+                let mut hits: Vec<Point> = others
+                    .iter()
+                    .flat_map(|o| o.points.iter().copied())
+                    .chain(pin_pts.iter().copied())
+                    .filter(|p| *p != a && *p != b && !moved.contains_key(p) && on_segment(*p, a, b))
+                    .collect();
+                if is_touch(b, true) {
+                    hits.push(b);
+                }
+                if let Some(h) = hits.into_iter().min_by_key(|p| (p.0 - a.0).abs() + (p.1 - a.1).abs()) {
+                    cut = Some((k, h));
+                    break 'busca;
+                }
+            }
+            let (k, anchor) = cut.unwrap_or((path.len() - 2, *path.last().unwrap()));
+            let mut keep = vec![anchor];
+            keep.extend(path[k + 1..].iter().copied().filter(|p| *p != anchor));
+            if !first {
+                keep.reverse();
+            }
+            let pts = &mut sch.wires[wi].points;
+            *pts = simplify(&keep);
+            jobs.push((wi, first, new, anchor));
+        }
+    }
+    // pino que encostava direto em outro pino, ou num fio que passava por ele sem terminar ali:
+    // ganha um fio novo do lugar antigo até o novo
+    let moving_pins: BTreeSet<Point> = moved.keys().copied().collect();
+    for (&old_p, &new_p) in moved {
+        let other_pin = before
+            .instances
+            .iter()
+            .filter_map(|i| lib.get(&i.part).ok().map(|cd| i.pin_positions(cd)))
+            .flatten()
+            .filter(|(_, p)| *p == old_p)
+            .count()
+            > 1;
+        let through = before.wires.iter().any(|w| {
+            w.points.len() >= 2
+                && w.points[0] != old_p
+                && *w.points.last().unwrap() != old_p
+                && w.segments().any(|(a, b)| on_segment(old_p, a, b))
+        });
+        if (other_pin || through) && !moving_pins.contains(&new_p) {
+            sch.wires.push(Wire { points: vec![old_p] });
+            jobs.push((sch.wires.len() - 1, true, new_p, old_p));
+        }
+    }
+    // 2) liga cada ponta ao pino novo: primeiro pelo caminho que desvia, depois em L
+    let merges = |s: &Schematic| -> bool {
+        let Some(now) = pin_groups(s, lib) else { return true };
+        now.iter().any(|g| want.iter().filter(|w| !w.is_disjoint(g)).count() > 1)
+    };
+    for (wi, first, new, anchor) in jobs {
+        let rest = sch.wires[wi].points.clone();
+        let join = |path: Vec<Point>| -> Vec<Point> {
+            let mut path = path;
+            let mut r = rest.clone();
+            if first {
+                path.pop();
+                path.extend(r);
+                despike(&simplify(&path))
+            } else {
+                path.reverse();
+                r.pop();
+                r.extend(path);
+                despike(&simplify(&r))
+            }
+        };
+        let mut cands = Vec::new();
+        if let Some(path) = route_around(sch, lib, new, anchor, wi) {
+            cands.push(join(path));
+        }
+        let hfirst = (anchor.0 - new.0).abs() >= (anchor.1 - new.1).abs();
+        cands.push(join(route(new, anchor, hfirst)));
+        cands.push(join(route(new, anchor, !hfirst)));
+        let mut chosen = None;
+        for c in &cands {
+            sch.wires[wi].points = c.clone();
+            if !merges(sch) {
+                chosen = Some(c.clone());
+                break;
+            }
+        }
+        sch.wires[wi].points = chosen.unwrap_or_else(|| cands[0].clone());
+    }
+    pin_groups(sch, lib).is_some_and(|mut g| {
+        g.sort();
+        g == want_sorted
+    })
+}
+
+/// Tira as pontas em que o fio volta por cima de si mesmo (ida e volta na mesma reta).
+fn despike(points: &[Point]) -> Vec<Point> {
+    let mut pts = points.to_vec();
+    let mut changed = true;
+    while changed && pts.len() > 2 {
+        changed = false;
+        for i in 1..pts.len() - 1 {
+            let (a, b, c) = (pts[i - 1], pts[i], pts[i + 1]);
+            let cross = (b.0 - a.0) as i64 * (c.1 - b.1) as i64 - (b.1 - a.1) as i64 * (c.0 - b.0) as i64;
+            let dot = (b.0 - a.0) as i64 * (c.0 - b.0) as i64 + (b.1 - a.1) as i64 * (c.1 - b.1) as i64;
+            if cross == 0 && dot < 0 {
+                pts.remove(i);
+                changed = true;
+                break;
+            }
+        }
+    }
+    simplify(&pts)
+}
+
+/// Versão simples, sem conferir as redes: a ponta segue o pino e o fio ganha um canto.
+fn follow_pins(wires: &mut [Wire], moved: &HashMap<Point, Point>) {
+    for w in wires.iter_mut() {
+        if w.points.len() < 2 {
+            continue;
+        }
+        for first in [true, false] {
+            let end = if first { w.points[0] } else { *w.points.last().unwrap() };
+            if let Some(&q) = moved.get(&end) {
+                w.points = end_candidates(&w.points, first, q).remove(0);
+            }
+        }
+    }
+}
+
 /// Leva a ponta de um fio para `new`, mantendo o fio ortogonal.
 fn stretch_end(points: &mut Vec<Point>, first: bool, new: Point) {
     if points.len() < 2 {
@@ -582,7 +933,10 @@ impl App {
             ));
         }
         ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(size));
-        ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(true));
+        // ELETROSIM_JANELA_TESTE: abre sem maximizar, para o teste da barra no Windows (CI)
+        if std::env::var_os("ELETROSIM_JANELA_TESTE").is_none() {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Maximized(true));
+        }
         if let Some(p) = self.startup_file.take() {
             self.open_path(&p);
         }
@@ -832,17 +1186,39 @@ impl App {
             return;
         }
         let before = d.sch.clone();
+        // pino antigo → pino novo, para os fios acompanharem
+        let mut moved: HashMap<Point, Point> = HashMap::new();
+        let lib = &self.lib;
         for inst in d
             .sch
             .instances
             .iter_mut()
             .filter(|i| d.sel_insts.contains(&i.ref_))
         {
+            let cd = lib.get(&inst.part).ok();
+            let old = cd.map(|cd| inst.pin_positions(cd)).unwrap_or_default();
             if mirror {
                 inst.mirror = !inst.mirror;
             } else {
                 inst.rotation = (inst.rotation + 90) % 360;
             }
+            if let Some(cd) = cd {
+                let new: HashMap<String, Point> = inst.pin_positions(cd).into_iter().collect();
+                for (name, p) in old {
+                    if let Some(&q) = new.get(&name) {
+                        if q != p {
+                            moved.insert(p, q);
+                        }
+                    }
+                }
+            }
+        }
+        if !follow_pins_checked(&mut d.sch, lib, &before, &moved) {
+            // sem caminho que mantenha as ligações: não gira
+            d.sch = before;
+            d.version += 1;
+            self.message = "Não deu para girar sem mudar as ligações: afaste a peça dos outros fios e tente de novo.".into();
+            return;
         }
         d.commit(if mirror { "Espelhar" } else { "Girar" }, before);
     }
@@ -5574,3 +5950,88 @@ impl egui::Widget for TitleChip<'_> {
     }
 }
 
+
+#[cfg(test)]
+mod testes_fios {
+    use super::*;
+
+    #[test]
+    fn girar_leva_os_fios_junto() {
+        // resistor deitado com pinos em (-30,0) e (30,0); girado, vão para (0,-30) e (0,30)
+        let mut wires = vec![
+            Wire { points: vec![(30, 0), (80, 0)] },
+            Wire { points: vec![(-90, 40), (-90, 0), (-30, 0)] },
+            Wire { points: vec![(200, 0), (300, 0)] },
+        ];
+        let moved: HashMap<Point, Point> = [((-30, 0), (0, -30)), ((30, 0), (0, 30))].into();
+        follow_pins(&mut wires, &moved);
+        assert_eq!(wires[0].points.first(), Some(&(0, 30)));
+        assert_eq!(wires[0].points.last(), Some(&(80, 0)));
+        assert_eq!(wires[1].points.first(), Some(&(-90, 40)));
+        assert_eq!(wires[1].points.last(), Some(&(0, -30)));
+        assert_eq!(wires[2].points, vec![(200, 0), (300, 0)]);
+        // continua ortogonal
+        for w in &wires {
+            for s in w.points.windows(2) {
+                assert!(s[0].0 == s[1].0 || s[0].1 == s[1].1, "{:?}", w.points);
+            }
+        }
+    }
+
+    #[test]
+    fn girar_resistor_do_amplificador_mantem_as_ligacoes() {
+        let lib = Library::builtin_only();
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("exemplos/05_amplificador_inversor.esim");
+        let mut sch = Schematic::load(&path).unwrap();
+        for k in 0..4 {
+            let before = sch.clone();
+            let mut moved = HashMap::new();
+            let inst = sch.instances.iter_mut().find(|i| i.ref_ == "R1").unwrap();
+            let cd = lib.get(&inst.part).unwrap();
+            let old = inst.pin_positions(cd);
+            inst.rotation = (inst.rotation + 90) % 360;
+            let new: HashMap<String, Point> = inst.pin_positions(cd).into_iter().collect();
+            for (n, p) in old {
+                moved.insert(p, new[&n]);
+            }
+            let ok = follow_pins_checked(&mut sch, &lib, &before, &moved);
+            let a = pin_groups(&before, &lib).unwrap();
+            let b = pin_groups(&sch, &lib).unwrap();
+            let only_a: Vec<_> = a.iter().filter(|g| !b.contains(g)).collect();
+            let only_b: Vec<_> = b.iter().filter(|g| !a.contains(g)).collect();
+            assert!(ok, "giro {k}: antes {only_a:?} depois {only_b:?}\nfios {:?}", sch.wires);
+        }
+    }
+
+    #[test]
+    #[ignore]
+    fn medir_giros_nos_exemplos() {
+        let lib = Library::builtin_only();
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("exemplos");
+        let (mut ok, mut total) = (0, 0);
+        let mut ents: Vec<_> = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e == "esim")).collect();
+        ents.sort();
+        for path in ents {
+            let sch0 = Schematic::load(&path).unwrap();
+            for r in sch0.instances.iter().map(|i| i.ref_.clone()) {
+                for mirror in [false, true] {
+                    let mut sch = sch0.clone();
+                    let before = sch.clone();
+                    let inst = sch.instances.iter_mut().find(|i| i.ref_ == r).unwrap();
+                    let cd = lib.get(&inst.part).unwrap();
+                    let old = inst.pin_positions(cd);
+                    if mirror { inst.mirror = !inst.mirror } else { inst.rotation = (inst.rotation + 90) % 360 }
+                    let new: HashMap<String, Point> = inst.pin_positions(cd).into_iter().collect();
+                    let moved: HashMap<Point, Point> = old.into_iter().filter(|(n, p)| new[n] != *p).map(|(n, p)| (p, new[&n])).collect();
+                    total += 1;
+                    if follow_pins_checked(&mut sch, &lib, &before, &moved) {
+                        ok += 1;
+                    } else {
+                        println!("falhou: {} {} {}", path.file_name().unwrap().to_string_lossy(), r, if mirror { "espelhar" } else { "girar" });
+                    }
+                }
+            }
+        }
+        println!("ok {ok} de {total}");
+    }
+}

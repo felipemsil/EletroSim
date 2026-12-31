@@ -1,0 +1,17 @@
+# Testa a barra única (arrastar, dois cliques, bordas e botões da janela) num Windows de verdade.
+name: Testar janela
+on:
+  push:
+    branches: [itens-alta]
+    paths: ["src/**", "scripts/testar_janela.ps1", ".github/workflows/testar-janela.yml"]
+  workflow_dispatch:
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release
+      - name: Barra única
+        shell: pwsh
+        run: ./scripts/testar_janela.ps1
