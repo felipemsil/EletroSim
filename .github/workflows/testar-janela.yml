@@ -17,3 +17,9 @@ jobs:
       - name: Barra única
         shell: pwsh
         run: ./scripts/testar_janela.ps1
+      - name: Prints da janela
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prints-janela
+          path: prints/

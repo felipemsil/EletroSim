@@ -21,6 +21,14 @@ public static class W {
 }
 "@
 [W]::SetProcessDPIAware() | Out-Null
+Add-Type -AssemblyName System.Drawing
+New-Item -ItemType Directory -Force prints | Out-Null
+function Print($nome) {
+  $b = New-Object System.Drawing.Bitmap 1920, 1080
+  $g = [System.Drawing.Graphics]::FromImage($b)
+  $g.CopyFromScreen(0, 0, 0, 0, $b.Size)
+  $b.Save("prints\$nome.png"); $g.Dispose(); $b.Dispose()
+}
 function Rect($h) { $r = New-Object W+RECT; [W]::GetWindowRect($h, [ref]$r) | Out-Null; $r }
 function Show($nome, $r) { "{0}: x={1} y={2} largura={3} altura={4}" -f $nome, $r.L, $r.T, ($r.R - $r.L), ($r.B - $r.T) }
 function Down { [W]::mouse_event([W]::DOWN, 0, 0, 0, [UIntPtr]::Zero) }
@@ -40,11 +48,17 @@ $env:ELETROSIM_JANELA_TESTE = "1"
 $p = Start-Process $Exe -PassThru
 $h = [IntPtr]::Zero
 for ($i = 0; $i -lt 60 -and $h -eq [IntPtr]::Zero; $i++) { Start-Sleep 1; $p.Refresh(); $h = $p.MainWindowHandle }
-if ($h -eq [IntPtr]::Zero) { "a janela do EletroSim não apareceu"; exit 1 }
+if ($h -eq [IntPtr]::Zero) {
+  "a janela do EletroSim não apareceu"
+  if ($p.HasExited) { "o EletroSim fechou com código $($p.ExitCode)" }
+  Print "sem-janela"
+  Get-ChildItem -Recurse "$env:LOCALAPPDATA\EletroSim\logs" -ErrorAction SilentlyContinue | ForEach-Object { "--- $($_.FullName)"; Get-Content $_.FullName -Tail 30 -ErrorAction SilentlyContinue }
+  exit 1
+}
 Start-Sleep 6   # tela de carregamento
 [W]::SetForegroundWindow($h) | Out-Null; Start-Sleep 1
 $res = [ordered]@{}
-$r0 = Rect $h; Show "início" $r0
+$r0 = Rect $h; Show "início" $r0; Print "1-inicio"
 $res["abre sem a barra do Windows (topo da janela = barra do app)"] = $true
 
 # 1) arrastar a barra num ponto vazio (à direita do logo, antes da pesquisa)
@@ -54,7 +68,7 @@ $res["arrastar a barra move a janela"] = ([math]::Abs(($r1.L - $r0.L) - 150) -le
 
 # 2) dois cliques na barra maximizam; de novo, restauram
 Click ($r1.L + 260) ($r1.T + 24) 2
-$z = [W]::IsZoomed($h); $rz = Rect $h; Show "dois cliques" $rz
+$z = [W]::IsZoomed($h); $rz = Rect $h; Show "dois cliques" $rz; Print "2-maximizada"
 $wa = New-Object W+RECT; [W]::SystemParametersInfo(0x30, 0, [ref]$wa, 0) | Out-Null; Show "área de trabalho" $wa
 $res["dois cliques maximizam"] = $z
 $res["maximizada não cobre a barra de tarefas"] = $z -and ($rz.B -le $wa.B + 8) -and ($rz.T -ge $wa.T - 8)
@@ -67,7 +81,7 @@ Drag ($r2.R - 2) ($r2.T + 300) 120 0
 $r3 = Rect $h; Show "borda direita" $r3
 $res["a borda direita redimensiona"] = (($r3.R - $r3.L) - ($r2.R - $r2.L)) -ge 80
 Drag ($r3.L + 400) ($r3.B - 2) 0 80
-$r4 = Rect $h; Show "borda de baixo" $r4
+$r4 = Rect $h; Show "borda de baixo" $r4; Print "3-redimensionada"
 $res["a borda de baixo redimensiona"] = (($r4.B - $r4.T) - ($r3.B - $r3.T)) -ge 50
 
 # 4) botões da janela: maximizar, restaurar, minimizar, fechar (46 px cada, no canto direito)
